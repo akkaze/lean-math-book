@@ -128,7 +128,7 @@ body {
 
 .md-nav {
   font-family: var(--rtd-sans);
-  font-size: 14px;
+  font-size: 13px;
 }
 .md-nav__link {
   line-height: 1.35;
@@ -137,8 +137,8 @@ body {
 /* 正文：16px / 1.65，内容栏约 800px */
 .md-typeset {
   font-family: var(--rtd-sans);
-  font-size: 16px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 1.6;
   color: #404040;
 }
 .md-content {
@@ -159,21 +159,21 @@ body {
   font-weight: 400;
 }
 .md-typeset h1 {
-  font-size: 28px;
+  font-size: 26px;
   margin: 0 0 .8em;
 }
 .md-typeset h2 {
-  font-size: 24px;
+  font-size: 22px;
   margin: 1.6em 0 .6em;
   padding-bottom: .3em;
   border-bottom: 1px solid #e1e4e5;
 }
 .md-typeset h3 {
-  font-size: 20px;
+  font-size: 19px;
   margin: 1.4em 0 .5em;
 }
 .md-typeset h4 {
-  font-size: 16px;
+  font-size: 15px;
   margin: 1.2em 0 .4em;
 }
 .md-typeset p {
@@ -191,7 +191,7 @@ body {
 
 /* 导语 */
 .md-typeset .lede {
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.7;
   color: #5a6570;
   margin: -.2em 0 1.4em;
@@ -202,15 +202,15 @@ body {
 /* 行内代码与代码块：RTD 的等宽栈，块底色 #f8f8f8 */
 .md-typeset code {
   font-family: var(--rtd-mono);
-  font-size: 14px;
+  font-size: 13px;
   padding: .1em .3em;
   border-radius: 2px;
   background: var(--md-code-bg-color);
   color: #404040;
 }
 .md-typeset pre > code {
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.5;
   padding: .8em 1em;
   background: transparent;
 }
@@ -226,7 +226,7 @@ body {
 /* 表格 */
 .md-typeset table:not([class]) {
   font-family: var(--rtd-sans);
-  font-size: 15px;
+  font-size: 14px;
   border: 1px solid #e1e4e5;
   border-radius: 0;
   box-shadow: none;
@@ -251,7 +251,7 @@ body {
 }
 .md-typeset figcaption {
   font-family: var(--rtd-sans);
-  font-size: 14px;
+  font-size: 13px;
   color: #6a737d;
   margin-top: .5em;
 }
@@ -260,7 +260,7 @@ body {
 .md-typeset .admonition,
 .md-typeset details {
   font-family: var(--rtd-sans);
-  font-size: 15px;
+  font-size: 14px;
   border-radius: 2px;
   box-shadow: none;
   border-width: 1px;
@@ -290,15 +290,15 @@ body {
 
 @media screen and (max-width: 76.1875em) {
   .md-typeset {
-    font-size: 16px;
+    font-size: 15px;
   }
 }
 @media screen and (max-width: 44.9375em) {
   .md-typeset {
-    font-size: 16px;
+    font-size: 15px;
   }
   .md-typeset h1 {
-    font-size: 26px;
+    font-size: 24px;
   }
   .md-typeset figure img {
     max-height: none;

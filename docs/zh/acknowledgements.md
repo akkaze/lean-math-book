@@ -19,18 +19,6 @@
 
 中文术语的处理原则是：首次出现时给出英文原词，之后只用中文，避免中英混排造成的阅读割裂。
 
-## 工具与素材
-
-| 项目 | 用途 | 许可 |
-| --- | --- | --- |
-| [Lean 4](https://github.com/leanprover/lean4) | 定理证明器本体 | Apache-2.0 |
-| [Mathlib](https://github.com/leanprover-community/mathlib4) | 数学库 | Apache-2.0 |
-| [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) | 站点主题 | MIT |
-| [mkdocs-static-i18n](https://github.com/ultrabug/mkdocs-static-i18n) | 中英双语构建 | MIT |
-| [Typst](https://typst.app) + [fletcher](https://github.com/Jollywatt/typst-fletcher) | 全书插图 | Apache-2.0 / MIT |
-| [MathJax](https://www.mathjax.org) | 页面公式渲染 | Apache-2.0 |
-
-插图全部由仓库内 `figures/` 下的 Typst 源文件生成，可复现、可修改；字体使用 Noto Serif CJK SC、Noto Sans CJK SC 与 Libertinus Serif。
 
 ## 许可
 

@@ -1,0 +1,35 @@
+# lean-math-book 项目规则
+
+本文件记录实现细节与约定。网站正文（尤其致谢页）只保留内容来源与许可，不写绘图工具、字体等技术细节。
+
+## 插图
+
+- 所有插图由 `figures/*.typ` 生成，公共样式在 `figures/lib.typ`，不要在正文里引用位图。
+- 双语：每张图用 `#let t(zh, en)` 写两套文字，由 `--input lang=zh|en` 选择；任何中文字符都必须包在 `t(...)` 内，禁止在正文行里直接写死一种语言。
+- 画法：有节点/箭头关系的图用 fletcher（`diagram` + `node` + `edge`）；信息对照表用 Markdown 表格放正文，不画成图。
+- 图内字体：`Noto Serif CJK SC`（中英正文）、`DejaVu Serif`（拉丁回退）、`DejaVu Sans Mono`（代码）；数学用 Typst 自带的 New Computer Modern Math，不要覆盖 `math.equation` 的字体。
+- 页面宽度按内容取 360–480pt，留 10pt 页边距；表格类内容易溢出，必须在本地渲染 PNG 目检右边界。
+- **生成的 SVG 提交入库**（`docs/zh/assets/figures/`、`docs/en/assets/figures/`）。GitHub Actions 没有这些字体，禁止在 CI 里重新生成插图。
+
+## 构建
+
+- 本地：`bash scripts/build.sh`（先 typst 编译两套 SVG，再 `mkdocs build --clean`）。
+- CI：只运行 `mkdocs build --clean`，然后 `upload-pages-artifact` + `deploy-pages`。
+- 改完插图必须重跑构建脚本，把 `figures/*.typ` 与生成的 SVG 一起提交。
+
+## 双语内容
+
+- 路径与文件名一一对应：`docs/zh/<dir>/<name>.md` ↔ `docs/en/<dir>/<name>.md`。
+- 代码块逐字一致，只翻译 `--` 注释；图号、表格结构、admonition 类型保持一致。
+- 导航标题在 `mkdocs.yml` 的 `nav` 与 `nav_translations` 中同步维护。
+
+## 样式
+
+- 对齐 sphinx_rtd_theme：正文 Lato + Noto Sans CJK SC，15px / 1.6；标题 Roboto Slab + Noto Serif CJK SC（26 / 22 / 19px）；主色与链接 `#2980b9`；底色 `#fcfcfc`；文字 `#404040`；侧栏 300px、`#343131`；正文栏 800px；代码块 12px、`#f8f8f8`。
+- Lato 与 Roboto Slab 自托管在 `docs/assets/fonts/`，经 `@font-face` 引入，不依赖 Google Fonts。
+
+## 内容
+
+- 不出现任何联系方式（邮箱、群、issue 邀请等）。
+- 保留群论内容，作为类型类示例；Lean 基础放在第一部分（第 1–2 章）。
+- 书中 Lean 代码需在该版本（Lean 4.36 / Mathlib 同版本）下通过检查。

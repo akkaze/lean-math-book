@@ -19,18 +19,6 @@ The four-part structure of this book and its main examples (implication and univ
 
 The rule for technical terms in that translation is: give the English word at first occurrence, use Chinese only afterward, and avoid the disruption that mixed-script text causes on the page.
 
-## Tools and assets
-
-| Project | Purpose | License |
-| --- | --- | --- |
-| [Lean 4](https://github.com/leanprover/lean4) | the theorem prover itself | Apache-2.0 |
-| [Mathlib](https://github.com/leanprover-community/mathlib4) | the mathematics library | Apache-2.0 |
-| [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) | site theme | MIT |
-| [mkdocs-static-i18n](https://github.com/ultrabug/mkdocs-static-i18n) | bilingual Chinese/English build | MIT |
-| [Typst](https://typst.app) + [fletcher](https://github.com/Jollywatt/typst-fletcher) | all figures in the book | Apache-2.0 / MIT |
-| [MathJax](https://www.mathjax.org) | formula rendering on the page | Apache-2.0 |
-
-Every figure is generated from the Typst sources under `figures/` in the repository, so it can be reproduced and modified; the typefaces are Noto Serif CJK SC, Noto Sans CJK SC, and Libertinus Serif.
 
 ## License
 
