@@ -80,6 +80,12 @@ plugins:
             8.1 导数与微分: 8.1 Derivatives and Differentials
             8.2 积分与微积分基本定理: 8.2 Integration and the Fundamental Theorem of Calculus
             8.3 级数与一致收敛: 8.3 Series and Uniform Convergence
+            第九部分 · 更多主题: Part IX · Further Topics
+            9.1 集合与函数: 9.1 Sets and Functions
+            9.2 初等数论: 9.2 Elementary Number Theory
+            9.3 离散数学: 9.3 Discrete Mathematics
+            9.4 类型类层级: 9.4 Type Class Hierarchies
+            9.5 线性代数: 9.5 Linear Algebra
 
 nav:
   - 首页: index.md
@@ -110,6 +116,12 @@ nav:
       - 8.1 导数与微分: calculus/17-derivative.md
       - 8.2 积分与微积分基本定理: calculus/18-integral.md
       - 8.3 级数与一致收敛: calculus/19-series.md
+  - 第九部分 · 更多主题:
+      - 9.1 集合与函数: topics/20-sets.md
+      - 9.2 初等数论: topics/21-number-theory.md
+      - 9.3 离散数学: topics/22-discrete.md
+      - 9.4 类型类层级: topics/23-hierarchies.md
+      - 9.5 线性代数: topics/24-linear-algebra.md
   - 致谢与许可: acknowledgements.md
 
 extra_css:
