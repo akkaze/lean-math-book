@@ -2,6 +2,43 @@
    正文 Lato/Noto Sans，标题 Roboto Slab/Georgia，主色 #2980b9，
    内容底色 #fcfcfc，深色侧栏 #343131，正文栏宽 800px。 */
 
+/* 自托管拉丁字形（fontsource，SIL OFL）；中文回退到系统 Noto/Source Han */
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/lato-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lato";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/lato-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/lato-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto Slab";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/roboto-slab-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto Slab";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/roboto-slab-latin-700-normal.woff2") format("woff2");
+}
+
 :root,
 [data-md-color-scheme="default"] {
   --md-primary-fg-color: #2980b9;
