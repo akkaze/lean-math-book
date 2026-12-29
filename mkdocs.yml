@@ -76,6 +76,10 @@ plugins:
             第七部分 · 测度: Part VII · Measure
             7.1 测度空间: 7.1 Measure Spaces
             7.2 可测函数与积分: 7.2 Measurable Functions and Integration
+            第八部分 · 微积分: Part VIII · Calculus
+            8.1 导数与微分: 8.1 Derivatives and Differentials
+            8.2 积分与微积分基本定理: 8.2 Integration and the Fundamental Theorem of Calculus
+            8.3 级数与一致收敛: 8.3 Series and Uniform Convergence
 
 nav:
   - 首页: index.md
@@ -102,6 +106,10 @@ nav:
   - 第七部分 · 测度:
       - 7.1 测度空间: measure/15-measure.md
       - 7.2 可测函数与积分: measure/16-integral.md
+  - 第八部分 · 微积分:
+      - 8.1 导数与微分: calculus/17-derivative.md
+      - 8.2 积分与微积分基本定理: calculus/18-integral.md
+      - 8.3 级数与一致收敛: calculus/19-series.md
   - 致谢与许可: acknowledgements.md
 
 extra_css:

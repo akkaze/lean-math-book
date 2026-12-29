@@ -22,7 +22,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How the book is organized
 
-The book has seven parts and sixteen chapters. The original has thirteen; the three extra chapters are exactly the Lean basics added in front (1.1, 1.2, 2.1). The first four parts are finished prose; the last three are structural skeletons for now.
+The book has eight parts and nineteen chapters. The original has thirteen; the six extra chapters are the Lean basics (1.1, 1.2, 2.1) and calculus (8.1–8.3). The first four parts are finished prose; the last four are structural skeletons for now.
 
 <div class="grid cards" markdown>
 
@@ -67,6 +67,12 @@ The book has seven parts and sixteen chapters. The original has thirteen; the th
     ---
 
     Measure spaces, measurable functions, and integration. First fix which sets are allowed to be measured, then build the Lebesgue integral, and finish with the three convergence theorems.
+
+-   **Part VIII · Calculus**
+
+    ---
+
+    Derivatives and differentials, integration and the fundamental theorem, series and uniform convergence. This brings the limit language of Chapters 4.4 and 5.1 back to concrete functions: the limit of a difference quotient is a derivative, the limit of a partition sum is an integral, and the limit of partial sums is a series.
 
 </div>
 
