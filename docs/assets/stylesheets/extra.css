@@ -200,19 +200,24 @@ body {
 }
 
 /* 行内代码与代码块：RTD 的等宽栈，块底色 #f8f8f8 */
+/* 行内代码：对齐 RTD —— 白底、1px 细边框、红色文字，不用灰色色块 */
 .md-typeset code {
   font-family: var(--rtd-mono);
-  font-size: 13px;
-  padding: .1em .3em;
+  font-size: 12px;
+  padding: 0 4px;
+  border: 1px solid #e1e4e5;
   border-radius: 2px;
-  background: var(--md-code-bg-color);
-  color: #404040;
+  background: #fff;
+  color: #e74c3c;
 }
 .md-typeset pre > code {
   font-size: 12px;
   line-height: 1.5;
   padding: .8em 1em;
+  border: none;
+  border-radius: 0;
   background: transparent;
+  color: #404040;
 }
 .md-typeset .highlight {
   background: var(--md-code-bg-color);
