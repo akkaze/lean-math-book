@@ -1,6 +1,6 @@
 #import "lib.typ": *
 
-#show: fig.with(width: 360pt)
+#show: fig.with(width: 270pt)
 
 #align(center, diagram(
   spacing: (20pt, 28pt),

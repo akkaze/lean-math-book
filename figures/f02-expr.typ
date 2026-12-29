@@ -1,6 +1,6 @@
 #import "lib.typ": *
 
-#show: fig.with(width: 330pt)
+#show: fig.with(width: 239pt)
 
 #let leaf(body, fill: white, stroke: c-gray) = box(
   stroke: .8pt + stroke, fill: fill, radius: 3pt, inset: (x: 9pt, y: 4pt), body,

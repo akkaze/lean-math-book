@@ -1,6 +1,6 @@
 #import "lib.typ": *
 
-#show: fig.with(width: 480pt)
+#show: fig.with(width: 470pt)
 
 #let goal = card(
   [

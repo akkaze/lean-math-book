@@ -1,6 +1,6 @@
 #import "lib.typ": *
 
-#show: fig.with(width: 430pt)
+#show: fig.with(width: 350pt)
 
 #let before = card(
   [

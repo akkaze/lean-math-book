@@ -1,6 +1,6 @@
 #import "lib.typ": *
 
-#show: fig.with(width: 450pt)
+#show: fig.with(width: 426pt)
 
 #let lane(title, rows, fill, stroke) = card(
   [

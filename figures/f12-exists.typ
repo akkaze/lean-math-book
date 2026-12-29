@@ -1,6 +1,6 @@
 #import "lib.typ": *
 
-#show: fig.with(width: 430pt)
+#show: fig.with(width: 423pt)
 
 #let panel(title, lines, fill, stroke) = card(
   [#head(title)\ #v(4pt) #lines],

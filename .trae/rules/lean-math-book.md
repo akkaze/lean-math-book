@@ -8,6 +8,7 @@
 - 双语：每张图用 `#let t(zh, en)` 写两套文字，由 `--input lang=zh|en` 选择；任何中文字符都必须包在 `t(...)` 内，禁止在正文行里直接写死一种语言。
 - 画法：有节点/箭头关系的图用 fletcher（`diagram` + `node` + `edge`）；信息对照表用 Markdown 表格放正文，不画成图。
 - 图内字体：`Noto Serif CJK SC`（中英正文）、`DejaVu Serif`（拉丁回退）、`DejaVu Sans Mono`（代码）；数学用 Typst 自带的 New Computer Modern Math，不要覆盖 `math.equation` 的字体。
+- 页面宽度按内容收紧，不要用大页宽把图居中：渲染成 PNG 量测四边留白，左右控制在大约 6–10pt，上下约 8–10pt。fletcher 的 `spacing` 只需够放下箭头标签，不追求对称留白。
 - 页面宽度按内容取 360–480pt，留 10pt 页边距；表格类内容易溢出，必须在本地渲染 PNG 目检右边界。
 - **生成的 SVG 提交入库**（`docs/zh/assets/figures/`、`docs/en/assets/figures/`）。GitHub Actions 没有这些字体，禁止在 CI 里重新生成插图。
 

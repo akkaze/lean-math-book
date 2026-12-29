@@ -1,6 +1,6 @@
 #import "lib.typ": *
 
-#show: fig.with(width: 440pt)
+#show: fig.with(width: 437pt)
 
 #let prove = card(
   [
