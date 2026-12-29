@@ -22,6 +22,8 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How the book is organized
 
+The book has seven parts and sixteen chapters. The first four parts are finished prose; the last three are structural skeletons for now.
+
 <div class="grid cards" markdown>
 
 -   **Part I · Lean Basics**
@@ -47,6 +49,24 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
     ---
 
     Implication, universal quantification, existence, negation, connectives, and finally a complete proof that a sequence converges.
+
+-   **Part V · Topology**
+
+    ---
+
+    Metric spaces, open sets, continuous maps, and compactness. Abstracting the ε-N language of Chapter 4.4 into neighborhoods and open covers, so that one theorem covers numbers and functions at once.
+
+-   **Part VI · Algebra**
+
+    ---
+
+    Groups and homomorphisms, rings and fields. Turning the type class demonstration of Chapter 3.3 into structure theorems: subgroups and cosets, ideals and quotient rings, the first isomorphism theorem.
+
+-   **Part VII · Measure**
+
+    ---
+
+    Measure spaces, measurable functions, and integration. First fix which sets are allowed to be measured, then build the Lebesgue integral, and finish with the three convergence theorems.
 
 </div>
 

@@ -67,6 +67,15 @@ plugins:
             4.2 存在量词与否定: 4.2 Existential Quantifiers and Negation
             4.3 合取、析取与双向蕴含: 4.3 Conjunction, Disjunction, and Biconditional
             4.4 序列与收敛: 4.4 Sequences and Convergence
+            第五部分 · 拓扑: Part V · Topology
+            5.1 度量空间与开集: 5.1 Metric Spaces and Open Sets
+            5.2 连续映射与紧性: 5.2 Continuous Maps and Compactness
+            第六部分 · 代数: Part VI · Algebra
+            6.1 群与同态: 6.1 Groups and Homomorphisms
+            6.2 环与域: 6.2 Rings and Fields
+            第七部分 · 测度: Part VII · Measure
+            7.1 测度空间: 7.1 Measure Spaces
+            7.2 可测函数与积分: 7.2 Measurable Functions and Integration
 
 nav:
   - 首页: index.md
@@ -84,6 +93,15 @@ nav:
       - 4.2 存在量词与否定: logic/08-exists.md
       - 4.3 合取、析取与双向蕴含: logic/09-connectives.md
       - 4.4 序列与收敛: logic/10-sequences.md
+  - 第五部分 · 拓扑:
+      - 5.1 度量空间与开集: topology/11-metric.md
+      - 5.2 连续映射与紧性: topology/12-continuity.md
+  - 第六部分 · 代数:
+      - 6.1 群与同态: algebra/13-groups.md
+      - 6.2 环与域: algebra/14-rings.md
+  - 第七部分 · 测度:
+      - 7.1 测度空间: measure/15-measure.md
+      - 7.2 可测函数与积分: measure/16-integral.md
   - 致谢与许可: acknowledgements.md
 
 extra_css:
