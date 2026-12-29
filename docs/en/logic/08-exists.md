@@ -73,11 +73,10 @@ example : ¬ (0 = 1) := by
 Conversely, given `h : ¬P` and `hp : P`, applying one to the other yields `False`:
 
 ```lean
-example (P : Prop) (hp : P) (hnp : ¬P) : 1 = 2 := by
-  exact hnp hp
+example (P : Prop) (hp : P) (hnp : ¬P) : False := hnp hp
 ```
 
-This proof establishes `1 = 2`, because once you have `False`, every proposition holds. That is the principle of explosion.
+That is the contradiction itself. Once you have `False`, every proposition holds (the principle of explosion); the next section uses `exfalso` to attach it to an arbitrary goal.
 
 ## 8.4 `exfalso` and Proof by Contradiction
 

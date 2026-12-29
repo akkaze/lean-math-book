@@ -130,7 +130,7 @@ example (P Q : Prop) : ¬P ∧ ¬Q → ¬(P ∨ Q) := by
 ```lean
 example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by tauto
 
-example (P Q : Prop) : ¬(P ∧ ¬P) := by tauto
+example (P : Prop) : ¬(P ∧ ¬P) := by tauto
 ```
 
 它不管量词，也不管算术。**先手写，卡住了再试 `tauto`**——直接依赖它学不到东西，但在大证明里收拾边角目标很省事。

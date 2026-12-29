@@ -57,10 +57,10 @@ example : TendsTo (fun n : ℕ => (1 : ℝ) / (n + 1)) 0 := by
   have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   have hn' : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hN' : 1 / ε < (n : ℝ) + 1 := by linarith
-  have hmul : 1 < ((n : ℝ) + 1) * ε := (div_lt_iff hε).mp hN'
+  have hmul : 1 < ((n : ℝ) + 1) * ε := (div_lt_iff₀ hε).mp hN'
   push_cast
   rw [sub_zero, abs_of_pos (by positivity)]
-  rw [div_lt_iff hpos]
+  rw [div_lt_iff₀ hpos]
   nlinarith [hmul]
 ```
 
@@ -92,7 +92,7 @@ theorem TendsTo.add {a b : ℕ → ℝ} {L M : ℝ}
   calc
     |a n + b n - (L + M)| = |(a n - L) + (b n - M)| := by
       rw [show a n + b n - (L + M) = (a n - L) + (b n - M) from by ring]
-    _ ≤ |a n - L| + |b n - M| := abs_add _ _
+    _ ≤ |a n - L| + |b n - M| := abs_add_le _ _
     _ < ε / 2 + ε / 2 := by linarith
     _ = ε := by ring
 ```
@@ -101,7 +101,7 @@ This proof introduces three techniques you will reuse constantly from here on:
 
 - **Halving**: split $\varepsilon$ into $\varepsilon/2 + \varepsilon/2$ so each sequence accounts for half;
 - **Taking the larger of the two starting points**: `max N₁ N₂`, so that both inequalities hold at once;
-- **The triangle inequality**: `abs_add`, which splits the error of a sum into the sum of the errors.
+- **The triangle inequality**: `abs_add_le`, which splits the error of a sum into the sum of the errors.
 
 These three moves are the standard vocabulary of analysis proofs. Knowing them cold is worth more than knowing any single theorem.
 
@@ -110,10 +110,10 @@ These three moves are the standard vocabulary of analysis proofs. Knowing them c
 In Mathlib, convergence is written with filters:
 
 ```lean
-#check Tendsto      -- Tendsto : (α → β) → Filter α → Filter β → Prop
+#check Filter.Tendsto   -- Filter.Tendsto : (α → β) → Filter α → Filter β → Prop
 ```
 
-For sequences, `Tendsto a atTop (𝓝 L)` is equivalent to our `TendsTo a L`. The advantage of the filter form is that one definition covers continuity, differentiability, integration, and every other limit concept. The disadvantage is that a beginner cannot see where $\varepsilon$ and $N$ went. **This book builds intuition with $\varepsilon$-$N$ first, so that when you move to Mathlib you will know exactly what sits behind those filters.**
+For sequences, `Filter.Tendsto a atTop (𝓝 L)` is equivalent to our `TendsTo a L`. The advantage of the filter form is that one definition covers continuity, differentiability, integration, and every other limit concept. The disadvantage is that a beginner cannot see where $\varepsilon$ and $N$ went. **This book builds intuition with $\varepsilon$-$N$ first, so that when you move to Mathlib you will know exactly what sits behind those filters.**
 
 ## 10.6 Why This Chapter Comes Last
 
@@ -125,7 +125,7 @@ Because it uses everything that came before:
 | Implication and universals (Chapter 7) | `intro ε hε`, `intro n hn` |
 | Existentials (Chapter 8) | `refine ⟨N, ...⟩`, `obtain` |
 | Rewriting and arithmetic (Chapters 4 and 5) | `rw`, `linarith`, `nlinarith` |
-| Inequalities and absolute value | `abs_add`, `div_lt_iff` |
+| Inequalities and absolute value | `abs_add_le`, `div_lt_iff₀` |
 
 If you can write the proofs in 10.3 and 10.4 on your own, you are ready to read the second half of *Mathematics in Lean* and the analysis directories of Mathlib.
 

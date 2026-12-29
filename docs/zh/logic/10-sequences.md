@@ -57,10 +57,10 @@ example : TendsTo (fun n : ℕ => (1 : ℝ) / (n + 1)) 0 := by
   have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   have hn' : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hN' : 1 / ε < (n : ℝ) + 1 := by linarith
-  have hmul : 1 < ((n : ℝ) + 1) * ε := (div_lt_iff hε).mp hN'
+  have hmul : 1 < ((n : ℝ) + 1) * ε := (div_lt_iff₀ hε).mp hN'
   push_cast
   rw [sub_zero, abs_of_pos (by positivity)]
-  rw [div_lt_iff hpos]
+  rw [div_lt_iff₀ hpos]
   nlinarith [hmul]
 ```
 
@@ -92,7 +92,7 @@ theorem TendsTo.add {a b : ℕ → ℝ} {L M : ℝ}
   calc
     |a n + b n - (L + M)| = |(a n - L) + (b n - M)| := by
       rw [show a n + b n - (L + M) = (a n - L) + (b n - M) from by ring]
-    _ ≤ |a n - L| + |b n - M| := abs_add _ _
+    _ ≤ |a n - L| + |b n - M| := abs_add_le _ _
     _ < ε / 2 + ε / 2 := by linarith
     _ = ε := by ring
 ```
@@ -110,10 +110,10 @@ theorem TendsTo.add {a b : ℕ → ℝ} {L M : ℝ}
 Mathlib 里的收敛用滤子写：
 
 ```lean
-#check Tendsto      -- Tendsto : (α → β) → Filter α → Filter β → Prop
+#check Filter.Tendsto   -- Filter.Tendsto : (α → β) → Filter α → Filter β → Prop
 ```
 
-对序列，`Tendsto a atTop (𝓝 L)` 与我们的 `TendsTo a L` 等价。写成滤子形式的好处是同一套定义可以覆盖连续、可微、积分等所有极限概念；坏处是初学者看不出 $\varepsilon$ 与 $N$ 在哪。**本书先用 $\varepsilon$-$N$ 建立直觉，之后转到 Mathlib 时，你会知道那些滤子背后具体是什么。**
+对序列，`Filter.Tendsto a atTop (𝓝 L)` 与我们的 `TendsTo a L` 等价。写成滤子形式的好处是同一套定义可以覆盖连续、可微、积分等所有极限概念；坏处是初学者看不出 $\varepsilon$ 与 $N$ 在哪。**本书先用 $\varepsilon$-$N$ 建立直觉，之后转到 Mathlib 时，你会知道那些滤子背后具体是什么。**
 
 ## 10.6 这一章为什么放在最后
 
@@ -125,7 +125,7 @@ Mathlib 里的收敛用滤子写：
 | 蕴含与全称（第 7 章） | `intro ε hε`、`intro n hn` |
 | 存在（第 8 章） | `refine ⟨N, ...⟩`、`obtain` |
 | 重写与算术（第 4、5 章） | `rw`、`linarith`、`nlinarith` |
-| 不等式与绝对值 | `abs_add`、`div_lt_iff` |
+| 不等式与绝对值 | `abs_add_le`、`div_lt_iff₀` |
 
 如果你能独立写完 10.3 与 10.4，就已经具备读 *Mathematics in Lean* 后半部分与 Mathlib 分析目录的能力。
 

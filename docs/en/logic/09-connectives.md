@@ -130,7 +130,7 @@ If a statement is a **tautology of pure propositional logic** (it involves only 
 ```lean
 example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by tauto
 
-example (P Q : Prop) : ¬(P ∧ ¬P) := by tauto
+example (P : Prop) : ¬(P ∧ ¬P) := by tauto
 ```
 
 It knows nothing about quantifiers or arithmetic. **Write the proof by hand first, and try `tauto` only when you get stuck**—leaning on it teaches you nothing, though it is convenient for sweeping up side goals in a large proof.

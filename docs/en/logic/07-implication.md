@@ -91,10 +91,9 @@ To use a universal statement, apply it to a concrete value:
 ```lean
 example (f : ℕ → ℕ) (h : ∀ n, f n = n + 1) : f 3 = 4 := by
   rw [h]
-  norm_num
 ```
 
-`rw [h]` applies `h` to `3` automatically (Lean infers that the instance you need is `h 3`) and rewrites `f 3` to `3 + 1`.
+`rw [h]` applies `h` to `3` automatically (Lean infers that the instance you need is `h 3`) and rewrites `f 3` to `3 + 1`; the remaining `3 + 1 = 4` is a definitional equality, so the rewrite closes it with `rfl`.
 
 If you want to specialize `h` permanently, use `specialize`:
 
