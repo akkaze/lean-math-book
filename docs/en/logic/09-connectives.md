@@ -1,8 +1,8 @@
-# 4.2 Connectives
+# 4.3 Connectives
 
-Chapter 4.1 handled one quantifier at a time; this chapter stacks conjunctions, disjunctions, and biconditionals on top of each other.
+Chapters 4.1 and 4.2 handled one quantifier at a time; this chapter stacks conjunctions, disjunctions, and biconditionals on top of each other.
 
-## 4.2.1 The Table
+## 4.3.1 The Table
 
 Almost every question about connectives can be settled with this table:
 
@@ -17,7 +17,7 @@ Almost every question about connectives can be settled with this table:
 
 The pattern is clear: **introduction constructs, elimination deconstructs**. Conjunction and biconditional both use `constructor`; for a disjunction you must say which side.
 
-## 4.2.2 Conjunction
+## 4.3.2 Conjunction
 
 Proving `P ∧ Q` means packaging two proofs:
 
@@ -40,7 +40,7 @@ example (P Q : Prop) (h : P ∧ Q) : P := h.1
 
 `h.1` and `h.2` are the idiomatic forms. `cases h with | intro hp hq => ...` also works, but with only two components there is no reason to bother.
 
-## 4.2.3 Disjunction
+## 4.3.3 Disjunction
 
 To prove `P ∨ Q` you must say which side holds:
 
@@ -70,7 +70,7 @@ example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
 
 The two are equivalent. **Whenever a disjunction appears in the goal, ask whether case analysis is coming; whenever one appears in a hypothesis, you almost certainly want `rcases`.**
 
-## 4.2.4 Biconditional
+## 4.3.4 Biconditional
 
 `P ↔ Q` is a pair of functions: `P → Q` and `Q → P`. So proving it takes two proofs:
 
@@ -101,7 +101,7 @@ example (P : Prop) : P ↔ P := Iff.rfl
 
     You can `rw [h]` for `h : P ↔ Q` as well: it replaces `P` with `Q` in your goal. That treats an equivalence as a rewrite rule, reusing the rewriting machinery of Chapter 3.2 directly.
 
-## 4.2.5 De Morgan’s Laws
+## 4.3.5 De Morgan’s Laws
 
 The sign that the table has become second nature is that you can write proofs about nested connectives without a hint. Take De Morgan’s laws:
 
@@ -137,7 +137,7 @@ The paper reasoning of the two directions of De Morgan's law maps onto these mov
 | the other direction: assume neither holds, and also assume "$P$ or $Q$" | `rintro ⟨hnp, hnq⟩ hpq`, unpacking the conjunction and introducing the disjunction at once |
 | split into two cases, each clashing with its own negation | `rcases` splits `hpq` into two branches, then `exact hnp hp` and `exact hnq hq` |
 
-## 4.2.6 `tauto`
+## 4.3.6 `tauto`
 
 If a statement is a **tautology of pure propositional logic** (it involves only `∧ ∨ → ¬ ↔` and no actual mathematical content), `tauto` usually finishes it in one step:
 
@@ -149,11 +149,11 @@ example (P : Prop) : ¬(P ∧ ¬P) := by tauto
 
 It knows nothing about quantifiers or arithmetic. **Write the proof by hand first, and try `tauto` only when you get stuck**—leaning on it teaches you nothing, though it is convenient for sweeping up side goals in a large proof.
 
-## 4.2.7 Exercises
+## 4.3.7 Exercises
 
 1. Prove `example (P Q : Prop) : P ∧ Q ↔ Q ∧ P`, then try proving it again with `tauto`.
 2. Prove `example (P Q R : Prop) : P ∧ (Q ∨ R) ↔ (P ∧ Q) ∨ (P ∧ R)`.
 3. Prove `example (P Q : Prop) : (P → Q) ↔ (¬P ∨ Q)`, and identify which step uses classical logic.
-4. Prove `example (P Q : Prop) : ¬(P ∧ Q) ↔ (¬P ∨ ¬Q)`. This points in the opposite direction from the De Morgan law in Section 4.2.5; note the difference.
+4. Prove `example (P Q : Prop) : ¬(P ∧ Q) ↔ (¬P ∨ ¬Q)`. This points in the opposite direction from the De Morgan law in Section 4.3.5; note the difference.
 
-With connectives and quantifiers in place, the first complete analysis proof is within reach: it needs no new tools, only the earlier sections arranged in the right order — definition, intro, witness, arithmetic. Chapter 4.3 puts those four ingredients together into the ε-N convergence proof.
+With connectives and quantifiers in place, the first complete analysis proof is within reach: it needs no new tools, only the earlier sections arranged in the right order — definition, intro, witness, arithmetic. Chapter 4.4 puts those four ingredients together into the ε-N convergence proof.

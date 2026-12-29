@@ -22,7 +22,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How the book is organized
 
-The book has twelve parts and nineteen chapters. The first four parts are finished prose; the other eight are structural skeletons for now.
+The book has twelve parts and twenty-one chapters. The first four parts are finished prose; the other eight are structural skeletons for now.
 
 <div class="grid cards" markdown>
 
@@ -84,13 +84,13 @@ The book has twelve parts and nineteen chapters. The first four parts are finish
 
     ---
 
-    Metric spaces, open sets, continuous maps, and compactness. Abstracting the ε-N language of Chapter 4.3 into neighborhoods and open covers, so that one theorem covers numbers and functions at once.
+    Metric spaces, open sets, continuous maps, and compactness. Abstracting the ε-N language of Chapter 4.4 into neighborhoods and open covers, so that one theorem covers numbers and functions at once.
 
 -   **Part XI · Calculus**
 
     ---
 
-    Derivatives and differentials, integration and the fundamental theorem, series and uniform convergence. This brings the limit language of Chapters 4.3 and 10.1 back to concrete functions: the limit of a difference quotient is a derivative, the limit of a partition sum is an integral, and the limit of partial sums is a series.
+    Derivatives and differentials, integration and the fundamental theorem, series and uniform convergence. This brings the limit language of Chapters 4.4 and 10.1 back to concrete functions: the limit of a difference quotient is a derivative, the limit of a partition sum is an integral, and the limit of partial sums is a series.
 
 -   **Part XII · Measure**
 

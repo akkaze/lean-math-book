@@ -155,7 +155,7 @@ By now you have the minimal toolkit for every chapter that follows. The chapters
   <figcaption>Figure 2.1-1. Division of labor across the first four parts: foundations, translation, calculation, logic</figcaption>
 </figure>
 
-The recommended way to read is **straight down one vertical line**: the computation of Chapter 3.1 gets used in the rewriting of Chapter 3.2 and the type classes of Chapter 3.3, the universal quantifiers of Chapter 4.1 reappear in the convergence proof of Chapter 4.3, and that convergence proof puts every earlier chapter to work.
+The recommended way to read is **straight down one vertical line**: the computation of Chapter 3.1 gets used in the rewriting of Chapter 3.2 and the type classes of Chapter 3.3, the universal quantifiers of Chapter 4.1 reappear in the convergence proof of Chapter 4.4, and that convergence proof puts every earlier chapter to work.
 
 ## 2.1.8 Exercises
 
