@@ -39,7 +39,3 @@ Every figure is generated from the Typst sources under `figures/` in the reposit
 - The Lean code samples in the book: released under the **Apache License 2.0**, free to use in your own projects.
 
 The full text of Apache-2.0 is at [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0); the `NOTICE` file at the root of the repository records the adaptation notice.
-
-## Errata
-
-All code in the book has been checked against the corresponding versions of Lean and Mathlib. If you find a snippet that fails on a newer version, or on any version at all, open an issue on the repository and include your Lean version and the full error.

@@ -39,7 +39,3 @@
 - 书中 Lean 代码示例：以 **Apache License 2.0** 发布，可自由用于你自己的项目。
 
 Apache-2.0 的完整文本见 [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0)；仓库根目录的 `NOTICE` 文件记录了改编声明。
-
-## 勘误
-
-书中代码都在对应版本的 Lean 与 Mathlib 上验证过。若你发现某段代码在新版本上无法通过，或在任何版本上都无法通过，欢迎在仓库提 issue，并附上 Lean 版本与完整报错。
