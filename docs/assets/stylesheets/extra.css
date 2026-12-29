@@ -61,11 +61,11 @@ body {
     height: 100vh;
     width: 15rem;
     background: var(--rtd-sidebar);
-    padding-top: 1.2rem;
+    padding-top: 2.4rem;
   }
   .md-sidebar--primary .md-sidebar__scrollwrap,
   .md-sidebar--primary .md-nav--primary {
-    height: calc(100vh - 1.2rem);
+    height: calc(100vh - 2.4rem);
     overflow-y: auto;
     background: var(--rtd-sidebar);
   }
