@@ -1,143 +1,186 @@
-/* Read the Docs 风格：米白纸面、藏青标题、衬线正文、浅色侧栏 */
+/* 对齐 sphinx_rtd_theme（Mathematics in Lean 原站所用主题）
+   正文 Lato/Noto Sans，标题 Roboto Slab/Georgia，主色 #2980b9，
+   内容底色 #fcfcfc，深色侧栏 #343131，正文栏宽 800px。 */
 
 :root,
 [data-md-color-scheme="default"] {
-  --md-primary-fg-color: #1f4e79;
-  --md-primary-fg-color--light: #2e74b5;
-  --md-primary-fg-color--dark: #17395a;
-  --md-accent-fg-color: #2e74b5;
-  --md-typeset-a-color: #2e74b5;
+  --md-primary-fg-color: #2980b9;
+  --md-primary-fg-color--light: #4ba3d3;
+  --md-primary-fg-color--dark: #1f6391;
+  --md-accent-fg-color: #2980b9;
+  --md-typeset-a-color: #2980b9;
 
-  --md-default-bg-color: #fbfbf9;
-  --md-default-fg-color: #26313c;
-  --md-default-fg-color--light: #5d6b7a;
-  --md-default-fg-color--lighter: #8a99a8;
-  --md-default-fg-color--lightest: #e2e6ec;
+  --md-default-bg-color: #fcfcfc;
+  --md-default-fg-color: #404040;
+  --md-default-fg-color--light: #6a737d;
+  --md-default-fg-color--lighter: #9b9b9b;
+  --md-default-fg-color--lightest: #e1e4e5;
 
-  --md-code-bg-color: #f4f4f8;
-  --md-code-fg-color: #2f2a3a;
+  --md-code-bg-color: #f8f8f8;
+  --md-code-fg-color: #404040;
 
-  --ink: #26313c;
-  --muted: #5d6b7a;
-  --line: #e2e6ec;
-  --primary: #1f4e79;
-  --accent: #2e74b5;
-  --accent-soft: #eaf1f8;
-  --serif: "Libertinus Serif", Georgia, "Noto Serif CJK SC", "Source Han Serif SC", serif;
-  --sans: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-  --mono: Consolas, "Cascadia Mono", "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace;
+  --rtd-sans: Lato, "Helvetica Neue", Arial, "Noto Sans CJK SC",
+    "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --rtd-slab: "Roboto Slab", Georgia, "Noto Serif CJK SC",
+    "Source Han Serif SC", serif;
+  --rtd-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace;
+  --rtd-sidebar: #343131;
+  --rtd-sidebar-fg: #d9d9d9;
+  --rtd-blue: #2980b9;
 }
 
 body {
-  font-family: var(--serif);
+  font-family: var(--rtd-sans);
 }
 
 .md-grid {
-  max-width: 1220px;
+  max-width: 1180px;
 }
 
-/* 顶栏：细一号，像 RTD 的深色横条 */
+/* 顶栏：RTD 用蓝色搜索块，这里用同色顶栏对应 */
 .md-header {
+  background: var(--rtd-blue);
   box-shadow: none;
-  border-bottom: 1px solid rgba(0, 0, 0, .12);
+  border-bottom: none;
 }
 .md-header__title {
-  font-family: var(--sans);
-  font-weight: 700;
+  font-family: var(--rtd-slab);
+  font-size: 17px;
+  font-weight: 400;
+}
+.md-search__input {
+  font-family: var(--rtd-sans);
 }
 
-/* 侧栏 */
-.md-sidebar {
-  font-family: var(--sans);
+/* 侧栏：RTD 的 #343131 深色栏，宽 300px */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 15rem;
+    background: var(--rtd-sidebar);
+    padding-top: 1.2rem;
+  }
+  .md-sidebar--primary .md-sidebar__scrollwrap,
+  .md-sidebar--primary .md-nav--primary {
+    height: calc(100vh - 1.2rem);
+    overflow-y: auto;
+    background: var(--rtd-sidebar);
+  }
+  .md-sidebar--primary .md-nav__title {
+    background: var(--rtd-blue);
+    color: #fcfcfc;
+    font-family: var(--rtd-slab);
+    font-weight: 400;
+    box-shadow: none;
+  }
+  .md-sidebar--primary .md-nav__link,
+  .md-sidebar--primary .md-nav__item--section > .md-nav__link {
+    color: var(--rtd-sidebar-fg);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .md-sidebar--primary .md-nav__link--active,
+  .md-sidebar--primary .md-nav__link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .06);
+  }
 }
+
 .md-nav {
-  font-size: .70rem;
-}
-.md-nav__title {
-  font-family: var(--sans);
-  font-weight: 700;
-  color: var(--primary);
+  font-family: var(--rtd-sans);
+  font-size: 14px;
 }
 .md-nav__link {
-  line-height: 1.5;
-}
-.md-nav__item--section > .md-nav__link {
-  color: var(--accent);
-  font-weight: 700;
-  letter-spacing: .03em;
-}
-.md-nav__link--active,
-.md-nav__link:is(:focus, :hover) {
-  color: var(--accent);
+  line-height: 1.35;
 }
 
-/* 正文 */
+/* 正文：16px / 1.65，内容栏约 800px */
 .md-typeset {
-  font-size: .78rem;
-  line-height: 1.9;
-  color: var(--ink);
+  font-family: var(--rtd-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: #404040;
 }
+.md-content {
+  max-width: 40rem;
+}
+.md-content__inner {
+  padding-bottom: 1.4rem;
+}
+
 .md-typeset h1,
 .md-typeset h2,
 .md-typeset h3,
-.md-typeset h4 {
-  font-family: var(--sans);
-  color: var(--primary);
-  font-weight: 700;
+.md-typeset h4,
+.md-typeset h5,
+.md-typeset h6 {
+  font-family: var(--rtd-slab);
+  color: #404040;
+  font-weight: 400;
 }
 .md-typeset h1 {
-  font-size: 1.72rem;
-  margin-bottom: .6em;
+  font-size: 28px;
+  margin: 0 0 .8em;
 }
 .md-typeset h2 {
-  font-size: 1.24rem;
-  margin-top: 2.4em;
-  padding-bottom: .34em;
-  border-bottom: 1px solid var(--line);
+  font-size: 24px;
+  margin: 1.6em 0 .6em;
+  padding-bottom: .3em;
+  border-bottom: 1px solid #e1e4e5;
 }
 .md-typeset h3 {
-  font-size: 1.04rem;
-  margin-top: 1.8em;
+  font-size: 20px;
+  margin: 1.4em 0 .5em;
+}
+.md-typeset h4 {
+  font-size: 16px;
+  margin: 1.2em 0 .4em;
 }
 .md-typeset p {
-  margin: .75em 0;
+  margin: .7em 0;
 }
 .md-typeset a {
+  color: var(--rtd-blue);
   text-decoration: none;
-  border-bottom: 1px solid rgba(46, 116, 181, .25);
+  border-bottom: none;
 }
 .md-typeset a:hover {
-  border-bottom-color: var(--accent);
-  color: var(--primary);
+  color: #1f6391;
+  text-decoration: underline;
 }
 
 /* 导语 */
 .md-typeset .lede {
-  font-family: var(--serif);
-  color: #4a5a6a;
-  font-size: 1.06em;
-  line-height: 1.85;
-  margin: -.2em 0 1.6em;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #5a6570;
+  margin: -.2em 0 1.4em;
   padding-left: .9em;
-  border-left: 3px solid var(--accent-soft);
+  border-left: 3px solid #e1e4e5;
 }
 
-/* 代码 */
+/* 行内代码与代码块：RTD 的等宽栈，块底色 #f8f8f8 */
 .md-typeset code {
-  font-family: var(--mono);
-  font-size: .84em;
-  padding: .1em .34em;
-  border-radius: 3px;
+  font-family: var(--rtd-mono);
+  font-size: 14px;
+  padding: .1em .3em;
+  border-radius: 2px;
+  background: var(--md-code-bg-color);
+  color: #404040;
 }
 .md-typeset pre > code {
-  font-size: .78rem;
-  line-height: 1.65;
-  padding: .9em 1em;
+  font-size: 13px;
+  line-height: 1.55;
+  padding: .8em 1em;
+  background: transparent;
 }
 .md-typeset .highlight {
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: #fbfbfd;
+  background: var(--md-code-bg-color);
+  border: 1px solid #e1e4e5;
+  border-radius: 2px;
 }
 .md-typeset .highlight pre {
   margin: 0;
@@ -145,24 +188,24 @@ body {
 
 /* 表格 */
 .md-typeset table:not([class]) {
-  font-family: var(--sans);
-  font-size: .74rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  font-family: var(--rtd-sans);
+  font-size: 15px;
+  border: 1px solid #e1e4e5;
+  border-radius: 0;
   box-shadow: none;
 }
 .md-typeset table:not([class]) th {
-  background: #eef3f8;
-  color: var(--primary);
+  background: #f3f6f6;
+  color: #404040;
   font-weight: 700;
 }
 .md-typeset table:not([class]) td {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #e1e4e5;
 }
 
 /* 图 */
 .md-typeset figure {
-  margin: 1.6em 0;
+  margin: 1.4em 0;
   text-align: center;
 }
 .md-typeset figure img {
@@ -170,18 +213,18 @@ body {
   height: auto;
 }
 .md-typeset figcaption {
-  font-family: var(--sans);
-  font-size: .72rem;
-  color: var(--muted);
-  margin-top: .6em;
+  font-family: var(--rtd-sans);
+  font-size: 14px;
+  color: #6a737d;
+  margin-top: .5em;
 }
 
 /* 提示块 */
 .md-typeset .admonition,
 .md-typeset details {
-  font-family: var(--sans);
-  font-size: .76rem;
-  border-radius: 5px;
+  font-family: var(--rtd-sans);
+  font-size: 15px;
+  border-radius: 2px;
   box-shadow: none;
   border-width: 1px;
 }
@@ -189,35 +232,38 @@ body {
   font-weight: 700;
 }
 
-/* 章末导航已经由 Material 提供，弱化默认箭头 */
+/* 页脚 */
 .md-footer {
-  background: #17395a;
+  background: #1f2d33;
 }
 .md-footer-meta {
-  background: #122c46;
+  background: #18242a;
 }
 
 /* 首页卡片 */
 .grid.cards > ul > li {
-  font-family: var(--sans);
-  border-color: var(--line);
+  font-family: var(--rtd-sans);
+  border-color: #e1e4e5;
 }
 .grid.cards .card-title {
-  color: var(--primary);
-  font-weight: 700;
+  color: #404040;
+  font-family: var(--rtd-slab);
+  font-weight: 400;
 }
 
-/* 手机：正文略大，侧栏抽成抽屉后同字号 */
 @media screen and (max-width: 76.1875em) {
   .md-typeset {
-    font-size: .80rem;
+    font-size: 16px;
   }
 }
 @media screen and (max-width: 44.9375em) {
   .md-typeset {
-    font-size: .84rem;
+    font-size: 16px;
+  }
+  .md-typeset h1 {
+    font-size: 26px;
   }
   .md-typeset figure img {
-    max-height: 420px;
+    max-height: none;
   }
 }
