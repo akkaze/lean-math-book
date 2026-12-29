@@ -119,7 +119,7 @@ example (a b : ℕ) (h : a = b) : a + 1 = b + 1 := by
   rw [h]
 ```
 
-`rw [h]` replaces `a` with `b` in the goal (or the other way around), the goal becomes `b + 1 = b + 1`, and it closes automatically. Rewriting is the subject of Chapter 3.1; for now, just get the feel of it.
+`rw [h]` replaces `a` with `b` in the goal (or the other way around), the goal becomes `b + 1 = b + 1`, and it closes automatically. Rewriting is the subject of Chapter 3.2; for now, just get the feel of it.
 
 The paper reasoning behind these two theorems reads as:
 
@@ -155,7 +155,7 @@ By now you have the minimal toolkit for every chapter that follows. The chapters
   <figcaption>Figure 2.1-1. Division of labor across the first four parts: foundations, translation, calculation, logic</figcaption>
 </figure>
 
-The recommended way to read is **straight down one vertical line**: the computation of Chapter 3.1 gets used in the rewriting and type classes of the same chapter, the universal quantifiers of Chapter 4.1 reappear in the convergence proof, and that convergence proof puts every earlier chapter to work.
+The recommended way to read is **straight down one vertical line**: the computation of Chapter 3.1 gets used in the rewriting and type classes of Chapter 3.2, the universal quantifiers of Chapter 4.1 reappear in the convergence proof of Chapter 4.2, and that convergence proof puts every earlier chapter to work.
 
 ## 2.1.8 Exercises
 

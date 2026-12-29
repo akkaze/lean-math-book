@@ -1,6 +1,6 @@
 # 10.1 Topology
 
-Section 4.1.21 onwards turned "being close" into a chain of inequalities involving ε and N. This chapter takes that chain apart: all it really used were three properties of distance, so the same statements carry over to function spaces, matrix spaces, and even discrete point sets.
+Section 4.2.8 onwards turned "being close" into a chain of inequalities involving ε and N. This chapter takes that chain apart: all it really used were three properties of distance, so the same statements carry over to function spaces, matrix spaces, and even discrete point sets.
 
 !!! note "Work in progress"
 
@@ -24,9 +24,9 @@ An open ball is the set of points whose distance to the centre is less than the 
 
 ## 10.1.3 From ε-N to Neighborhood Language
 
-The `TendsTo` of Section 4.1.21 used nothing but "$|a_n - L| < \varepsilon$", that is, "$a_n$ lies in the $\varepsilon$-ball around $L$". Replace that phrase by "lies in some neighborhood" and the definition of convergence moves from $\mathbb{R}$ to any metric space, while the proof skeleton stays word for word the same.
+The `TendsTo` of Section 4.2.8 used nothing but "$|a_n - L| < \varepsilon$", that is, "$a_n$ lies in the $\varepsilon$-ball around $L$". Replace that phrase by "lies in some neighborhood" and the definition of convergence moves from $\mathbb{R}$ to any metric space, while the proof skeleton stays word for word the same.
 
-- Restate `TendsTo` with open balls and compare it line by line with the definition in Section 4.1.21, checking that the order of the quantifiers is unchanged;
+- Restate `TendsTo` with open balls and compare it line by line with the definition in Section 4.2.8, checking that the order of the quantifiers is unchanged;
 - A point lies in the closure if and only if some sequence converges to it — true in metric spaces, false in general topological spaces;
 - Why the rewriting is worth doing: the later theorems are proved once and cover numbers and functions at the same time.
 
@@ -50,7 +50,7 @@ A compact set is one where every open cover has a finite subcover. The definitio
 
 ## 10.1.6 Compactness and Sequences
 
-In a metric space, compactness is equivalent to "every sequence has a convergent subsequence", which is the friendliest form for analysis, because the $\varepsilon$-$N$ language of Section 4.1.21 onwards applies directly. This section connects the two notions of compactness and only sketches the route, without full proofs.
+In a metric space, compactness is equivalent to "every sequence has a convergent subsequence", which is the friendliest form for analysis, because the $\varepsilon$-$N$ language of Section 4.2.8 onwards applies directly. This section connects the two notions of compactness and only sketches the route, without full proofs.
 
 - The route from sequential compactness to compactness: argue by contradiction and use a finite subcover to derive the contradiction;
 - A continuous function on a compact set is uniformly continuous, the twin of the extreme value theorem;
@@ -58,11 +58,11 @@ In a metric space, compactness is equivalent to "every sequence has a convergent
 
 ## 10.1.7 Filters: One Language for Convergence
 
-Section 10.1.6 ended with a question: what replaces sequences when they are no longer enough. Filters answer it: a filter abstracts "eventually all" into a family of sets closed under supersets and finite intersections, and "arbitrarily close" into a filter of neighborhoods, so that $\lim_{n \to \infty} a_n = L$ from Section 4.1.21, the limit of a function as $x \to a$, and even $h \to 0$ all become the same `Filter.Tendsto`.
+Section 10.1.6 ended with a question: what replaces sequences when they are no longer enough. Filters answer it: a filter abstracts "eventually all" into a family of sets closed under supersets and finite intersections, and "arbitrarily close" into a filter of neighborhoods, so that $\lim_{n \to \infty} a_n = L$ from Section 4.2.8, the limit of a function as $x \to a$, and even $h \to 0$ all become the same `Filter.Tendsto`.
 
 - The definition of a filter, and the meaning of `Filter.Tendsto f l₁ l₂`: along $l_1$, the map $f$ eventually lands in every member of $l_2$;
 - Two basic filters: the neighborhood filter `nhds a` and `atTop`. Convergence of a sequence is `Tendsto u atTop (nhds L)`, while $h \to 0$ is `nhds 0`;
-- Rewriting Sections 4.1.21 and 10.1.4 with filters: the algebra of limits, continuity, and composition are proved once, and the sequence versions drop out as corollaries.
+- Rewriting Sections 4.2.8 and 10.1.4 with filters: the algebra of limits, continuity, and composition are proved once, and the sequence versions drop out as corollaries.
 
 ## 10.1.8 General Topological Spaces
 
