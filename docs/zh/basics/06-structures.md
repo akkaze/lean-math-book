@@ -58,14 +58,14 @@ example (a : α) : a + 0 = a := add_zero a
 
 ## 3.3.3 类型类：把公理打包
 
-结构和类型类的分工可以用一张图说清：
+结构和类型类的分工可以用图 3.3-1 说清：
 
 <figure markdown="span">
   <img src="../assets/figures/f15-struct.svg" alt="结构与类型类的对照">
   <figcaption>图 3.3-1　结构回答「由什么组成」，类型类回答「满足哪些公理」</figcaption>
 </figure>
 
-`AddMonoid α` 打包了这些内容：一个加法、一个零元、结合律、单位律。于是：
+`AddMonoid α` 打包了这些内容：一个加法 $+$、一个零元 $0$，以及结合律 $(a + b) + c = a + (b + c)$ 与单位律 $a + 0 = 0 + a = a$。于是：
 
 ```lean
 example (a b : α) : a + 0 + b = a + b := by
@@ -76,7 +76,7 @@ example (a b : α) : a + 0 + b = a + b := by
 
 ## 3.3.4 更强的结构：交换幺半群
 
-如果再加一条交换律，就得到 `AddCommMonoid`：
+如果再加一条交换律 $a + b = b + a$，就得到 `AddCommMonoid`：
 
 ```lean
 variable {β : Type} [AddCommMonoid β]
@@ -88,7 +88,7 @@ example (a b : β) : a + b = b + a := add_comm a b
 
 ## 3.3.5 群：多一条逆元公理
 
-群在幺半群的基础上再加一条：每个元素都有逆元。三条公理是结合律、单位元、逆元：
+群在幺半群的基础上再加一条：每个元素都有逆元。三条公理是结合律 $(ab)c = a(bc)$、单位元 $1a = a1 = a$、逆元 $aa^{-1} = a^{-1}a = 1$（图 3.3-2）：
 
 <figure markdown="span">
   <img src="../assets/figures/f17-group.svg" alt="群的三条公理与 Lean 中的写法">
@@ -103,7 +103,7 @@ example (a b : G) : (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
 example (a : G) : a⁻¹⁻¹ = a := inv_inv a
 ```
 
-注意这里没有 `[CommGroup G]`，所以结论对非交换群也成立，`(a * b)⁻¹` 的顺序必须倒过来。如果换成交换群，就可以写成 `(a * b)⁻¹ = a⁻¹ * b⁻¹`。
+注意这里没有 `[CommGroup G]`，所以结论对非交换群也成立，$(ab)^{-1} = b^{-1}a^{-1}$ 里两个因子的顺序必须倒过来。如果换成交换群，就可以写成 $(ab)^{-1} = a^{-1}b^{-1}$。
 
 群论里第一道像样的练习是「由 $ab = 1$ 推出 $a = b^{-1}$」。它的证明只用重写，正好检验第 3.2 章：
 
@@ -118,6 +118,16 @@ example (a b : G) (h : a * b = 1) : a = b⁻¹ := by
 ```
 
 每一步都只用了一条引理，顺序不能乱：先把 `1` 换成 `b * b⁻¹`，再结合，再用假设把 `a * b` 换成 `1`。**这种「按目标形状挑引理」的能力，就是从这一章开始真正建立起来的。**
+
+这五步在纸面上要写的话，与 `calc` 的每一行一一对应：
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| $a = a \cdot 1$：乘单位元不改变元素 | `calc` 首行末尾的 `rw [mul_one]` |
+| $1 = b \cdot b^{-1}$，把这个 $1$ 换掉 | `rw [mul_inv_cancel]` |
+| $a \cdot (b \cdot b^{-1}) = (a \cdot b) \cdot b^{-1}$，用结合律重新分组 | `rw [mul_assoc]` |
+| 由假设 $a \cdot b = 1$，把括号里的乘积换成 $1$ | `rw [h]` |
+| $1 \cdot b^{-1} = b^{-1}$：左乘单位元不改变元素 | `rw [one_mul]` |
 
 ## 3.3.6 为什么值得这样组织
 

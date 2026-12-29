@@ -58,14 +58,14 @@ So `add_zero a` looks like a single argument, but `α` and `AddMonoid α` are bo
 
 ## 3.3.3 Type Classes: Packing Axioms Together
 
-One figure captures the division of labor between structures and type classes:
+Figure 3.3-1 captures the division of labor between structures and type classes:
 
 <figure markdown="span">
   <img src="../assets/figures/f15-struct.svg" alt="Structures contrasted with type classes">
   <figcaption>Figure 3.3-1. A structure answers "what is it made of"; a type class answers "which axioms does it satisfy"</figcaption>
 </figure>
 
-`AddMonoid α` packs in these pieces: an addition, a zero, associativity, and the identity law. So:
+`AddMonoid α` packs in these pieces: an addition $+$, a zero $0$, associativity $(a + b) + c = a + (b + c)$, and the identity law $a + 0 = 0 + a = a$. So:
 
 ```lean
 example (a b : α) : a + 0 + b = a + b := by
@@ -76,7 +76,7 @@ This proof holds for `ℕ`, `ℤ`, `ℝ`, and `Point` all at once — as long as
 
 ## 3.3.4 A Stronger Structure: Commutative Monoid
 
-Add a commutativity law and you get `AddCommMonoid`:
+Add a commutativity law $a + b = b + a$ and you get `AddCommMonoid`:
 
 ```lean
 variable {β : Type} [AddCommMonoid β]
@@ -88,7 +88,7 @@ example (a b : β) : a + b = b + a := add_comm a b
 
 ## 3.3.5 Groups: One More Axiom for Inverses
 
-A group adds one more thing on top of a monoid: every element has an inverse. The three axioms are associativity, identity, and inverse:
+A group adds one more thing on top of a monoid: every element has an inverse. The three axioms are associativity $(ab)c = a(bc)$, identity $1a = a1 = a$, and inverse $aa^{-1} = a^{-1}a = 1$ (Figure 3.3-2):
 
 <figure markdown="span">
   <img src="../assets/figures/f17-group.svg" alt="The three group axioms and how they are written in Lean">
@@ -103,7 +103,7 @@ example (a b : G) : (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
 example (a : G) : a⁻¹⁻¹ = a := inv_inv a
 ```
 
-Note there is no `[CommGroup G]` here, so the result holds for non-commutative groups too, and the order in `(a * b)⁻¹` must be reversed. With a commutative group you could write `(a * b)⁻¹ = a⁻¹ * b⁻¹`.
+Note there is no `[CommGroup G]` here, so the result holds for non-commutative groups too, and the two factors in $(ab)^{-1} = b^{-1}a^{-1}$ must be reversed. With a commutative group you could write $(ab)^{-1} = a^{-1}b^{-1}$.
 
 The first real exercise in group theory is "from $ab = 1$, derive $a = b^{-1}$". Its proof uses nothing but rewriting, which makes it a good test of Chapter 3.2:
 
@@ -118,6 +118,16 @@ example (a b : G) (h : a * b = 1) : a = b⁻¹ := by
 ```
 
 Each step uses exactly one lemma, and the order cannot be shuffled: first replace `1` with `b * b⁻¹`, then reassociate, then use the hypothesis to replace `a * b` with `1`. **The skill of picking a lemma to fit the shape of the goal is what really starts to form in this chapter.**
+
+Written out on paper, the five steps line up with the `calc` lines:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| $a = a \cdot 1$: multiplying by the identity changes nothing | `rw [mul_one]` at the end of the first `calc` line |
+| $1 = b \cdot b^{-1}$, so replace that $1$ | `rw [mul_inv_cancel]` |
+| $a \cdot (b \cdot b^{-1}) = (a \cdot b) \cdot b^{-1}$: regroup by associativity | `rw [mul_assoc]` |
+| the hypothesis says $a \cdot b = 1$, so replace the bracketed product by $1$ | `rw [h]` |
+| $1 \cdot b^{-1} = b^{-1}$: the identity leaves the element alone | `rw [one_mul]` |
 
 ## 3.3.6 Why Organize Things This Way
 

@@ -1,10 +1,10 @@
 # 4.4 Sequences and Convergence
 
-<p class="lede">This is the last chapter of Part IV and the first complete analysis proof. It needs no new tools: just the material of the previous nine chapters, arranged in the right order—definition, intro, witness, arithmetic.</p>
+<p class="lede">This is the last chapter of Part IV and the first complete analysis proof. It needs no new tools: just the material of the earlier chapters, arranged in the right order—definition, intro, witness, arithmetic.</p>
 
 ## 4.4.1 The Definition
 
-A sequence of real numbers $(a_n)$ converges to $L$ when, for every tolerance $\varepsilon > 0$, you can find a starting point $N$ such that every term from $N$ onward lies within the $\varepsilon$-neighborhood of $L$.
+A sequence of real numbers $(a_n)$ converges to $L$ when, for every tolerance $\varepsilon > 0$, you can find a starting point $N$ such that every term from $N$ onward lies within the $\varepsilon$-neighborhood of $L$. Figure 4.4-1 draws these three steps.
 
 <figure markdown="span">
   <img src="../assets/figures/f16-converge.svg" alt="The three steps of the ε-N definition of convergence">
@@ -43,7 +43,13 @@ The three moves match the three layers of the definition:
 2. `⟨0, ...⟩`: `0` suffices as the starting point, because a constant term is always at distance `0` from `c`;
 3. `simpa`: simplifies `|c - c| < ε` to `0 < ε`, which is exactly the hypothesis.
 
-The value of this example is not mathematical. It confirms that **every quantifier in the definition has a fixed corresponding move in the proof.**
+The value of this example is not mathematical. It confirms that **every quantifier in the definition has a fixed corresponding move in the proof.** In two columns:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| fix an arbitrary tolerance $\varepsilon > 0$ | `intro ε hε` |
+| a starting point exists: here $N = 0$ suffices | `refine ⟨0, fun n _ => ?_⟩` supplies the witness and leaves the rest to prove |
+| every term from there on satisfies $\lvert c - c \rvert = 0 < \varepsilon$ | `simpa using hε` |
 
 ## 4.4.3 An Example That Really Computes
 
@@ -71,6 +77,17 @@ All the difficulty is in finding $N$, and Lean will not guess it for you. The st
 3. Everything else is inequality manipulation, handed to `linarith` and `nlinarith`.
 
 `exists_nat_gt` is the Archimedean property in Lean: **every real number is exceeded by some natural number**. Nearly every “take $N$ large enough” in analysis uses it.
+
+The paper reasoning of the proof above, against the Lean moves:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| fix an arbitrary tolerance $\varepsilon > 0$ | `intro ε hε` |
+| take a natural number larger than $\dfrac{1}{\varepsilon}$ as the starting point | `obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)` |
+| fix $n \ge N$; what remains is $\dfrac{1}{n+1} < \varepsilon$ | `refine ⟨N, fun n hn => ?_⟩` |
+| from $n \ge N$ get $n + 1 > \dfrac{1}{\varepsilon}$ | `exact_mod_cast hn` gives `hn'`, then `linarith` gives `hN'` |
+| multiply both sides by $\varepsilon (n+1) > 0$, giving $1 < (n+1)\varepsilon$ | `(div_lt_iff₀ hε).mp hN'` |
+| hence $\dfrac{1}{n+1} < \varepsilon$, which is the goal | `push_cast`, `rw [sub_zero, abs_of_pos …]`, `rw [div_lt_iff₀ hpos]`, then `nlinarith [hmul]` |
 
 ## 4.4.4 Limits Add
 
@@ -103,7 +120,14 @@ This proof introduces three techniques you will reuse constantly from here on:
 - **Taking the larger of the two starting points**: `max N₁ N₂`, so that both inequalities hold at once;
 - **The triangle inequality**: `abs_add_le`, which splits the error of a sum into the sum of the errors.
 
-These three moves are the standard vocabulary of analysis proofs. Knowing them cold is worth more than knowing any single theorem.
+These three moves are the standard vocabulary of analysis proofs. Knowing them cold is worth more than knowing any single theorem. Paper against Lean:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| use the convergence of $a$ and of $b$ with tolerance $\varepsilon/2$ | `have hε2 : 0 < ε / 2`, then `ha (ε / 2) hε2` and `hb (ε / 2) hε2`, each giving a starting point |
+| take the larger of the two starting points so both inequalities hold at once | `refine ⟨max N₁ N₂, fun n hn => ?_⟩`, passing $n \ge \max(N_1, N_2)$ on with `le_max_left` and `le_max_right` |
+| split the error of a sum into the sum of the errors (triangle inequality) | `abs_add_le _ _` |
+| add the two halves $\varepsilon/2$ to get $\varepsilon$ | `linarith`, then `ring` to close |
 
 ## 4.4.5 The Interface to Mathlib
 
@@ -115,7 +139,7 @@ In Mathlib, convergence is written with filters:
 
 For sequences, `Filter.Tendsto a atTop (𝓝 L)` is equivalent to our `TendsTo a L`. The advantage of the filter form is that one definition covers continuity, differentiability, integration, and every other limit concept. The disadvantage is that a beginner cannot see where $\varepsilon$ and $N$ went. **This book builds intuition with $\varepsilon$-$N$ first, so that when you move to Mathlib you will know exactly what sits behind those filters.**
 
-## 4.4.6 Why This Chapter Comes Last
+## 4.4.6 Why This Chapter Comes Last in This Part
 
 Because it uses everything that came before:
 
@@ -124,14 +148,14 @@ Because it uses everything that came before:
 | Definitions and types (Chapter 1.2) | `def TendsTo` |
 | Implication and universals (Chapter 4.1) | `intro ε hε`, `intro n hn` |
 | Existentials (Chapter 4.2) | `refine ⟨N, ...⟩`, `obtain` |
-| Rewriting and arithmetic (Chapters 4 and 5) | `rw`, `linarith`, `nlinarith` |
+| Rewriting and arithmetic (Chapters 3.1 and 3.2) | `rw`, `linarith`, `nlinarith` |
 | Inequalities and absolute value | `abs_add_le`, `div_lt_iff₀` |
 
-If you can write the proofs in 10.3 and 10.4 on your own, you are ready to read the second half of *Mathematics in Lean* and the analysis directories of Mathlib.
+If you can write the proofs in Sections 4.4.3 and 4.4.4 on your own, you are ready to read the second half of *Mathematics in Lean* and the analysis directories of Mathlib.
 
 ## 4.4.7 Exercises
 
 1. Prove that $a_n = \dfrac{1}{(n+1)^2}$ converges to $0$ (hint: the denominator is larger, so you can bound it by $\dfrac{1}{n+1}$).
 2. Prove that `TendsTo` is closed under constant multiples: if $a_n \to L$, then $c \cdot a_n \to cL$.
 3. Prove that $a_n = \dfrac{n}{n+1}$ converges to $1$ (hint: first compute $\left|\dfrac{n}{n+1} - 1\right| = \dfrac{1}{n+1}$).
-4. Use `#check` to find the Mathlib theorems for the arithmetic of limits of sequences, and compare their proof ideas with 10.4.
+4. Use `#check` to find the Mathlib theorems for the arithmetic of limits of sequences, and compare their proof ideas with Section 4.4.4.

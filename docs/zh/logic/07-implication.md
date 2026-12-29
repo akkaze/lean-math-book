@@ -12,8 +12,10 @@
 
 <figure markdown="span">
   <img src="../assets/figures/f10-impl.svg" alt="蕴含的引入与消去">
-  <figcaption>图 4.1-1　蕴含的两条规则：引入（`intro`）与消去（应用）</figcaption>
+  <figcaption>图 4.1-1　蕴含的两条规则：引入（intro）与消去（应用）</figcaption>
 </figure>
+
+图 4.1-1 的左右两栏正好是这两个方向：左边 `intro h` 把 $P$ 变成假设、目标退到 $Q$；右边要么 `exact h h_p` 直接得到 $Q$，要么 `apply h` 把目标 $Q$ 退回 $P$。
 
 ## 4.1.2 三件套：`intro`、`apply`、`exact`
 
@@ -69,13 +71,23 @@ example (P Q : Prop) (h : P → Q) : ¬Q → ¬P := by
 
 这就是「逆否命题」，但注意：这里证的是「若 `¬Q` 则 `¬P`」，方向与原命题相反，所以不需要经典逻辑。
 
+这一段的三条证明，纸面上的走法与 Lean 的策略是：
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 要证「$P$ 蕴含 $R$」，先设 $P$ | `intro hp` |
+| 由 $P$ 与「$P$ 蕴含 $Q$」得到 $Q$ | `h₁ hp` |
+| 由 $Q$ 与「$Q$ 蕴含 $R$」得到 $R$ | `exact h₂ (h₁ hp)` |
+| 倒着走：要证 $R$ 只需 $Q$，要证 $Q$ 只需 $P$ | `apply h₂`，再 `apply h₁`，最后 `exact hp` |
+| 逆否：设「$Q$ 不成立」与 $P$，后者给出 $Q$，与前者冲突 | `intro hnq hp`，`exact hnq (h hp)` |
+
 ## 4.1.4 全称量词是依赖函数
 
-`∀ n : ℕ, P n` 的证明，是一个「对每个 `n` 给出 `P n` 的证明」的函数。两条规则与蕴含完全平行：
+`∀ n : ℕ, P n` 的证明，是一个「对每个 `n` 给出 `P n` 的证明」的函数。两条规则与蕴含完全平行（图 4.1-2）：
 
 <figure markdown="span">
   <img src="../assets/figures/f11-forall.svg" alt="全称量词的引入与使用">
-  <figcaption>图 4.1-2　全称量词：`intro` 取任意元素，应用则代入具体值</figcaption>
+  <figcaption>图 4.1-2　全称量词：intro 取任意元素，应用则代入具体值</figcaption>
 </figure>
 
 ```lean
@@ -113,7 +125,7 @@ example (h : ∀ n : ℕ, n + 0 = n) : 3 + 0 = 3 := by
 
 ## 4.1.6 一次完整的例子
 
-把蕴含与全称放在一起，证一条关于单调性的小命题：
+把蕴含与全称放在一起，证一条关于单调性的小命题：若 $\forall n,\ f(n) \le g(n)$，则 $f(n) \le g(n) + 1$。
 
 ```lean
 example (f g : ℕ → ℕ) (h : ∀ n, f n ≤ g n) (n : ℕ) : f n ≤ g n + 1 := by
@@ -122,6 +134,12 @@ example (f g : ℕ → ℕ) (h : ∀ n, f n ≤ g n) (n : ℕ) : f n ≤ g n + 1
 ```
 
 目标里有 `∀ n` 出现在假设位置，用 `h n` 把它特化；剩下的交给 `omega`。这条证明的结构值得记住：**先用 `have` 把需要的那一条从全称命题里取出来，再交给算术策略。**
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 题设是「对一切 $n$，$f(n) \le g(n)$」，这是一条全称命题 | 假设写作 `h : ∀ n, f n ≤ g n` |
+| 取 $n$ 这一个特例，得 $f(n) \le g(n)$ | `have h' : f n ≤ g n := h n` |
+| 由 $f(n) \le g(n)$ 与 $g(n) \le g(n) + 1$ 得 $f(n) \le g(n) + 1$ | `omega` |
 
 ## 4.1.7 练习
 

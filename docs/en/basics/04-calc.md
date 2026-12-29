@@ -4,7 +4,7 @@
 
 ## 3.1.1 Computing and Proving Are Two Roads
 
-The same proposition can be reached by computing or by proving:
+The same proposition can be reached by computing or by proving (Figure 3.1-1):
 
 <figure markdown="span">
   <img src="../assets/figures/f07-calc.svg" alt="Computing a value versus proving a proposition">
@@ -105,7 +105,13 @@ example (x : ℝ) : (x + 1) ^ 2 - 1 = x * (x + 2) := by
     _ = x * (x + 2) := by ring
 ```
 
-`ring` handles polynomial identities without caring about specific values; `norm_num` handles specific values; `omega` handles linear integer arithmetic. Their domains differ, and mixing them up fails.
+`ring` handles polynomial identities without caring about specific values; `norm_num` handles specific values; `omega` handles linear integer arithmetic. Their domains differ, and mixing them up fails. The paper steps of the two chains sit next to the `calc` lines like this:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| from $a = b$ and $b = c$, conclude $a = c$ (transitivity of equality) | two `calc` lines: the first uses `h₁`, the second starts from `_`, the right-hand side of the line above, and uses `h₂` |
+| expand $(x + 1)^2$ and cancel the $+1$ against the $-1$ | `by ring` at the end of the first `calc` line |
+| then factor $x$ out of $x^2 + 2x$, giving $x(x+2)$ | `by ring` at the end of the second `calc` line |
 
 ## 3.1.7 Three Common Traps
 

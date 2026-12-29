@@ -4,7 +4,7 @@
 
 ## 4.2.1 Proving an Existential: Supply a Witness
 
-To prove `∃ n, P n` there is only one way: produce a concrete `n` and then prove `P n`:
+To prove `∃ n, P n` there is only one way: produce a concrete `n` and then prove `P n` (Figure 4.2-1):
 
 <figure markdown="span">
   <img src="../assets/figures/f12-exists.svg" alt="Introduction and use of the existential quantifier">
@@ -55,7 +55,7 @@ The two are interchangeable. By convention: **`obtain` reads like “take out”
 
 ## 4.2.3 Negation Is an Implication
 
-`¬P` is nothing new. It is notation for `P → False`:
+`¬P` is nothing new. It is notation for `P → False` (Figure 4.2-2):
 
 <figure markdown="span">
   <img src="../assets/figures/f13-neg.svg" alt="The definition of negation and its two uses">
@@ -120,7 +120,14 @@ The steps are:
 3. `hN (N + 1)`: apply the universal statement to `N + 1`;
 4. `omega`: derive a contradiction from `N + 1 ≤ N`.
 
-These steps cover, almost without exception, the template for proving statements of the form “there does not exist …”.
+These steps cover, almost without exception, the template for proving statements of the form “there does not exist …”. The prose reasoning above and the Lean moves pair up as follows:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| suppose such a maximum $N$ exists (a negation is an implication) | `intro h` |
+| extract $N$ together with "for all $n$, $n \le N$" | `obtain ⟨N, hN⟩ := h` |
+| $N + 1$ is one of the "all $n$", so $N + 1 \le N$ | `have h' : N + 1 ≤ N := hN (N + 1)` |
+| but $N + 1 \le N$ is impossible | `omega` |
 
 ## 4.2.6 Exercises
 

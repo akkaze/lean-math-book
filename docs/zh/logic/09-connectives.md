@@ -127,6 +127,16 @@ example (P Q : Prop) : ¬P ∧ ¬Q → ¬(P ∨ Q) := by
 
 `rintro` 是 `intro` 与 `rcases` 的合并：它一次拆开合取假设，并把析取按分支处理。**在复杂的逻辑证明里，`rintro` 能省掉大量样板。**
 
+德摩根律两个方向上的纸面推理，对应到策略是：
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 假设「$P$ 或 $Q$ 不成立」，要证「$P$ 不成立且 $Q$ 不成立」 | `intro h`，再 `constructor` 分成两个目标 |
+| 若 $P$ 成立，就与「$P$ 或 $Q$」冲突 | `intro hp`，`exact h (Or.inl hp)` |
+| 若 $Q$ 成立，同样冲突 | `intro hq`，`exact h (Or.inr hq)` |
+| 反方向：设 $P$、$Q$ 都不成立，又设「$P$ 或 $Q$」 | `rintro ⟨hnp, hnq⟩ hpq`，一次拆开合取、引入析取 |
+| 分两种情况，各与对应的否定冲突 | `rcases` 把 `hpq` 拆成两支，分别 `exact hnp hp`、`exact hnq hq` |
+
 ## 4.3.6 `tauto`
 
 如果一条命题是**纯命题逻辑的重言式**（只涉及 `∧ ∨ → ¬ ↔`，不含具体数学内容），`tauto` 通常一步解决：
@@ -144,4 +154,4 @@ example (P : Prop) : ¬(P ∧ ¬P) := by tauto
 1. 证明 `example (P Q : Prop) : P ∧ Q ↔ Q ∧ P`，再试着用 `tauto` 证一遍。
 2. 证明 `example (P Q R : Prop) : P ∧ (Q ∨ R) ↔ (P ∧ Q) ∨ (P ∧ R)`。
 3. 证明 `example (P Q : Prop) : (P → Q) ↔ (¬P ∨ Q)`，并说明哪一步用到了经典逻辑。
-4. 证明 `example (P Q : Prop) : ¬(P ∧ Q) ↔ (¬P ∨ ¬Q)`，这条与 9.5 的德摩根律方向相反，注意区别。
+4. 证明 `example (P Q : Prop) : ¬(P ∧ Q) ↔ (¬P ∨ ¬Q)`，这条与第 4.3.5 节的德摩根律方向相反，注意区别。

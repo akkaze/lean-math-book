@@ -92,7 +92,12 @@ and your first theorem:
 example : square 3 = 9 := rfl
 ```
 
-`rfl` means "after simplification the two sides are literally the same". It goes through because `square 3` computes to `3 * 3`, which computes to `9`.
+`rfl` means "after simplification the two sides are literally the same". It goes through because `square 3` computes to `3 * 3`, which computes to `9`. Laid out in two columns:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| $3 \times 3 = 9$; just multiply it out | unfold the definition of `square`: `square 3` simplifies to `3 * 3`, then to `9` |
+| after simplification both sides are the same number, so the statement holds | `rfl`, which accepts exactly this definitional equality |
 
 ## 1.1.5 Edit, Check, Feedback
 

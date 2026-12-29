@@ -85,7 +85,15 @@ example : ∀ x : ℝ, x ^ 2 = 2 → x ≠ 0 := by
 
 Note that `≠` is just `¬ (x = 0)`, that is, `x = 0 → False`. So after `intro x hx` the context holds `x : ℝ` and `hx : x ^ 2 = 2`, and the goal is `x ≠ 0`; one more `intro h` gives you `h : x = 0`, with goal `False`.
 
-This peeling, one layer at a time, is exactly how paper prose turns into a goal state. **The translation is not finished in one shot; it reveals itself step by step inside `intro`.**
+This peeling, one layer at a time, is exactly how paper prose turns into a goal state. **The translation is not finished in one shot; it reveals itself step by step inside `intro`.** Laid out in two columns, the translation and the proof look like this:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| "for every real number $x$" — let $x$ be arbitrary | `intro x` puts $x$ into the context |
+| "if $x^2 = 2$" — record it as a hypothesis | `intro hx`, giving `hx : x ^ 2 = 2` |
+| "then $x \ne 0$", which is "if $x = 0$ then a contradiction" | `intro h`, turning the goal `x ≠ 0` into `False` |
+| substitute $x = 0$ into $x^2 = 2$ | `rw [h] at hx`, so `hx` becomes `0 ^ 2 = 2` |
+| but $0^2 = 2$ is false, a contradiction | `norm_num at hx` closes the goal |
 
 ## 2.1.5 A Theorem That Runs
 
@@ -113,6 +121,13 @@ example (a b : ℕ) (h : a = b) : a + 1 = b + 1 := by
 
 `rw [h]` replaces `a` with `b` in the goal (or the other way around), the goal becomes `b + 1 = b + 1`, and it closes automatically. Rewriting is the subject of Chapter 3.2; for now, just get the feel of it.
 
+The paper reasoning behind these two theorems reads as:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| the sum of two natural numbers does not depend on their order, and that is already known, so quote it | `exact Nat.add_comm a b` |
+| from $a = b$, add $1$ to both sides, giving $a + 1 = b + 1$ | `rw [h]`, leaving `b + 1 = b + 1`, which closes automatically |
+
 ## 2.1.6 sorry: Leaving Gaps Honestly
 
 When writing a large proof, the usual approach is to build the skeleton first and stub out the hard subgoals with `sorry`:
@@ -133,14 +148,14 @@ Lean accepts the file, but every `sorry` produces a warning, and `#print axioms 
 
 ## 2.1.7 Roadmap
 
-By now you have the minimal toolkit for every chapter that follows. The remaining four parts each tackle one kind of problem:
+By now you have the minimal toolkit for every chapter that follows. The chapters ahead belong to different parts, and each part tackles one kind of problem — Figure 2.1-1 shows the division of labor across the first four:
 
 <figure markdown="span">
-  <img src="../assets/figures/f06-roadmap.svg" alt="Roadmap of the book's four parts">
-  <figcaption>Figure 2.1-1. Division of labor across the four parts: foundations, translation, technique, logic</figcaption>
+  <img src="../assets/figures/f06-roadmap.svg" alt="Roadmap of the first four parts">
+  <figcaption>Figure 2.1-1. Division of labor across the first four parts: foundations, translation, technique, logic</figcaption>
 </figure>
 
-The recommended way to read is **straight down one vertical line**: the computation of Chapter 3.1 gets used in the rewriting of Chapter 3.2, the type classes of Chapter 3.3 reappear in the universal quantifiers of Chapter 4.1, and the convergence proof of Chapter 4.4 exercises all nine chapters before it.
+The recommended way to read is **straight down one vertical line**: the computation of Chapter 3.1 gets used in the rewriting of Chapter 3.2, the type classes of Chapter 3.3 reappear in the universal quantifiers of Chapter 4.1, and the convergence proof of Chapter 4.4 puts every earlier chapter to work.
 
 ## 2.1.8 Exercises
 

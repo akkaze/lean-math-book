@@ -4,11 +4,11 @@
 
 ## 3.2.1 Rewriting: Treating an Equality as a Rewrite Rule
 
-An equality $x + 0 = x$ is a "fact" on paper and a "rewrite rule" in Lean:
+An equality $x + 0 = x$ is a "fact" on paper and a "rewrite rule" in Lean (Figure 3.2-1):
 
 <figure markdown="span">
   <img src="../assets/figures/f08-rw.svg" alt="rw replaces x + 0 in the goal with x">
-  <figcaption>Figure 3.2-1. What `rw` really does: replace a subexpression according to an equality</figcaption>
+  <figcaption>Figure 3.2-1. What rw really does: replace a subexpression according to an equality</figcaption>
 </figure>
 
 ```lean
@@ -61,11 +61,11 @@ example (a b : ℕ) : a + b = b + a := by
   exact Nat.add_comm a b
 ```
 
-If the theorem's conclusion is more general than the goal, use `apply` to swap the goal out:
+If the theorem's conclusion is more general than the goal, use `apply` to swap the goal out (Figure 3.2-2):
 
 <figure markdown="span">
   <img src="../assets/figures/f09-apply.svg" alt="apply replaces the goal Q with P">
-  <figcaption>Figure 3.2-2. `apply h` backs the goal up from `Q` to `P`, and then you take the pieces one at a time</figcaption>
+  <figcaption>Figure 3.2-2. apply backs the goal up from Q to P, and then you take the pieces one at a time</figcaption>
 </figure>
 
 ```lean
@@ -109,6 +109,14 @@ example (n : ℕ) : n + 0 = n := by
   rfl
 ```
 
+The paper moves in these two examples line up with the code above:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| first compute $x = 3 - 1$ from $x + 1 = 3$ | `have h' : x = 3 - 1 := by linarith` declares a local fact |
+| then substitute $3 - 1 = 2$ to get $x = 2$ | a second `linarith` finishes |
+| the goal $n + 0 = n$ is definitionally $n = n$, and the latter reads better | `show n = n` restates the goal, then `rfl` closes it |
+
 ## 3.2.5 Automation Tactics: Try First, Read Later
 
 Three kinds of goals account for roughly ninety percent of the exercises, and each has a dedicated tactic:
@@ -148,6 +156,14 @@ example (n : ℕ) (h : n + 1 = 5) : n = 4 := by
 ```
 
 The first one really only needs a single `linarith`; the `have` is there to show structure. The second shows what makes `omega` convenient on the naturals — it knows `+ 1` cannot overflow, and it does not choke on subtraction in `ℕ` the way `linarith` does.
+
+Written out line by line, the paper reasoning of these two proofs is:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| from $a + b = 0$, move the term across to get $a = -b$ | `have h' : a = -b := by linarith` |
+| that intermediate conclusion is exactly the goal, hand it over | `exact h'` |
+| from $n + 1 = 5$, subtract $1$ from both sides to get $n = 4$ | `omega` |
 
 ## 3.2.7 Exercises
 

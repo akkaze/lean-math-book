@@ -4,11 +4,11 @@
 
 ## 3.2.1 重写：把等式当成改写规则
 
-一条等式 $x + 0 = x$ 在纸面上是「事实」，在 Lean 里是「改写规则」：
+一条等式 $x + 0 = x$ 在纸面上是「事实」，在 Lean 里是「改写规则」（图 3.2-1）：
 
 <figure markdown="span">
   <img src="../assets/figures/f08-rw.svg" alt="rw 把目标里的 x + 0 换成 x">
-  <figcaption>图 3.2-1　`rw` 的实质：按等式替换子表达式</figcaption>
+  <figcaption>图 3.2-1　rw 的实质：按等式替换子表达式</figcaption>
 </figure>
 
 ```lean
@@ -61,11 +61,11 @@ example (a b : ℕ) : a + b = b + a := by
   exact Nat.add_comm a b
 ```
 
-如果定理的结论比目标更「宽」，就用 `apply` 把目标换掉：
+如果定理的结论比目标更「宽」，就用 `apply` 把目标换掉（图 3.2-2）：
 
 <figure markdown="span">
   <img src="../assets/figures/f09-apply.svg" alt="apply 把目标 Q 换成 P">
-  <figcaption>图 3.2-2　`apply h` 把目标从 `Q` 退回 `P`，然后逐个击破</figcaption>
+  <figcaption>图 3.2-2　apply 把目标从 Q 退回 P，然后逐个击破</figcaption>
 </figure>
 
 ```lean
@@ -109,6 +109,14 @@ example (n : ℕ) : n + 0 = n := by
   rfl
 ```
 
+这两个例子在纸面上的动作，与上面的代码一一对应：
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 先由 $x + 1 = 3$ 算出 $x = 3 - 1$ | `have h' : x = 3 - 1 := by linarith`，立一条局部事实 |
+| 再代入 $3 - 1 = 2$，得 $x = 2$ | 第二次 `linarith` 收尾 |
+| 目标 $n + 0 = n$ 与 $n = n$ 定义相等，换一种写法更清楚 | `show n = n` 换写目标，`rfl` 关闭 |
+
 ## 3.2.5 自动化策略：先试再读
 
 有三类目标几乎占了练习题的九成，它们各有专用策略：
@@ -148,6 +156,14 @@ example (n : ℕ) (h : n + 1 = 5) : n = 4 := by
 ```
 
 第一条其实 `linarith` 一步就够，`have` 写出来只是展示结构；第二条展示了 `omega` 在自然数上的便利——它知道 `+ 1` 不会溢出，也不会像 `linarith` 那样在 `ℕ` 的减法上犯难。
+
+把这两条证明的纸面推理逐行展开：
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 由 $a + b = 0$ 移项，得 $a = -b$ | `have h' : a = -b := by linarith` |
+| 这个中间结论正是目标，直接交出去 | `exact h'` |
+| 由 $n + 1 = 5$ 两边减 $1$，得 $n = 4$ | `omega` |
 
 ## 3.2.7 练习
 

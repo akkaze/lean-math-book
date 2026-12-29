@@ -1,10 +1,10 @@
 # 4.4 序列与收敛
 
-<p class="lede">这是逻辑部分的最后一章，也是第一次完整的分析证明。它不需要新工具，只需要把前面九章的东西按正确顺序摆好：定义、intro、见证、算术。</p>
+<p class="lede">这是逻辑部分的最后一章，也是第一次完整的分析证明。它不需要新工具，只需要把到此为止各章的东西按正确顺序摆好：定义、intro、见证、算术。</p>
 
 ## 4.4.1 定义
 
-实数序列 $(a_n)$ 收敛到 $L$，定义为：任给精度 $\varepsilon > 0$，都能找到一个起点 $N$，使得从 $N$ 之后的所有项都落在 $L$ 的 $\varepsilon$ 邻域里。
+实数序列 $(a_n)$ 收敛到 $L$，定义为：任给精度 $\varepsilon > 0$，都能找到一个起点 $N$，使得从 $N$ 之后的所有项都落在 $L$ 的 $\varepsilon$ 邻域里。图 4.4-1 把这三步画了出来。
 
 <figure markdown="span">
   <img src="../assets/figures/f16-converge.svg" alt="ε-N 收敛定义的三步">
@@ -43,7 +43,13 @@ example (c : ℝ) : TendsTo (fun _ => c) c := by
 2. `⟨0, ...⟩`：起点取 `0` 就够，因为常数项到 `c` 的距离恒为 `0`；
 3. `simpa`：把 `|c - c| < ε` 化简成 `0 < ε`，正好是假设。
 
-这个例子的价值不在数学，而在于让你确认：**定义里的每个量词，在证明里都有固定的对应动作。**
+这个例子的价值不在数学，而在于让你确认：**定义里的每个量词，在证明里都有固定的对应动作。** 摊成两栏就是：
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 任给精度 $\varepsilon > 0$ | `intro ε hε` |
+| 存在一个起点：这里取 $N = 0$ 就够 | `refine ⟨0, fun n _ => ?_⟩` 给出见证，留下待证部分 |
+| 起点之后每一项都满足 $\lvert c - c \rvert = 0 < \varepsilon$ | `simpa using hε` |
 
 ## 4.4.3 一个真正需要计算的例子
 
@@ -71,6 +77,17 @@ example : TendsTo (fun n : ℕ => (1 : ℝ) / (n + 1)) 0 := by
 3. 剩下的全是不等式变形，交给 `linarith` 与 `nlinarith`。
 
 `exists_nat_gt` 是阿基米德性质的 Lean 形式：**任意实数都可以被某个自然数超过**。分析证明里几乎每一次「取足够大的 $N$」都用它。
+
+上面这条证明的纸面推理与 Lean 动作对照：
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 任给精度 $\varepsilon > 0$ | `intro ε hε` |
+| 取一个大于 $\dfrac{1}{\varepsilon}$ 的自然数作起点 | `obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)` |
+| 固定 $n \ge N$，只需证 $\dfrac{1}{n+1} < \varepsilon$ | `refine ⟨N, fun n hn => ?_⟩` |
+| 由 $n \ge N$ 得 $n + 1 > \dfrac{1}{\varepsilon}$ | `exact_mod_cast hn` 得 `hn'`，再用 `linarith` 得 `hN'` |
+| 两边乘 $\varepsilon (n+1) > 0$，化成 $1 < (n+1)\varepsilon$ | `(div_lt_iff₀ hε).mp hN'` |
+| 于是 $\dfrac{1}{n+1} < \varepsilon$，正是目标 | `push_cast`、`rw [sub_zero, abs_of_pos …]`、`rw [div_lt_iff₀ hpos]`，最后 `nlinarith [hmul]` |
 
 ## 4.4.4 极限可以相加
 
@@ -103,7 +120,14 @@ theorem TendsTo.add {a b : ℕ → ℝ} {L M : ℝ}
 - **取两个起点的较大者**：`max N₁ N₂`，这样两边的不等式同时成立；
 - **三角不等式**：`abs_add`，把「和的误差」拆成「误差之和」。
 
-这三步是分析证明的标准动作。把它们记熟，比记住任何一条具体定理都有用。
+这三步是分析证明的标准动作。把它们记熟，比记住任何一条具体定理都有用。纸面与 Lean 的对应如下：
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 对 $\varepsilon/2$ 分别用 $a$、$b$ 的收敛性 | `have hε2 : 0 < ε / 2`，再 `ha (ε / 2) hε2`、`hb (ε / 2) hε2` 各得一个起点 |
+| 起点取两者较大者，两条不等式同时成立 | `refine ⟨max N₁ N₂, fun n hn => ?_⟩`，用 `le_max_left`、`le_max_right` 把 $n \ge \max(N_1, N_2)$ 传下去 |
+| 把和的误差拆成误差之和（三角不等式） | `abs_add_le _ _` |
+| 把两个 $\varepsilon/2$ 加起来，得 $\varepsilon$ | `linarith`，最后 `ring` 收尾 |
 
 ## 4.4.5 与 Mathlib 的接口
 
@@ -115,7 +139,7 @@ Mathlib 里的收敛用滤子写：
 
 对序列，`Filter.Tendsto a atTop (𝓝 L)` 与我们的 `TendsTo a L` 等价。写成滤子形式的好处是同一套定义可以覆盖连续、可微、积分等所有极限概念；坏处是初学者看不出 $\varepsilon$ 与 $N$ 在哪。**本书先用 $\varepsilon$-$N$ 建立直觉，之后转到 Mathlib 时，你会知道那些滤子背后具体是什么。**
 
-## 4.4.6 这一章为什么放在最后
+## 4.4.6 这一章为什么放在本部分的最后
 
 因为它把前面所有内容都用了一遍：
 
@@ -124,14 +148,14 @@ Mathlib 里的收敛用滤子写：
 | 定义与类型（第 1.2 章） | `def TendsTo` |
 | 蕴含与全称（第 4.1 章） | `intro ε hε`、`intro n hn` |
 | 存在（第 4.2 章） | `refine ⟨N, ...⟩`、`obtain` |
-| 重写与算术（第 4、5 章） | `rw`、`linarith`、`nlinarith` |
+| 重写与算术（第 3.1、3.2 章） | `rw`、`linarith`、`nlinarith` |
 | 不等式与绝对值 | `abs_add_le`、`div_lt_iff₀` |
 
-如果你能独立写完 10.3 与 10.4，就已经具备读 *Mathematics in Lean* 后半部分与 Mathlib 分析目录的能力。
+如果你能独立写完第 4.4.3 与 4.4.4 节，就已经具备读 *Mathematics in Lean* 后半部分与 Mathlib 分析目录的能力。
 
 ## 4.4.7 练习
 
 1. 证明 $a_n = \dfrac{1}{(n+1)^2}$ 收敛到 $0$（提示：分母更大，可以放缩到 $\dfrac{1}{n+1}$）。
 2. 证明 `TendsTo` 对常数倍封闭：若 $a_n \to L$，则 $c \cdot a_n \to cL$。
 3. 证明 $a_n = \dfrac{n}{n+1}$ 收敛到 $1$（提示：先算 $\left|\dfrac{n}{n+1} - 1\right| = \dfrac{1}{n+1}$）。
-4. 用 `#check` 找出 Mathlib 中序列极限的四则运算定理，比较它们与 10.4 的证明思路。
+4. 用 `#check` 找出 Mathlib 中序列极限的四则运算定理，比较它们与第 4.4.4 节的证明思路。

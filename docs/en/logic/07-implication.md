@@ -12,8 +12,10 @@ A proof of `P → Q` is a function that takes a proof of `P` as input and return
 
 <figure markdown="span">
   <img src="../assets/figures/f10-impl.svg" alt="Introduction and elimination for implication">
-  <figcaption>Figure 4.1-1. The two rules of implication: introduction (`intro`) and elimination (application)</figcaption>
+  <figcaption>Figure 4.1-1. The two rules of implication: introduction (intro) and elimination (application)</figcaption>
 </figure>
+
+The two panels of Figure 4.1-1 are exactly these two directions: on the left, `intro h` turns $P$ into a hypothesis and backs the goal up to $Q$; on the right, either `exact h h_p` gives $Q$ outright, or `apply h` turns the goal $Q$ back into $P$.
 
 ## 4.1.2 The Trio: `intro`, `apply`, `exact`
 
@@ -69,13 +71,23 @@ example (P Q : Prop) (h : P → Q) : ¬Q → ¬P := by
 
 This is the contrapositive. Note carefully what has been proved: “if `¬Q` then `¬P`”. The arrow points the other way, so no classical logic is needed.
 
+The three proofs of this section read on paper and in Lean as:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| to prove "if $P$ then $R$", assume $P$ | `intro hp` |
+| $P$ together with "if $P$ then $Q$" gives $Q$ | `h₁ hp` |
+| $Q$ together with "if $Q$ then $R$" gives $R$ | `exact h₂ (h₁ hp)` |
+| run it backward: to get $R$ it suffices to get $Q$, and for $Q$ it suffices to get $P$ | `apply h₂`, then `apply h₁`, then `exact hp` |
+| contrapositive: assume "not $Q$" and $P$; the latter gives $Q$, which clashes with the former | `intro hnq hp`, then `exact hnq (h hp)` |
+
 ## 4.1.4 Universal Quantification Is a Dependent Function
 
-A proof of `∀ n : ℕ, P n` is a function that, for each `n`, produces a proof of `P n`. The two rules run exactly parallel to implication:
+A proof of `∀ n : ℕ, P n` is a function that, for each `n`, produces a proof of `P n`. The two rules run exactly parallel to implication (Figure 4.1-2):
 
 <figure markdown="span">
   <img src="../assets/figures/f11-forall.svg" alt="Introduction and use of the universal quantifier">
-  <figcaption>Figure 4.1-2. The universal quantifier: `intro` picks an arbitrary element, and application plugs in a concrete value</figcaption>
+  <figcaption>Figure 4.1-2. The universal quantifier: intro picks an arbitrary element, and application plugs in a concrete value</figcaption>
 </figure>
 
 ```lean
@@ -113,7 +125,7 @@ example (h : ∀ n : ℕ, n + 0 = n) : 3 + 0 = 3 := by
 
 ## 4.1.6 A Complete Example
 
-Putting implication and universal quantification together, here is a small statement about monotonicity:
+Putting implication and universal quantification together, here is a small statement about monotonicity: if $\forall n,\ f(n) \le g(n)$, then $f(n) \le g(n) + 1$.
 
 ```lean
 example (f g : ℕ → ℕ) (h : ∀ n, f n ≤ g n) (n : ℕ) : f n ≤ g n + 1 := by
@@ -122,6 +134,12 @@ example (f g : ℕ → ℕ) (h : ∀ n, f n ≤ g n) (n : ℕ) : f n ≤ g n + 1
 ```
 
 The `∀ n` sits in a hypothesis; specialize it with `h n` and hand the rest to `omega`. The shape of this proof is worth memorizing: **first use `have` to pull the one instance you need out of the universal statement, then hand it to the arithmetic tactic.**
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| the hypothesis is "for every $n$, $f(n) \le g(n)$", a universal statement | it is written `h : ∀ n, f n ≤ g n` |
+| take the single instance $n$, giving $f(n) \le g(n)$ | `have h' : f n ≤ g n := h n` |
+| from $f(n) \le g(n)$ and $g(n) \le g(n) + 1$, conclude $f(n) \le g(n) + 1$ | `omega` |
 
 ## 4.1.7 Exercises
 

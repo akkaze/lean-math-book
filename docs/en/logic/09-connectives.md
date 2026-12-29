@@ -127,6 +127,16 @@ example (P Q : Prop) : ¬P ∧ ¬Q → ¬(P ∨ Q) := by
 
 `rintro` merges `intro` and `rcases`: it unpacks a conjunctive hypothesis and splits a disjunction into branches in one move. **In intricate logic proofs, `rintro` removes a great deal of boilerplate.**
 
+The paper reasoning of the two directions of De Morgan's law maps onto these moves:
+
+| Paper reasoning | Lean step |
+| --- | --- |
+| suppose "neither $P$ nor $Q$ holds"; show "not $P$ and not $Q$" | `intro h`, then `constructor` to split into two goals |
+| if $P$ held, it would clash with "$P$ or $Q$" | `intro hp`, then `exact h (Or.inl hp)` |
+| if $Q$ held, the same clash | `intro hq`, then `exact h (Or.inr hq)` |
+| the other direction: assume neither holds, and also assume "$P$ or $Q$" | `rintro ⟨hnp, hnq⟩ hpq`, unpacking the conjunction and introducing the disjunction at once |
+| split into two cases, each clashing with its own negation | `rcases` splits `hpq` into two branches, then `exact hnp hp` and `exact hnq hq` |
+
 ## 4.3.6 `tauto`
 
 If a statement is a **tautology of pure propositional logic** (it involves only `∧ ∨ → ¬ ↔` and no actual mathematical content), `tauto` usually finishes it in one step:
@@ -144,4 +154,4 @@ It knows nothing about quantifiers or arithmetic. **Write the proof by hand firs
 1. Prove `example (P Q : Prop) : P ∧ Q ↔ Q ∧ P`, then try proving it again with `tauto`.
 2. Prove `example (P Q R : Prop) : P ∧ (Q ∨ R) ↔ (P ∧ Q) ∨ (P ∧ R)`.
 3. Prove `example (P Q : Prop) : (P → Q) ↔ (¬P ∨ Q)`, and identify which step uses classical logic.
-4. Prove `example (P Q : Prop) : ¬(P ∧ Q) ↔ (¬P ∨ ¬Q)`. This points in the opposite direction from the De Morgan law in 9.5; note the difference.
+4. Prove `example (P Q : Prop) : ¬(P ∧ Q) ↔ (¬P ∨ ¬Q)`. This points in the opposite direction from the De Morgan law in Section 4.3.5; note the difference.
