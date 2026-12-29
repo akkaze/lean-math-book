@@ -1,1 +1,1 @@
-# 10.1 Elementary Number Theory
+# 6.1 Elementary Number Theory

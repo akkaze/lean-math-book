@@ -22,7 +22,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How the book is organized
 
-The book has thirteen parts and twenty-four chapters. The first four parts are finished prose; the other five are structural skeletons for now.
+The book has twelve parts and fifteen chapters. The first four parts are finished prose; the other eight are structural skeletons for now.
 
 <div class="grid cards" markdown>
 
@@ -38,7 +38,7 @@ The book has thirteen parts and twenty-four chapters. The first four parts are f
 
     Translating paper mathematics into Lean propositions: propositions as types, where `sorry` goes, and how to use Mathlib.
 
--   **Part III · Proof Techniques**
+-   **Part III · Basics**
 
     ---
 
@@ -50,29 +50,53 @@ The book has thirteen parts and twenty-four chapters. The first four parts are f
 
     Implication, universal quantification, existence, negation, connectives, and finally a complete proof that a sequence converges.
 
--   **Part V · Topology**
+-   **Part V · Sets and Functions**
 
     ---
 
-    Metric spaces, open sets, continuous maps, and compactness. Abstracting the ε-N language of Chapter 4.4 into neighborhoods and open covers, so that one theorem covers numbers and functions at once.
+    Set operations, functions, and images: unions, intersections and complements, images and preimages, injectivity, surjectivity, and equinumerosity.
 
--   **Part VI · Algebra**
+-   **Part VI · Elementary Number Theory**
 
     ---
 
-    Groups and homomorphisms, rings and fields. Turning the type class demonstration of Chapter 3.3 into structure theorems: subgroups and cosets, ideals and quotient rings, the first isomorphism theorem.
+    Divisibility, congruences, primes, and induction with descent.
 
--   **Part VII · Measure**
+-   **Part VII · Discrete Mathematics**
+
+    ---
+
+    Combinatorial counting, graph theory, and finite structures.
+
+-   **Part VIII · Type Class Hierarchies**
+
+    ---
+
+    Inheritance between type classes, instance resolution, and Mathlib's structural hierarchies.
+
+-   **Part IX · Algebra**
+
+    ---
+
+    Groups and rings, then linear algebra. Turning the type class demonstration of Chapter 3.1 into structure theorems: subgroups and cosets, ideals and quotient rings, the first isomorphism theorem; then on to vector spaces, linear maps, matrices, and bases.
+
+-   **Part X · Topology**
+
+    ---
+
+    Metric spaces, open sets, continuous maps, and compactness. Abstracting the ε-N language of Chapter 4.1 into neighborhoods and open covers, so that one theorem covers numbers and functions at once.
+
+-   **Part XI · Calculus**
+
+    ---
+
+    Derivatives and differentials, integration and the fundamental theorem, series and uniform convergence. This brings the limit language of Chapters 4.1 and 10.1 back to concrete functions: the limit of a difference quotient is a derivative, the limit of a partition sum is an integral, and the limit of partial sums is a series.
+
+-   **Part XII · Measure**
 
     ---
 
     Measure spaces, measurable functions, and integration. First fix which sets are allowed to be measured, then build the Lebesgue integral, and finish with the three convergence theorems.
-
--   **Part VIII · Calculus**
-
-    ---
-
-    Derivatives and differentials, integration and the fundamental theorem, series and uniform convergence. This brings the limit language of Chapters 4.4 and 5.1 back to concrete functions: the limit of a difference quotient is a derivative, the limit of a partition sum is an integral, and the limit of partial sums is a series.
 
 </div>
 
