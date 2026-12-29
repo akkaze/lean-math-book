@@ -22,7 +22,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How the book is organized
 
-The book has seven parts and sixteen chapters. The first four parts are finished prose; the last three are structural skeletons for now.
+The book has seven parts and sixteen chapters. The original has thirteen; the three extra chapters are exactly the Lean basics added in front (1.1, 1.2, 2.1). The first four parts are finished prose; the last three are structural skeletons for now.
 
 <div class="grid cards" markdown>
 
