@@ -7,7 +7,9 @@
 // 每张图用 `#show: fig.with(width: 430pt)` 应用页面与字体设置。
 #let fig(width: 430pt, body) = {
   set page(width: width, height: auto, margin: 10pt, fill: none)
-  set text(size: 10pt, font: ("Noto Sans CJK SC", "Libertinus Serif"))
+  // 全站统一：衬线正文（New Computer Modern）+ 同族数学字体 + 中文衬线 + 等宽代码
+  set text(size: 10pt, font: ("New Computer Modern", "Noto Serif CJK SC"))
+  show math.equation: set text(font: ("New Computer Modern Math", "Noto Serif CJK SC"))
   show raw: set text(font: ("DejaVu Sans Mono", "Noto Sans Mono CJK SC"), size: 8.8pt)
   set par(justify: false, leading: .68em)
   body

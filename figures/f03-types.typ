@@ -1,6 +1,8 @@
 #import "lib.typ": *
 
-#show: fig.with(width: 390pt)
+#show: fig.with(width: 430pt)
+
+#set text(size: 9.4pt)
 
 #let cell(body, fill: white) = box(
   width: 100%, fill: fill, inset: (x: 7pt, y: 5pt), radius: 3pt, body,

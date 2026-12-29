@@ -1,6 +1,8 @@
 #import "lib.typ": *
 
-#show: fig.with(width: 420pt)
+#show: fig.with(width: 460pt)
+
+#set text(size: 9.4pt)
 
 #let th(body) = text(weight: "bold", fill: navy, body)
 
