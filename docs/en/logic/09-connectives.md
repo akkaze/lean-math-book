@@ -6,10 +6,14 @@
 
 Almost every question about connectives can be settled with this table:
 
-<figure markdown="span">
-  <img src="../assets/figures/f14-connectives.svg" alt="Introduction and elimination rules for five connectives">
-  <figcaption>Figure 9-1. Introduction and elimination for the connectives: build on the left, take apart on the right</figcaption>
-</figure>
+| Connective | Introduce | Eliminate / use |
+| --- | --- | --- |
+| $P \land Q$ | `constructor` | `h.1`, `h.2`, or `cases h` |
+| $P \lor Q$ | `Or.inl h`, `Or.inr h` | `cases h` (splits in two) |
+| $P \to Q$ | `intro h` | `apply h`, or `h h_p` |
+| $P \leftrightarrow Q$ | `constructor` | `h.mp`, or `h.mpr` |
+| $\neg P$ | `intro h` | `exact h h_p` |
+| $\bot$ | (none) | `exfalso`, or `contradiction` |
 
 The pattern is clear: **introduction constructs, elimination deconstructs**. Conjunction and biconditional both use `constructor`; for a disjunction you must say which side.
 

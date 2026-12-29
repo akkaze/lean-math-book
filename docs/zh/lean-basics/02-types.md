@@ -12,10 +12,12 @@ $$
 
 读作「$x$ 是类型 $T$ 的一个值」。几个基本类型长这样：
 
-<figure markdown="span">
-  <img src="../assets/figures/f03-types.svg" alt="Nat、Int、String、Prop 及其值的对照表">
-  <figcaption>图 2-1　四个基本类型与它们的值</figcaption>
-</figure>
+| 类型 | 这个类型的值 |
+| --- | --- |
+| `Nat` | $0, 1, 2, 3, \dots$ |
+| `Int` | $\dots, -2, -1, 0, 1, 2, \dots$ |
+| `String` | `"lean"`、`"证明"`、`""` |
+| `Prop` | $2 + 2 = 4$、$\forall n,\ n + 0 = n$ |
 
 ```lean
 #check 0            -- 0 : Nat
@@ -69,7 +71,7 @@ def double' : Nat → Nat := fun n => 2 * n
 
 <figure markdown="span">
   <img src="../assets/figures/f04-nat.svg" alt="自然数由 zero 与 succ 生成">
-  <figcaption>图 2-2　自然数由 `zero` 与 `succ` 有限次拼接而成</figcaption>
+  <figcaption>图 2-1　自然数由 `zero` 与 `succ` 有限次拼接而成</figcaption>
 </figure>
 
 自己定义一个归纳类型，就能看清这套机制：
@@ -132,7 +134,7 @@ def p : Point := { x := 3, y := -1 }
 
 <figure markdown="span">
   <img src="../assets/figures/f05-goal.svg" alt="目标状态：假设在上下文，结论在目标">
-  <figcaption>图 2-3　目标状态：上面是假设，下面是待证目标</figcaption>
+  <figcaption>图 2-2　目标状态：上面是假设，下面是待证目标</figcaption>
 </figure>
 
 把光标放在 `by` 之后，编辑器就会显示这样的面板。所有 tactic 的作用都是**改变这个面板**：要么消耗假设，要么替换目标。

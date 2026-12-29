@@ -6,10 +6,14 @@
 
 几乎所有联结词问题都能靠这张表解决：
 
-<figure markdown="span">
-  <img src="../assets/figures/f14-connectives.svg" alt="五个联结词的引入与消去规则">
-  <figcaption>图 9-1　联结词的引入与消去：左边造，右边拆</figcaption>
-</figure>
+| 联结词 | 引入 | 消去 / 使用 |
+| --- | --- | --- |
+| $P \land Q$ | `constructor` | `h.1`、`h.2`，或 `cases h` |
+| $P \lor Q$ | `Or.inl h`、`Or.inr h` | `cases h`（分两支） |
+| $P \to Q$ | `intro h` | `apply h`，或 `h h_p` |
+| $P \leftrightarrow Q$ | `constructor` | `h.mp`，或 `h.mpr` |
+| $\neg P$ | `intro h` | `exact h h_p` |
+| $\bot$ | （没有） | `exfalso`，或 `contradiction` |
 
 规律很清楚：**引入用「构造」，消去用「拆解」**。合取与双向蕴含用 `constructor`，析取要指明是哪一边。
 
