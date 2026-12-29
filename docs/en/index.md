@@ -1,4 +1,4 @@
-# Mathematics in Lean
+# Mathematics, Formally
 
 <p class="lede">This is an introduction to Lean 4 written for readers who come from mathematics. It assumes no functional programming background, and it does not ask you to finish a textbook on type theory first; it starts from "writing one proposition correctly" and carries you all the way to "finishing an ε-N convergence proof."</p>
 
