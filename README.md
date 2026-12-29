@@ -1,0 +1,62 @@
+# Lean 中的数学
+
+面向中文读者的 Lean 4 数学形式化入门教程。中文版为默认语言，每页右上角可切换到 [English](https://akkaze.github.io/lean-math-book/en/) 版本。
+
+在线阅读：<https://akkaze.github.io/lean-math-book/>
+
+## 这本书是什么
+
+从「装好工具」讲到「写完一个 ε-N 收敛证明」，共十章。它不假设你会函数式编程，每章都围绕一个可以立刻在编辑器里验证的小目标展开：
+
+| 部分 | 内容 | 章节 |
+| --- | --- | --- |
+| 第一部分 · Lean 基础 | 工具链、表达式、类型、定义、证明骨架 | 1–2 |
+| 第二部分 · 引言 | Mathlib、命题即类型、`sorry` | 3 |
+| 第三部分 · 基础 | 计算与化简、重写与套用、结构与类型类、群 | 4–6 |
+| 第四部分 · 逻辑 | 蕴含与全称、存在与否定、联结词、序列收敛 | 7–10 |
+
+## 本地构建
+
+需要 Python 3.10+、[Typst](https://typst.app) 0.15 与网络（MathJax 走 CDN）。
+
+```bash
+pip install -r requirements.txt
+bash scripts/build.sh
+```
+
+`scripts/build.sh` 会做两件事：把 `figures/*.typ` 编译成中英两套 SVG 放进 `docs/assets/figures/{zh,en}/`，然后调用 `mkdocs build` 生成 `site/`。
+
+只预览不构建插图：
+
+```bash
+mkdocs serve
+```
+
+## 目录结构
+
+```text
+docs/
+  zh/                 中文页面（默认语言，构建到站点根路径）
+    assets/figures/    中文插图（构建时生成）
+  en/                 英文页面（构建到 /en/）
+    assets/figures/    英文插图（构建时生成）
+  assets/             样式与脚本（两种语言共用）
+figures/              Typst 插图源文件（共享 lib.typ）
+scripts/build.sh      插图 + 站点构建
+mkdocs.yml            站点配置（导航、双语、主题）
+.github/workflows/    GitHub Pages 自动部署
+```
+
+## 修改内容
+
+- 正文：编辑 `docs/zh/**/*.md` 与对应的 `docs/en/**/*.md`，两者路径、文件名、代码块必须一一对应。
+- 插图：编辑 `figures/fNN-*.typ`，用 `#let t(zh, en)` 同时写两种语言的图内文字，然后重跑 `scripts/build.sh`。
+- 导航：`mkdocs.yml` 的 `nav` 与 `nav_translations` 需要同步修改。
+
+## 许可与致谢
+
+本书改编自 Jeremy Avigad 与 Patrick Massot 的 *Mathematics in Lean*（Apache-2.0），并参考了 [Lean 中文社区译本](https://github.com/Lean-zh/math-in-lean-zh)。改编声明见 [NOTICE](NOTICE)，详细致谢见站点中的[致谢与许可](https://akkaze.github.io/lean-math-book/acknowledgements.html)。
+
+- 改编自 *Mathematics in Lean* 的部分：Apache-2.0
+- 新增正文与插图：CC BY 4.0
+- 代码示例：Apache-2.0

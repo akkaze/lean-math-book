@@ -1,0 +1,9 @@
+site/
+docs/zh/assets/figures/
+docs/en/assets/figures/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+lake-packages/
+.lake/

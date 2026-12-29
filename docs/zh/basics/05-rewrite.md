@@ -1,0 +1,158 @@
+# 5 定理、重写与套用
+
+<p class="lede">数学证明的大部分动作只有两个：把已知等式代进去，把已知定理套上去。Lean 把前者叫 `rw`，后者叫 `apply`。这一章把这两个动作练到不用想。</p>
+
+## 5.1 重写：把等式当成改写规则
+
+一条等式 $x + 0 = x$ 在纸面上是「事实」，在 Lean 里是「改写规则」：
+
+<figure markdown="span">
+  <img src="../assets/figures/f08-rw.svg" alt="rw 把目标里的 x + 0 换成 x">
+  <figcaption>图 5-1　`rw` 的实质：按等式替换子表达式</figcaption>
+</figure>
+
+```lean
+import Mathlib
+
+example (x : ℕ) : x + 0 = x := by
+  rw [Nat.add_zero]
+```
+
+`rw [Nat.add_zero]` 在目标里找到匹配 `?n + 0` 的部分，替换成 `?n`，目标随即变成 `x = x`，自动关闭。
+
+重写可以作用在假设上：
+
+```lean
+example (a b : ℕ) (h : a + 0 = b) : a = b := by
+  rw [Nat.add_zero] at h
+  exact h
+```
+
+`at h` 表示只改假设 `h`，目标不动。这个用法在「先把条件整理干净，再决定怎么走」时特别常见。
+
+## 5.2 方向与多次重写
+
+等式是有方向的。`rw [h]` 把左边换成右边，`rw [← h]` 反过来：
+
+```lean
+example (a b : ℕ) (h : a = b) : b = a := by
+  rw [← h]
+```
+
+也可以一次写多条，Lean 按顺序执行：
+
+```lean
+example (a b : ℕ) : a + 0 + b = a + b := by
+  rw [Nat.add_zero]
+```
+
+注意 `rw` 默认只重写**第一处匹配**。如果目标里有多个 `x + 0`，要写 `rw [Nat.add_zero, Nat.add_zero]`，或者干脆用 `simp` 让它反复改写。
+
+!!! note "rw 与 simp 的分工"
+
+    `rw` 精确、可控、只走一步；`simp` 粗暴、自动、跑到不动为止。写可维护的证明时，优先考虑 `rw`，只在「收尾清理」时用 `simp`。
+
+## 5.3 套用定理：`exact` 与 `apply`
+
+如果手上正好有一条类型完全匹配的项，`exact` 一步结束：
+
+```lean
+example (a b : ℕ) : a + b = b + a := by
+  exact Nat.add_comm a b
+```
+
+如果定理的结论比目标更「宽」，就用 `apply` 把目标换掉：
+
+<figure markdown="span">
+  <img src="../assets/figures/f09-apply.svg" alt="apply 把目标 Q 换成 P">
+  <figcaption>图 5-2　`apply h` 把目标从 `Q` 退回 `P`，然后逐个击破</figcaption>
+</figure>
+
+```lean
+example (P Q : Prop) (h : P → Q) (hp : P) : Q := by
+  apply h
+  exact hp
+```
+
+`apply` 的规则是：**用定理的结论去匹配当前目标，把定理的前提变成新的目标**。如果定理有多个前提，会一次生成多个子目标，此时用 `·` 分节处理：
+
+```lean
+example (a b c : ℕ) (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
+  apply le_trans
+  · exact h₁
+  · exact h₂
+```
+
+## 5.4 `have` 与 `show`：把证明写成段落
+
+长证明需要中间结论。`have` 声明一条局部事实，声明完就要证：
+
+```lean
+example (a b c : ℕ) (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
+  have h : a ≤ b := h₁
+  exact le_trans h h₂
+```
+
+更常见的用法是「先算出中间值，再代入」：
+
+```lean
+example (x : ℝ) (h : x + 1 = 3) : x = 2 := by
+  have h' : x = 3 - 1 := by linarith
+  linarith
+```
+
+`show` 则是反过来：把目标改写成定义相等（但表述更清楚）的形式，方便下一步：
+
+```lean
+example (n : ℕ) : n + 0 = n := by
+  show n = n
+  rfl
+```
+
+## 5.5 自动化策略：先试再读
+
+有三类目标几乎占了练习题的九成，它们各有专用策略：
+
+| 目标形态 | 策略 | 说明 |
+| --- | --- | --- |
+| 线性算术（`ℕ`、`ℤ`、`ℚ`、`ℝ` 上的 `+ - *` 常数倍与不等） | `linarith` | 把假设线性组合，推出矛盾或结论 |
+| 整数/自然数上的线性算术含 `%`、`/`、`∣` | `omega` | 处理整除与取模更稳 |
+| 多项式恒等式 | `ring` | 两边展开成标准形再比较 |
+| 正性 | `positivity` | 平方、绝对值、指数等 |
+
+```lean
+example (x : ℝ) (h : x + 1 = 3) : x = 2 := by linarith
+
+example (x y : ℝ) (h₁ : x ≤ y) (h₂ : y < x) : False := by linarith
+
+example (n : ℕ) (h : n ≥ 3) : n ≥ 2 := by omega
+
+example (x y : ℝ) : (x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2 := by ring
+
+example (x : ℝ) : 0 < x ^ 2 + 1 := by positivity
+```
+
+这些策略不是「万能证明器」：`linarith` 不懂乘法，`ring` 不懂不等式，`positivity` 不懂减法。**先看目标属于哪一类，再挑策略**，比乱试快得多。
+
+## 5.6 一次完整的协作
+
+真实证明里，上面这些手段是混着用的。下面这条把「重写 + 算术」串起来：
+
+```lean
+example (a b : ℝ) (h : a + b = 0) : a = -b := by
+  have h' : a = -b := by linarith
+  exact h'
+
+example (n : ℕ) (h : n + 1 = 5) : n = 4 := by
+  omega
+```
+
+第一条其实 `linarith` 一步就够，`have` 写出来只是展示结构；第二条展示了 `omega` 在自然数上的便利——它知道 `+ 1` 不会溢出，也不会像 `linarith` 那样在 `ℕ` 的减法上犯难。
+
+## 5.7 练习
+
+1. 用 `rw` 证明 `example (a b : ℕ) (h : a = b) : a * 2 = b * 2`。
+2. 用 `apply` 证明：若 `a ∣ b` 且 `b ∣ c`，则 `a ∣ c`（提示：`dvd_trans`）。
+3. 用 `have` 重写第 2 题，把中间结论显式命名，并比较两种写法的可读性。
+4. 判断下面每条该用哪个策略，然后验证：
+   `(x : ℝ) (h : x ^ 2 + 1 = 0) : False`、`(n : ℕ) : n % 2 < 2`、`(a b : ℤ) : (a - b) ^ 2 ≥ 0`。

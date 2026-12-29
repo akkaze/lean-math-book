@@ -1,0 +1,143 @@
+# 9 Conjunction, Disjunction, and Biconditional
+
+<p class="lede">The connectives in the preceding chapters came one layer deep: a single implication, a single universal. Real statements usually nest several connectives. This chapter gives you one reference table, plus exercises to make it second nature.</p>
+
+## 9.1 The Table
+
+Almost every question about connectives can be settled with this table:
+
+<figure markdown="span">
+  <img src="../assets/figures/f14-connectives.svg" alt="Introduction and elimination rules for five connectives">
+  <figcaption>Figure 9-1. Introduction and elimination for the connectives: build on the left, take apart on the right</figcaption>
+</figure>
+
+The pattern is clear: **introduction constructs, elimination deconstructs**. Conjunction and biconditional both use `constructor`; for a disjunction you must say which side.
+
+## 9.2 Conjunction
+
+Proving `P ∧ Q` means packaging two proofs:
+
+```lean
+example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := ⟨hp, hq⟩
+
+example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by
+  constructor
+  · exact hp
+  · exact hq
+```
+
+Using one means taking a component:
+
+```lean
+example (P Q : Prop) (h : P ∧ Q) : Q ∧ P := ⟨h.2, h.1⟩
+
+example (P Q : Prop) (h : P ∧ Q) : P := h.1
+```
+
+`h.1` and `h.2` are the idiomatic forms. `cases h with | intro hp hq => ...` also works, but with only two components there is no reason to bother.
+
+## 9.3 Disjunction
+
+To prove `P ∨ Q` you must say which side holds:
+
+```lean
+example (P Q : Prop) (hp : P) : P ∨ Q := Or.inl hp
+
+example (P Q : Prop) (hq : Q) : P ∨ Q := Or.inr hq
+```
+
+To use `P ∨ Q` you must **split into two cases**, because you do not yet know which side holds:
+
+```lean
+example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
+  rcases h with hp | hq
+  · exact Or.inr hp
+  · exact Or.inl hq
+```
+
+The `|` in `rcases h with hp | hq` marks the branches. The full form with `cases` is:
+
+```lean
+example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
+  cases h with
+  | inl hp => exact Or.inr hp
+  | inr hq => exact Or.inl hq
+```
+
+The two are equivalent. **Whenever a disjunction appears in the goal, ask whether case analysis is coming; whenever one appears in a hypothesis, you almost certainly want `rcases`.**
+
+## 9.4 Biconditional
+
+`P ↔ Q` is a pair of functions: `P → Q` and `Q → P`. So proving it takes two proofs:
+
+```lean
+theorem and_swap (P Q : Prop) : P ∧ Q ↔ Q ∧ P := by
+  constructor
+  · intro h
+    exact ⟨h.2, h.1⟩
+  · intro h
+    exact ⟨h.2, h.1⟩
+```
+
+To use it, `h.mp` is `P → Q` and `h.mpr` is `Q → P`:
+
+```lean
+example (P Q : Prop) (h : P ↔ Q) (hp : P) : Q := h.mp hp
+
+example (P Q : Prop) (h : P ↔ Q) : Q ↔ P := ⟨h.mpr, h.mp⟩
+```
+
+`P ↔ P` needs no proof; the library provides `Iff.rfl`:
+
+```lean
+example (P : Prop) : P ↔ P := Iff.rfl
+```
+
+!!! note "`rw` Also Works with ↔"
+
+    You can `rw [h]` for `h : P ↔ Q` as well: it replaces `P` with `Q` in your goal. That treats an equivalence as a rewrite rule, reusing the rewriting machinery from Chapter 5 directly.
+
+## 9.5 De Morgan’s Laws
+
+The sign that the table has become second nature is that you can write proofs about nested connectives without a hint. Take De Morgan’s laws:
+
+```lean
+example (P Q : Prop) : ¬(P ∨ Q) → ¬P ∧ ¬Q := by
+  intro h
+  constructor
+  · intro hp
+    exact h (Or.inl hp)
+  · intro hq
+    exact h (Or.inr hq)
+```
+
+The converse is needed too, and it relies on deriving anything from `False`:
+
+```lean
+example (P Q : Prop) : ¬P ∧ ¬Q → ¬(P ∨ Q) := by
+  rintro ⟨hnp, hnq⟩ hpq
+  rcases hpq with hp | hq
+  · exact hnp hp
+  · exact hnq hq
+```
+
+`rintro` merges `intro` and `rcases`: it unpacks a conjunctive hypothesis and splits a disjunction into branches in one move. **In intricate logic proofs, `rintro` removes a great deal of boilerplate.**
+
+## 9.6 `tauto`
+
+If a statement is a **tautology of pure propositional logic** (it involves only `∧ ∨ → ¬ ↔` and no actual mathematical content), `tauto` usually finishes it in one step:
+
+```lean
+example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by tauto
+
+example (P Q : Prop) : ¬(P ∧ ¬P) := by tauto
+```
+
+It knows nothing about quantifiers or arithmetic. **Write the proof by hand first, and try `tauto` only when you get stuck**—leaning on it teaches you nothing, though it is convenient for sweeping up side goals in a large proof.
+
+## 9.7 Exercises
+
+1. Prove `example (P Q : Prop) : P ∧ Q ↔ Q ∧ P`, then try proving it again with `tauto`.
+2. Prove `example (P Q R : Prop) : P ∧ (Q ∨ R) ↔ (P ∧ Q) ∨ (P ∧ R)`.
+3. Prove `example (P Q : Prop) : (P → Q) ↔ (¬P ∨ Q)`, and identify which step uses classical logic.
+4. Prove `example (P Q : Prop) : ¬(P ∧ Q) ↔ (¬P ∨ ¬Q)`. This points in the opposite direction from the De Morgan law in 9.5; note the difference.

@@ -1,0 +1,223 @@
+/* Read the Docs 风格：米白纸面、藏青标题、衬线正文、浅色侧栏 */
+
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #1f4e79;
+  --md-primary-fg-color--light: #2e74b5;
+  --md-primary-fg-color--dark: #17395a;
+  --md-accent-fg-color: #2e74b5;
+  --md-typeset-a-color: #2e74b5;
+
+  --md-default-bg-color: #fbfbf9;
+  --md-default-fg-color: #26313c;
+  --md-default-fg-color--light: #5d6b7a;
+  --md-default-fg-color--lighter: #8a99a8;
+  --md-default-fg-color--lightest: #e2e6ec;
+
+  --md-code-bg-color: #f4f4f8;
+  --md-code-fg-color: #2f2a3a;
+
+  --ink: #26313c;
+  --muted: #5d6b7a;
+  --line: #e2e6ec;
+  --primary: #1f4e79;
+  --accent: #2e74b5;
+  --accent-soft: #eaf1f8;
+  --serif: "Libertinus Serif", Georgia, "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --sans: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --mono: Consolas, "Cascadia Mono", "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace;
+}
+
+body {
+  font-family: var(--serif);
+}
+
+.md-grid {
+  max-width: 1220px;
+}
+
+/* 顶栏：细一号，像 RTD 的深色横条 */
+.md-header {
+  box-shadow: none;
+  border-bottom: 1px solid rgba(0, 0, 0, .12);
+}
+.md-header__title {
+  font-family: var(--sans);
+  font-weight: 700;
+}
+
+/* 侧栏 */
+.md-sidebar {
+  font-family: var(--sans);
+}
+.md-nav {
+  font-size: .70rem;
+}
+.md-nav__title {
+  font-family: var(--sans);
+  font-weight: 700;
+  color: var(--primary);
+}
+.md-nav__link {
+  line-height: 1.5;
+}
+.md-nav__item--section > .md-nav__link {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+.md-nav__link--active,
+.md-nav__link:is(:focus, :hover) {
+  color: var(--accent);
+}
+
+/* 正文 */
+.md-typeset {
+  font-size: .78rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4 {
+  font-family: var(--sans);
+  color: var(--primary);
+  font-weight: 700;
+}
+.md-typeset h1 {
+  font-size: 1.72rem;
+  margin-bottom: .6em;
+}
+.md-typeset h2 {
+  font-size: 1.24rem;
+  margin-top: 2.4em;
+  padding-bottom: .34em;
+  border-bottom: 1px solid var(--line);
+}
+.md-typeset h3 {
+  font-size: 1.04rem;
+  margin-top: 1.8em;
+}
+.md-typeset p {
+  margin: .75em 0;
+}
+.md-typeset a {
+  text-decoration: none;
+  border-bottom: 1px solid rgba(46, 116, 181, .25);
+}
+.md-typeset a:hover {
+  border-bottom-color: var(--accent);
+  color: var(--primary);
+}
+
+/* 导语 */
+.md-typeset .lede {
+  font-family: var(--serif);
+  color: #4a5a6a;
+  font-size: 1.06em;
+  line-height: 1.85;
+  margin: -.2em 0 1.6em;
+  padding-left: .9em;
+  border-left: 3px solid var(--accent-soft);
+}
+
+/* 代码 */
+.md-typeset code {
+  font-family: var(--mono);
+  font-size: .84em;
+  padding: .1em .34em;
+  border-radius: 3px;
+}
+.md-typeset pre > code {
+  font-size: .78rem;
+  line-height: 1.65;
+  padding: .9em 1em;
+}
+.md-typeset .highlight {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fbfbfd;
+}
+.md-typeset .highlight pre {
+  margin: 0;
+}
+
+/* 表格 */
+.md-typeset table:not([class]) {
+  font-family: var(--sans);
+  font-size: .74rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: none;
+}
+.md-typeset table:not([class]) th {
+  background: #eef3f8;
+  color: var(--primary);
+  font-weight: 700;
+}
+.md-typeset table:not([class]) td {
+  border-top: 1px solid var(--line);
+}
+
+/* 图 */
+.md-typeset figure {
+  margin: 1.6em 0;
+  text-align: center;
+}
+.md-typeset figure img {
+  max-width: min(100%, 660px);
+  height: auto;
+}
+.md-typeset figcaption {
+  font-family: var(--sans);
+  font-size: .72rem;
+  color: var(--muted);
+  margin-top: .6em;
+}
+
+/* 提示块 */
+.md-typeset .admonition,
+.md-typeset details {
+  font-family: var(--sans);
+  font-size: .76rem;
+  border-radius: 5px;
+  box-shadow: none;
+  border-width: 1px;
+}
+.md-typeset .admonition-title {
+  font-weight: 700;
+}
+
+/* 章末导航已经由 Material 提供，弱化默认箭头 */
+.md-footer {
+  background: #17395a;
+}
+.md-footer-meta {
+  background: #122c46;
+}
+
+/* 首页卡片 */
+.grid.cards > ul > li {
+  font-family: var(--sans);
+  border-color: var(--line);
+}
+.grid.cards .card-title {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* 手机：正文略大，侧栏抽成抽屉后同字号 */
+@media screen and (max-width: 76.1875em) {
+  .md-typeset {
+    font-size: .80rem;
+  }
+}
+@media screen and (max-width: 44.9375em) {
+  .md-typeset {
+    font-size: .84rem;
+  }
+  .md-typeset figure img {
+    max-height: 420px;
+  }
+}

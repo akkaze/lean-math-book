@@ -1,0 +1,145 @@
+# 1 Tools and Your First File
+
+<p class="lede">Set up the environment before you write your first proof. The goal of this chapter is small: install Lean, open a file, and get the editor to tell you the type and the result of every line. Once that works, every later chapter is only a matter of adding content.</p>
+
+## 1.1 You Need Three Things
+
+Lean is not a "program" installed on your system; it is a trio of cooperating pieces:
+
+| Component | Role | How to install |
+| --- | --- | --- |
+| Lean compiler | checks files, runs `#eval`, produces error messages | managed by `elan` |
+| Editor extension | wires the compiler into VS Code and shows the goal state | the VS Code extension `leanprover.lean4` |
+| A project directory | holds `.lean` files and the dependency manifest | created by `lake new` |
+
+Version management is left to `elan`: it works like `rustup`, letting different projects use different Lean versions without fighting each other.
+
+## 1.2 Installing Lean
+
+Run the official install script in a terminal:
+
+```bash
+curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
+```
+
+When it finishes, open a fresh terminal and confirm the versions:
+
+```bash
+lean --version
+lake --version
+```
+
+`lean` is the compiler; `lake` is Lean's build tool and package manager (the counterpart of `cargo`). Both come from the toolchain that `elan` manages.
+
+!!! tip "What if the download is slow"
+
+    `elan` pulls toolchains from GitHub by default. If it stalls, set proxy environment variables and try again, or download the archive for that version and drop it into `~/.elan/toolchains/` by hand. Mirrors change availability quickly, so no specific address is given here, to keep this page from going stale.
+
+Next, install the extension `leanprover.lean4` in VS Code (or any editor that speaks LSP). Open any `.lean` file and a Lean status indicator appears in the bottom right; rest the cursor on an expression and its type is shown.
+
+## 1.3 The First File
+
+Create a new directory and initialize it with `lake`:
+
+```bash
+lake new hello
+cd hello
+```
+
+Inside there is a `.lean` file named after the project. Empty it and write these four lines:
+
+```lean
+#check 2 + 2
+#eval 2 + 2
+#check (fun x : Nat => x + 1)
+#eval (2 + 3) * 4
+```
+
+Save the file. You should see two types and two results in the editor:
+
+```text
+2 + 2 : Nat
+4
+fun x => x + 1 : Nat → Nat
+20
+```
+
+`#check` asks "what is the type of this"; `#eval` asks "what does it compute to". These two commands stay with you through the whole book: they are the cheapest and the most effective debugging tools you have.
+
+## 1.4 How an Expression Is Computed
+
+`#eval (2 + 3) * 4` gives `20` because Lean computes the addition inside the parentheses first, then the multiplication. Any expression can be drawn as a tree: leaves are literals, inner nodes are operations, and evaluation walks from the leaves to the root.
+
+<figure markdown="span">
+  <img src="../assets/figures/f02-expr.svg" alt="The syntax tree of the expression (2 + 3) * 4">
+  <figcaption>Figure 1-1. The expression as a syntax tree: leaves first, then the root</figcaption>
+</figure>
+
+This figure explains a view you will use again and again: **an expression in Lean has no notion of "statement", only of "term"**. `2 + 3` is not a command but a value, and it can appear anywhere a `Nat` is expected. "Computing" means simplifying this tree until the root is a literal.
+
+From there you can write your first definition:
+
+```lean
+def square (n : Nat) : Nat := n * n
+
+#eval square 7        -- 49
+#check square         -- square : Nat → Nat
+```
+
+and your first theorem:
+
+```lean
+example : square 3 = 9 := rfl
+```
+
+`rfl` means "after simplification the two sides are literally the same". It goes through because `square 3` computes to `3 * 3`, which computes to `9`.
+
+## 1.5 Edit, Check, Feedback
+
+Day-to-day Lean work is not "getting it right in one pass"; it is a very short loop:
+
+<figure markdown="span">
+  <img src="../assets/figures/f01-workflow.svg" alt="The edit, check, feedback loop">
+  <figcaption>Figure 1-2. Edit, check, feedback: every time you save, Lean rechecks the whole file</figcaption>
+</figure>
+
+The loop has three properties worth noticing:
+
+1. **Checking is incremental.** The editor rechecks only what changed, so a bigger file does not get noticeably slower.
+2. **Error locations are exact to the character.** The red squiggle usually points at the smallest fragment that actually went wrong, not at the whole line.
+3. **Feedback is not only about errors.** Put the cursor after a `by` and the info panel shows the current goal; that is more useful than reading the error message.
+
+## 1.6 Reading Your First Error
+
+What stops beginners is not that they cannot write proofs; it is that they cannot read the errors. Here are two almost everyone meets:
+
+```lean
+-- Error: failed to synthesize HAdd Nat Bool
+#check 2 + true
+```
+
+```text
+failed to synthesize instance
+  HAdd Nat Bool ?m
+```
+
+What this says is: `+` needs both sides to have the same type (more precisely, it needs an instance of `HAdd Nat Bool ?`), and `Nat` and `Bool` do not fit together. **Lean's addition is not universal; it dispatches on types**.
+
+```lean
+-- Error: The rfl tactic failed. Possible reasons:
+--        the goal is not a definitional equality.
+example : 2 + 2 = 5 := rfl
+```
+
+`rfl` only accepts "literally identical after simplification". `2 + 2` simplifies to `4`, and `4` is not `5`, so it fails. Errors of this kind say: **the strength of the tool you reached for does not match the goal** — either the goal is wrong, or you need a stronger tactic.
+
+## 1.7 Summary and Exercises
+
+This chapter has no mathematics in it, but it establishes the precondition for everything that follows: the file compiles, `#check` reports types, `#eval` computes values, and errors can be read.
+
+Exercises (all of them in an empty file; no Mathlib needed):
+
+1. Define `cube (n : Nat) : Nat` and prove `cube 2 = 8`.
+2. Use `#check` to inspect the types of `Nat.succ`, `Nat.add`, and `Function.comp`, and guess what they do.
+3. Deliberately write `example : 3 * 3 = 10 := rfl`, read the error, then use `#eval` to check the correct answer.
+4. Replace `#eval` with `#reduce`, observe how the output differs, and think about why it differs.

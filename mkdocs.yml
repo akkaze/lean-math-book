@@ -1,0 +1,116 @@
+site_name: Lean 中的数学
+site_url: https://akkaze.github.io/lean-math-book/
+site_description: 面向中文读者的 Lean 4 数学形式化入门教程
+site_author: akkaze
+repo_url: https://github.com/akkaze/lean-math-book
+repo_name: akkaze/lean-math-book
+copyright: 改编自 Mathematics in Lean 与 Lean 中文社区译本，详见<a href="/lean-math-book/acknowledgements.html">致谢</a>
+
+docs_dir: docs
+site_dir: site
+use_directory_urls: false
+
+theme:
+  name: material
+  language: zh
+  palette:
+    scheme: default
+    primary: custom
+    accent: custom
+  font: false
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.tracking
+    - content.code.copy
+    - content.action.edit
+    - search.suggest
+    - search.highlight
+    - toc.follow
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: folder
+      fallback_to_default: false
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: zh
+          name: 中文
+          default: true
+          build: true
+          site_name: Lean 中的数学
+          site_description: 面向中文读者的 Lean 4 数学形式化入门教程
+        - locale: en
+          name: English
+          build: true
+          site_name: Mathematics in Lean
+          site_description: A Lean 4 tutorial for mathematics, with a Chinese-first edition
+          nav_translations:
+            首页: Home
+            致谢与许可: Acknowledgements
+            第一部分 · Lean 基础: Part I · Lean Basics
+            1 工具与第一个文件: 1 Tools and Your First File
+            2 类型、定义与证明: 2 Types, Definitions, and Proofs
+            第二部分 · 引言: Part II · Introduction
+            3 从纸面到 Lean: 3 From Paper to Lean
+            第三部分 · 基础: Part III · Basics
+            4 计算与化简: 4 Calculating and Simplifying
+            5 定理、重写与套用: 5 Theorems, Rewriting, and Applying
+            6 代数结构：幺半群与群: "6 Algebraic Structures: Monoids and Groups"
+            第四部分 · 逻辑: Part IV · Logic
+            7 蕴含与全称量词: 7 Implication and Universal Quantifiers
+            8 存在量词与否定: 8 Existential Quantifiers and Negation
+            9 合取、析取与双向蕴含: 9 Conjunction, Disjunction, and Biconditional
+            10 序列与收敛: 10 Sequences and Convergence
+
+nav:
+  - 首页: index.md
+  - 致谢与许可: acknowledgements.md
+  - 第一部分 · Lean 基础:
+      - 1 工具与第一个文件: lean-basics/01-tools.md
+      - 2 类型、定义与证明: lean-basics/02-types.md
+  - 第二部分 · 引言:
+      - 3 从纸面到 Lean: intro/03-intro.md
+  - 第三部分 · 基础:
+      - 4 计算与化简: basics/04-calc.md
+      - 5 定理、重写与套用: basics/05-rewrite.md
+      - 6 代数结构：幺半群与群: basics/06-structures.md
+  - 第四部分 · 逻辑:
+      - 7 蕴含与全称量词: logic/07-implication.md
+      - 8 存在量词与否定: logic/08-exists.md
+      - 9 合取、析取与双向蕴含: logic/09-connectives.md
+      - 10 序列与收敛: logic/10-sequences.md
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+extra_javascript:
+  - assets/javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true

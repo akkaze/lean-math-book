@@ -1,0 +1,143 @@
+# 9 合取、析取与双向蕴含
+
+<p class="lede">前面几章的联结词都是「一层」的：一个蕴含、一个全称。真实命题往往由多个联结词嵌套而成。这一章给你的是一张对照表，以及把表用熟的练习。</p>
+
+## 9.1 一张表
+
+几乎所有联结词问题都能靠这张表解决：
+
+<figure markdown="span">
+  <img src="../assets/figures/f14-connectives.svg" alt="五个联结词的引入与消去规则">
+  <figcaption>图 9-1　联结词的引入与消去：左边造，右边拆</figcaption>
+</figure>
+
+规律很清楚：**引入用「构造」，消去用「拆解」**。合取与双向蕴含用 `constructor`，析取要指明是哪一边。
+
+## 9.2 合取
+
+证明 `P ∧ Q`，就是把两个证明打包：
+
+```lean
+example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := ⟨hp, hq⟩
+
+example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by
+  constructor
+  · exact hp
+  · exact hq
+```
+
+使用它，就是取分量：
+
+```lean
+example (P Q : Prop) (h : P ∧ Q) : Q ∧ P := ⟨h.2, h.1⟩
+
+example (P Q : Prop) (h : P ∧ Q) : P := h.1
+```
+
+`h.1` 与 `h.2` 是最常用的写法；`cases h with | intro hp hq => ...` 也能拆，但在只有两个分量时没必要。
+
+## 9.3 析取
+
+证明 `P ∨ Q` 要说明是哪一边：
+
+```lean
+example (P Q : Prop) (hp : P) : P ∨ Q := Or.inl hp
+
+example (P Q : Prop) (hq : Q) : P ∨ Q := Or.inr hq
+```
+
+使用 `P ∨ Q` 必须**分两种情况讨论**，因为你还不知道是哪边：
+
+```lean
+example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
+  rcases h with hp | hq
+  · exact Or.inr hp
+  · exact Or.inl hq
+```
+
+`rcases h with hp | hq` 里的 `|` 就是分支。写成 `cases` 的完整形式是：
+
+```lean
+example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
+  cases h with
+  | inl hp => exact Or.inr hp
+  | inr hq => exact Or.inl hq
+```
+
+两种写法等价。**只要目标里出现析取，先想「会不会要分类讨论」；只要假设里出现析取，几乎一定要 `rcases`。**
+
+## 9.4 双向蕴含
+
+`P ↔ Q` 是一对函数：`P → Q` 与 `Q → P`。所以证明它要证两次：
+
+```lean
+theorem and_swap (P Q : Prop) : P ∧ Q ↔ Q ∧ P := by
+  constructor
+  · intro h
+    exact ⟨h.2, h.1⟩
+  · intro h
+    exact ⟨h.2, h.1⟩
+```
+
+使用它时，`h.mp` 是 `P → Q`，`h.mpr` 是 `Q → P`：
+
+```lean
+example (P Q : Prop) (h : P ↔ Q) (hp : P) : Q := h.mp hp
+
+example (P Q : Prop) (h : P ↔ Q) : Q ↔ P := ⟨h.mpr, h.mp⟩
+```
+
+`P ↔ P` 不需要证明，库里有 `Iff.rfl`：
+
+```lean
+example (P : Prop) : P ↔ P := Iff.rfl
+```
+
+!!! note "rw 也能用 ↔"
+
+    `h : P ↔ Q` 同样可以 `rw [h]`：它会把你目标里的 `P` 换成 `Q`。这是把「等价」当成「改写规则」用，第 5 章的重写机制在这里直接复用。
+
+## 9.5 德摩根律
+
+把表用熟的标志，是能不看提示写出嵌套联结词的证明。以德摩根律为例：
+
+```lean
+example (P Q : Prop) : ¬(P ∨ Q) → ¬P ∧ ¬Q := by
+  intro h
+  constructor
+  · intro hp
+    exact h (Or.inl hp)
+  · intro hq
+    exact h (Or.inr hq)
+```
+
+反向也需要，而且要用到「从 `False` 推出任何东西」：
+
+```lean
+example (P Q : Prop) : ¬P ∧ ¬Q → ¬(P ∨ Q) := by
+  rintro ⟨hnp, hnq⟩ hpq
+  rcases hpq with hp | hq
+  · exact hnp hp
+  · exact hnq hq
+```
+
+`rintro` 是 `intro` 与 `rcases` 的合并：它一次拆开合取假设，并把析取按分支处理。**在复杂的逻辑证明里，`rintro` 能省掉大量样板。**
+
+## 9.6 `tauto`
+
+如果一条命题是**纯命题逻辑的重言式**（只涉及 `∧ ∨ → ¬ ↔`，不含具体数学内容），`tauto` 通常一步解决：
+
+```lean
+example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by tauto
+
+example (P Q : Prop) : ¬(P ∧ ¬P) := by tauto
+```
+
+它不管量词，也不管算术。**先手写，卡住了再试 `tauto`**——直接依赖它学不到东西，但在大证明里收拾边角目标很省事。
+
+## 9.7 练习
+
+1. 证明 `example (P Q : Prop) : P ∧ Q ↔ Q ∧ P`，再试着用 `tauto` 证一遍。
+2. 证明 `example (P Q R : Prop) : P ∧ (Q ∨ R) ↔ (P ∧ Q) ∨ (P ∧ R)`。
+3. 证明 `example (P Q : Prop) : (P → Q) ↔ (¬P ∨ Q)`，并说明哪一步用到了经典逻辑。
+4. 证明 `example (P Q : Prop) : ¬(P ∧ Q) ↔ (¬P ∨ ¬Q)`，这条与 9.5 的德摩根律方向相反，注意区别。

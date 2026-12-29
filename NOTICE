@@ -1,0 +1,27 @@
+Lean 中的数学（Lean Math Book）
+Copyright 2026 akkaze
+
+This product includes material adapted from "Mathematics in Lean"
+by Jeremy Avigad, Patrick Massot, and contributors
+(https://github.com/leanprover-community/mathematics_in_lean),
+licensed under the Apache License, Version 2.0.
+
+The adapted portions have been reorganized, abridged, and rewritten in
+Chinese, and an English edition has been produced alongside it. Community
+and contact sections of the original work were omitted; the mathematical
+content, including the group theory material, was retained.
+
+Terminology decisions were informed by the Lean Chinese community
+translation (https://github.com/Lean-zh/math-in-lean-zh).
+
+Figures are original works generated from Typst sources under figures/,
+using the fletcher package.
+
+Licensing of this repository:
+
+- Portions adapted from "Mathematics in Lean": Apache License 2.0
+- Newly written prose and figures: Creative Commons Attribution 4.0
+- Lean code examples: Apache License 2.0
+
+A copy of the Apache License 2.0 is available at
+https://www.apache.org/licenses/LICENSE-2.0
