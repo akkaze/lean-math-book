@@ -1,6 +1,6 @@
 # 11.1 Calculus
 
-Section 4.2.8 onwards turned "being close" into a chain of inequalities in ε and N, and Chapter 10.1 abstracted that chain into neighborhoods. This chapter returns to the original quotient: $\tfrac{f(a+h)-f(a)}{h}$. The derivative is its limit as $h \to 0$, and the differential is the linear approximation that this limit provides.
+Section 4.3.1 onwards turned "being close" into a chain of inequalities in ε and N, and Chapter 10.1 abstracted that chain into neighborhoods. This chapter returns to the original quotient: $\tfrac{f(a+h)-f(a)}{h}$. The derivative is its limit as $h \to 0$, and the differential is the linear approximation that this limit provides.
 
 !!! note "Work in progress"
 
@@ -8,10 +8,10 @@ Section 4.2.8 onwards turned "being close" into a chain of inequalities in ε an
 
 ## 11.1.1 Difference Quotients and Derivatives
 
-The derivative writes "the rate of change at a point" as a limit: fix $a$, let the increment $h$ tend to zero, and the limit of the difference quotient is $f'(a)$. This section puts that definition into a form Lean can unfold, and connects it to the convergence definition of Section 4.2.8.
+The derivative writes "the rate of change at a point" as a limit: fix $a$, let the increment $h$ tend to zero, and the limit of the difference quotient is $f'(a)$. This section puts that definition into a form Lean can unfold, and connects it to the convergence definition of Section 4.3.1.
 
 - The Mathlib definitions of difference quotient and derivative (`HasDerivAt`, `deriv`), together with the auxiliary notions `slope` and `dslope` that tie the slope of a secant to `deriv`;
-- How the derivative relates to `TendsTo` from Section 4.2.8: $h \to 0$ is a limit in the filter sense, and a sequence is only one path through it;
+- How the derivative relates to `TendsTo` from Section 4.3.1: $h \to 0$ is a limit in the filter sense, and a sequence is only one path through it;
 - Differentiable implies continuous, but not conversely — the standard counterexample is $x \mapsto |x|$ at $0$.
 
 ## 11.1.2 Differentiation Rules

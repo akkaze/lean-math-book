@@ -60,10 +60,12 @@ plugins:
             2.1 从纸面到 Lean: 2.1 From Paper to Lean
             第三部分 · 基础: Part III · Basics
             3.1 计算与化简: 3.1 Calculating and Simplifying
-            3.2 重写、结构与泛化: 3.2 Rewriting, Structures, and Generality
+            3.2 重写与套用: 3.2 Rewriting and Applying
+            3.3 结构与泛化: 3.3 Structures and Generality
             第四部分 · 逻辑: Part IV · Logic
             4.1 逻辑与量词: 4.1 Logic and Quantifiers
-            4.2 联结词与序列: 4.2 Connectives and Sequences
+            4.2 联结词: 4.2 Connectives
+            4.3 序列与收敛: 4.3 Sequences and Convergence
             第五部分 · 集合与函数: Part V · Sets and Functions
             5.1 集合运算: 5.1 Set Operations
             5.2 函数与像: 5.2 Functions and Images
@@ -92,10 +94,12 @@ nav:
       - 2.1 从纸面到 Lean: intro/03-intro.md
   - 第三部分 · 基础:
       - 3.1 计算与化简: basics/04-calc.md
-      - 3.2 重写、结构与泛化: basics/05-rewrite.md
+      - 3.2 重写与套用: basics/05-rewrite.md
+      - 3.3 结构与泛化: basics/06-structures.md
   - 第四部分 · 逻辑:
       - 4.1 逻辑与量词: logic/07-logic.md
-      - 4.2 联结词与序列: logic/08-connectives.md
+      - 4.2 联结词: logic/08-connectives.md
+      - 4.3 序列与收敛: logic/09-sequences.md
   - 第五部分 · 集合与函数:
       - 5.1 集合运算: topics/20-sets.md
       - 5.2 函数与像: topics/21-functions.md

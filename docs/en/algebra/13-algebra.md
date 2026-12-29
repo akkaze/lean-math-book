@@ -1,6 +1,6 @@
 # 9.1 Groups and Rings
 
-Chapter 3.2 already used groups as a demonstration of type classes, with the emphasis on how to write the structure. This chapter replaces the demonstration with the real content: the group axioms, subgroups, homomorphisms, and the first isomorphism theorem that ties the three together. It builds on the type class material of Chapter 3.2.
+Chapter 3.3 already used groups as a demonstration of type classes, with the emphasis on how to write the structure. This chapter replaces the demonstration with the real content: the group axioms, subgroups, homomorphisms, and the first isomorphism theorem that ties the three together. It builds on the type class material of Chapter 3.3.
 
 !!! note "Work in progress"
 
@@ -8,7 +8,7 @@ Chapter 3.2 already used groups as a demonstration of type classes, with the emp
 
 ## 9.1.1 Groups: Definition and Examples
 
-A group is a set with a multiplication, an identity, and inverses, subject to associativity and the expected laws. Chapter 3.2 had you prove one or two of these; this section completes the definition, gives a standard set of examples, and explains why multiplication is a `Mul` type class in Lean rather than an extra function argument.
+A group is a set with a multiplication, an identity, and inverses, subject to associativity and the expected laws. Chapter 3.3 had you prove one or two of these; this section completes the definition, gives a standard set of examples, and explains why multiplication is a `Mul` type class in Lean rather than an extra function argument.
 
 - The correspondence between `Group` and `AddGroup`, and where `Monoid` sits in that hierarchy;
 - Four examples: addition on $\mathbb{Z}$, $\mathbb{Z}/n\mathbb{Z}$, permutation groups, and groups of invertible matrices;

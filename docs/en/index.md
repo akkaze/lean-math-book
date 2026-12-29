@@ -22,7 +22,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How the book is organized
 
-The book has twelve parts and seventeen chapters. The first four parts are finished prose; the other eight are structural skeletons for now.
+The book has twelve parts and nineteen chapters. The first four parts are finished prose; the other eight are structural skeletons for now.
 
 <div class="grid cards" markdown>
 
@@ -78,19 +78,19 @@ The book has twelve parts and seventeen chapters. The first four parts are finis
 
     ---
 
-    Groups and rings, then linear algebra. Turning the type class demonstration of Chapter 3.2 into structure theorems: subgroups and cosets, ideals and quotient rings, the first isomorphism theorem; then on to vector spaces, linear maps, matrices, and bases.
+    Groups and rings, then linear algebra. Turning the type class demonstration of Chapter 3.3 into structure theorems: subgroups and cosets, ideals and quotient rings, the first isomorphism theorem; then on to vector spaces, linear maps, matrices, and bases.
 
 -   **Part X · Topology**
 
     ---
 
-    Metric spaces, open sets, continuous maps, and compactness. Abstracting the ε-N language of Chapter 4.2 into neighborhoods and open covers, so that one theorem covers numbers and functions at once.
+    Metric spaces, open sets, continuous maps, and compactness. Abstracting the ε-N language of Chapter 4.3 into neighborhoods and open covers, so that one theorem covers numbers and functions at once.
 
 -   **Part XI · Calculus**
 
     ---
 
-    Derivatives and differentials, integration and the fundamental theorem, series and uniform convergence. This brings the limit language of Chapters 4.2 and 10.1 back to concrete functions: the limit of a difference quotient is a derivative, the limit of a partition sum is an integral, and the limit of partial sums is a series.
+    Derivatives and differentials, integration and the fundamental theorem, series and uniform convergence. This brings the limit language of Chapters 4.3 and 10.1 back to concrete functions: the limit of a difference quotient is a derivative, the limit of a partition sum is an integral, and the limit of partial sums is a series.
 
 -   **Part XII · Measure**
 
