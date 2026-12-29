@@ -1,1 +1,1 @@
-# 9.4 Type Class Hierarchies
+# 12.1 Type Class Hierarchies

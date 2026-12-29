@@ -22,7 +22,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How the book is organized
 
-The book has nine parts and twenty-four chapters. The first four parts are finished prose; the other five are structural skeletons for now.
+The book has thirteen parts and twenty-four chapters. The first four parts are finished prose; the other five are structural skeletons for now.
 
 <div class="grid cards" markdown>
 
