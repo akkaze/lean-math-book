@@ -54,37 +54,37 @@ plugins:
             首页: Home
             致谢与许可: Acknowledgements
             第一部分 · Lean 基础: Part I · Lean Basics
-            1 工具与第一个文件: 1 Tools and Your First File
-            2 类型、定义与证明: 2 Types, Definitions, and Proofs
+            1.1 工具与第一个文件: 1.1 Tools and Your First File
+            1.2 类型、定义与证明: 1.2 Types, Definitions, and Proofs
             第二部分 · 引言: Part II · Introduction
-            3 从纸面到 Lean: 3 From Paper to Lean
-            第三部分 · 基础: Part III · Basics
-            4 计算与化简: 4 Calculating and Simplifying
-            5 定理、重写与套用: 5 Theorems, Rewriting, and Applying
-            6 代数结构：幺半群与群: "6 Algebraic Structures: Monoids and Groups"
+            2.1 从纸面到 Lean: 2.1 From Paper to Lean
+            第三部分 · 证明方法: Part III · Proof Techniques
+            3.1 计算与化简: 3.1 Calculating and Simplifying
+            3.2 定理、重写与套用: 3.2 Theorems, Rewriting, and Applying
+            3.3 代数结构：幺半群与群: "3.3 Algebraic Structures: Monoids and Groups"
             第四部分 · 逻辑: Part IV · Logic
-            7 蕴含与全称量词: 7 Implication and Universal Quantifiers
-            8 存在量词与否定: 8 Existential Quantifiers and Negation
-            9 合取、析取与双向蕴含: 9 Conjunction, Disjunction, and Biconditional
-            10 序列与收敛: 10 Sequences and Convergence
+            4.1 蕴含与全称量词: 4.1 Implication and Universal Quantifiers
+            4.2 存在量词与否定: 4.2 Existential Quantifiers and Negation
+            4.3 合取、析取与双向蕴含: 4.3 Conjunction, Disjunction, and Biconditional
+            4.4 序列与收敛: 4.4 Sequences and Convergence
 
 nav:
   - 首页: index.md
-  - 致谢与许可: acknowledgements.md
   - 第一部分 · Lean 基础:
-      - 1 工具与第一个文件: lean-basics/01-tools.md
-      - 2 类型、定义与证明: lean-basics/02-types.md
+      - 1.1 工具与第一个文件: lean-basics/01-tools.md
+      - 1.2 类型、定义与证明: lean-basics/02-types.md
   - 第二部分 · 引言:
-      - 3 从纸面到 Lean: intro/03-intro.md
-  - 第三部分 · 基础:
-      - 4 计算与化简: basics/04-calc.md
-      - 5 定理、重写与套用: basics/05-rewrite.md
-      - 6 代数结构：幺半群与群: basics/06-structures.md
+      - 2.1 从纸面到 Lean: intro/03-intro.md
+  - 第三部分 · 证明方法:
+      - 3.1 计算与化简: basics/04-calc.md
+      - 3.2 定理、重写与套用: basics/05-rewrite.md
+      - 3.3 代数结构：幺半群与群: basics/06-structures.md
   - 第四部分 · 逻辑:
-      - 7 蕴含与全称量词: logic/07-implication.md
-      - 8 存在量词与否定: logic/08-exists.md
-      - 9 合取、析取与双向蕴含: logic/09-connectives.md
-      - 10 序列与收敛: logic/10-sequences.md
+      - 4.1 蕴含与全称量词: logic/07-implication.md
+      - 4.2 存在量词与否定: logic/08-exists.md
+      - 4.3 合取、析取与双向蕴含: logic/09-connectives.md
+      - 4.4 序列与收敛: logic/10-sequences.md
+  - 致谢与许可: acknowledgements.md
 
 extra_css:
   - assets/stylesheets/extra.css

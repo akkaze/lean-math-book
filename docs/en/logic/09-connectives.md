@@ -1,8 +1,8 @@
-# 9 Conjunction, Disjunction, and Biconditional
+# 4.3 Conjunction, Disjunction, and Biconditional
 
 <p class="lede">The connectives in the preceding chapters came one layer deep: a single implication, a single universal. Real statements usually nest several connectives. This chapter gives you one reference table, plus exercises to make it second nature.</p>
 
-## 9.1 The Table
+## 4.3.1 The Table
 
 Almost every question about connectives can be settled with this table:
 
@@ -17,7 +17,7 @@ Almost every question about connectives can be settled with this table:
 
 The pattern is clear: **introduction constructs, elimination deconstructs**. Conjunction and biconditional both use `constructor`; for a disjunction you must say which side.
 
-## 9.2 Conjunction
+## 4.3.2 Conjunction
 
 Proving `P ∧ Q` means packaging two proofs:
 
@@ -40,7 +40,7 @@ example (P Q : Prop) (h : P ∧ Q) : P := h.1
 
 `h.1` and `h.2` are the idiomatic forms. `cases h with | intro hp hq => ...` also works, but with only two components there is no reason to bother.
 
-## 9.3 Disjunction
+## 4.3.3 Disjunction
 
 To prove `P ∨ Q` you must say which side holds:
 
@@ -70,7 +70,7 @@ example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
 
 The two are equivalent. **Whenever a disjunction appears in the goal, ask whether case analysis is coming; whenever one appears in a hypothesis, you almost certainly want `rcases`.**
 
-## 9.4 Biconditional
+## 4.3.4 Biconditional
 
 `P ↔ Q` is a pair of functions: `P → Q` and `Q → P`. So proving it takes two proofs:
 
@@ -99,9 +99,9 @@ example (P : Prop) : P ↔ P := Iff.rfl
 
 !!! note "`rw` Also Works with ↔"
 
-    You can `rw [h]` for `h : P ↔ Q` as well: it replaces `P` with `Q` in your goal. That treats an equivalence as a rewrite rule, reusing the rewriting machinery from Chapter 5 directly.
+    You can `rw [h]` for `h : P ↔ Q` as well: it replaces `P` with `Q` in your goal. That treats an equivalence as a rewrite rule, reusing the rewriting machinery from Chapter 3.2 directly.
 
-## 9.5 De Morgan’s Laws
+## 4.3.5 De Morgan’s Laws
 
 The sign that the table has become second nature is that you can write proofs about nested connectives without a hint. Take De Morgan’s laws:
 
@@ -127,7 +127,7 @@ example (P Q : Prop) : ¬P ∧ ¬Q → ¬(P ∨ Q) := by
 
 `rintro` merges `intro` and `rcases`: it unpacks a conjunctive hypothesis and splits a disjunction into branches in one move. **In intricate logic proofs, `rintro` removes a great deal of boilerplate.**
 
-## 9.6 `tauto`
+## 4.3.6 `tauto`
 
 If a statement is a **tautology of pure propositional logic** (it involves only `∧ ∨ → ¬ ↔` and no actual mathematical content), `tauto` usually finishes it in one step:
 
@@ -139,7 +139,7 @@ example (P : Prop) : ¬(P ∧ ¬P) := by tauto
 
 It knows nothing about quantifiers or arithmetic. **Write the proof by hand first, and try `tauto` only when you get stuck**—leaning on it teaches you nothing, though it is convenient for sweeping up side goals in a large proof.
 
-## 9.7 Exercises
+## 4.3.7 Exercises
 
 1. Prove `example (P Q : Prop) : P ∧ Q ↔ Q ∧ P`, then try proving it again with `tauto`.
 2. Prove `example (P Q R : Prop) : P ∧ (Q ∨ R) ↔ (P ∧ Q) ∨ (P ∧ R)`.

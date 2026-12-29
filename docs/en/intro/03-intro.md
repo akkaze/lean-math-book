@@ -1,8 +1,8 @@
-# 3 From Paper to Lean
+# 2.1 From Paper to Lean
 
 <p class="lede">The code in the first two chapters lives in plain Lean: no real numbers, no limits, no summation signs. Real mathematics needs Mathlib. This chapter does one thing — it translates a single sentence of paper mathematics, word for word, into a Lean proposition, and explains why each step of the translation is written the way it is.</p>
 
-## 3.1 What Mathlib Is
+## 2.1.1 What Mathlib Is
 
 Mathlib is Lean's mathematics library. It covers a vast range, from the natural numbers to algebraic geometry, and all of it is machine-checked. Its size settles one thing: you cannot read it all before you start. You can only look things up on demand — know what a concept is called, which file it lives in, and what name it goes by.
 
@@ -26,7 +26,7 @@ import Mathlib
 
 The first import is slower (Lean has to pull a large number of compiled files into memory); after that, things run normally.
 
-## 3.2 Ask for the Type First, Write the Proof Second
+## 2.1.2 Ask for the Type First, Write the Proof Second
 
 When you meet a new concept, the first step is always `#check`:
 
@@ -46,7 +46,7 @@ The `?α` and `?β` in the output are undetermined type variables; Lean infers t
 
 Learning these roots pays off far more than memorizing individual names: `_comm`, `_assoc`, `_zero`, `_one`, `_inv`, `_le`, `_lt`, `_mono`, `_subset`.
 
-## 3.3 Propositions Are Types
+## 2.1.3 Propositions Are Types
 
 Translating a mathematical statement into Lean is essentially a dictionary swap from logic to types:
 
@@ -60,9 +60,9 @@ Translating a mathematical statement into Lean is essentially a dictionary swap 
 | not $P$ | `¬P`, that is `P → False` | derives a contradiction from `P` |
 | $P$ if and only if $Q$ | `P ↔ Q` | a pair of functions, each deriving the other |
 
-This table is the heart of the book. It explains why Chapter 2 insisted that every term has a type: **a proof is a term**, and a proposition is that term's type. The correspondence is called the Curry–Howard correspondence. You do not need to remember the name; you only need to get used to "proving an implication = writing a function".
+This table is the heart of the book. It explains why Chapter 1.2 insisted that every term has a type: **a proof is a term**, and a proposition is that term's type. The correspondence is called the Curry–Howard correspondence. You do not need to remember the name; you only need to get used to "proving an implication = writing a function".
 
-## 3.4 Translating a Sentence into a Proposition
+## 2.1.4 Translating a Sentence into a Proposition
 
 Suppose the paper says:
 
@@ -87,7 +87,7 @@ Note that `≠` is just `¬ (x = 0)`, that is, `x = 0 → False`. So after `intr
 
 This peeling, one layer at a time, is exactly how paper prose turns into a goal state. **The translation is not finished in one shot; it reveals itself step by step inside `intro`.**
 
-## 3.5 A Theorem That Runs
+## 2.1.5 A Theorem That Runs
 
 The theorem below carries one translation and one proof all the way through:
 
@@ -111,9 +111,9 @@ example (a b : ℕ) (h : a = b) : a + 1 = b + 1 := by
   rw [h]
 ```
 
-`rw [h]` replaces `a` with `b` in the goal (or the other way around), the goal becomes `b + 1 = b + 1`, and it closes automatically. Rewriting is the subject of Chapter 5; for now, just get the feel of it.
+`rw [h]` replaces `a` with `b` in the goal (or the other way around), the goal becomes `b + 1 = b + 1`, and it closes automatically. Rewriting is the subject of Chapter 3.2; for now, just get the feel of it.
 
-## 3.6 sorry: Leaving Gaps Honestly
+## 2.1.6 sorry: Leaving Gaps Honestly
 
 When writing a large proof, the usual approach is to build the skeleton first and stub out the hard subgoals with `sorry`:
 
@@ -131,18 +131,18 @@ Lean accepts the file, but every `sorry` produces a warning, and `#print axioms 
 
     A theorem containing `sorry` cannot be published, and you cannot claim it is "verified". Later in this book, `sorry` occasionally marks steps that go beyond our scope; each of those is explicitly flagged as "omitted here".
 
-## 3.7 Roadmap
+## 2.1.7 Roadmap
 
 By now you have the minimal toolkit for every chapter that follows. The remaining four parts each tackle one kind of problem:
 
 <figure markdown="span">
   <img src="../assets/figures/f06-roadmap.svg" alt="Roadmap of the book's four parts">
-  <figcaption>Figure 3-1. Division of labor across the four parts: foundations, translation, technique, logic</figcaption>
+  <figcaption>Figure 2.1-1. Division of labor across the four parts: foundations, translation, technique, logic</figcaption>
 </figure>
 
-The recommended way to read is **straight down one vertical line**: the computation of Chapter 4 gets used in the rewriting of Chapter 5, the type classes of Chapter 6 reappear in the universal quantifiers of Chapter 7, and the convergence proof of Chapter 10 exercises all nine chapters before it.
+The recommended way to read is **straight down one vertical line**: the computation of Chapter 3.1 gets used in the rewriting of Chapter 3.2, the type classes of Chapter 3.3 reappear in the universal quantifiers of Chapter 4.1, and the convergence proof of Chapter 4.4 exercises all nine chapters before it.
 
-## 3.8 Exercises
+## 2.1.8 Exercises
 
 1. Translate "for every positive integer $n$ there is a positive integer $m$ with $m > n$" into a Lean proposition, and prove it (hint: `use n + 1`, then `omega`).
 2. Use `#check` to find the types of `Nat.mul_comm`, `Nat.add_assoc`, and `Nat.mul_add`, and copy down their full signatures.

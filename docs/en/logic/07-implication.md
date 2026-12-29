@@ -1,8 +1,8 @@
-# 7 Implication and Universal Quantifiers
+# 4.1 Implication and Universal Quantifiers
 
 <p class="lede">The two structures that appear most often in mathematical proofs are “if … then …” and “for every …”. In Lean they are the same thing: a function. This chapter takes both apart until they become reflexes.</p>
 
-## 7.1 Implication Is a Function
+## 4.1.1 Implication Is a Function
 
 A proof of `P → Q` is a function that takes a proof of `P` as input and returns a proof of `Q`. That explains three rules which otherwise look strange:
 
@@ -12,10 +12,10 @@ A proof of `P → Q` is a function that takes a proof of `P` as input and return
 
 <figure markdown="span">
   <img src="../assets/figures/f10-impl.svg" alt="Introduction and elimination for implication">
-  <figcaption>Figure 7-1. The two rules of implication: introduction (`intro`) and elimination (application)</figcaption>
+  <figcaption>Figure 4.1-1. The two rules of implication: introduction (`intro`) and elimination (application)</figcaption>
 </figure>
 
-## 7.2 The Trio: `intro`, `apply`, `exact`
+## 4.1.2 The Trio: `intro`, `apply`, `exact`
 
 ```lean
 example (P Q : Prop) (h : P → Q) (hp : P) : Q := by
@@ -38,7 +38,7 @@ Here is how to remember the division of labor: `intro` adds something to the con
 
 Notice `intro hp _` in the third example: `_` says “I will not use this hypothesis, and do not name it.” If you name both and use only one, Lean emits an unused variable warning. Correctness is unaffected, but a good proof leaves no such warnings.
 
-## 7.3 Chaining Implications
+## 4.1.3 Chaining Implications
 
 What mathematicians call transitivity is just function composition in Lean:
 
@@ -69,13 +69,13 @@ example (P Q : Prop) (h : P → Q) : ¬Q → ¬P := by
 
 This is the contrapositive. Note carefully what has been proved: “if `¬Q` then `¬P`”. The arrow points the other way, so no classical logic is needed.
 
-## 7.4 Universal Quantification Is a Dependent Function
+## 4.1.4 Universal Quantification Is a Dependent Function
 
 A proof of `∀ n : ℕ, P n` is a function that, for each `n`, produces a proof of `P n`. The two rules run exactly parallel to implication:
 
 <figure markdown="span">
   <img src="../assets/figures/f11-forall.svg" alt="Introduction and use of the universal quantifier">
-  <figcaption>Figure 7-2. The universal quantifier: `intro` picks an arbitrary element, and application plugs in a concrete value</figcaption>
+  <figcaption>Figure 4.1-2. The universal quantifier: `intro` picks an arbitrary element, and application plugs in a concrete value</figcaption>
 </figure>
 
 ```lean
@@ -105,13 +105,13 @@ example (h : ∀ n : ℕ, n + 0 = n) : 3 + 0 = 3 := by
 
 `specialize h 3` replaces `h` in the context with `h : 3 + 0 = 3`. In a long proof this keeps the goal state clean, but you lose the generality of `h`. Think before you do it.
 
-## 7.5 Three Common Mistakes
+## 4.1.5 Three Common Mistakes
 
 1. **Getting the order of `intro` wrong.** With goal `P → Q → R`, `intro hq hp` gives you `hq : P` and `hp : Q`. Now the names fight your intuition, and everything downstream feels awkward.
-2. **Calling `intro` on a goal that is not an implication.** If the goal is `P ∧ Q`, `intro` fails; for a conjunction you want `constructor` (Chapter 9).
+2. **Calling `intro` on a goal that is not an implication.** If the goal is `P ∧ Q`, `intro` fails; for a conjunction you want `constructor` (Chapter 4.3).
 3. **Confusing `∀ n, P n` with `P n`.** The former is a function; the latter requires a concrete `n` in hand. When you see `unknown identifier`, first check whether you forgot an `intro`.
 
-## 7.6 A Complete Example
+## 4.1.6 A Complete Example
 
 Putting implication and universal quantification together, here is a small statement about monotonicity:
 
@@ -123,7 +123,7 @@ example (f g : ℕ → ℕ) (h : ∀ n, f n ≤ g n) (n : ℕ) : f n ≤ g n + 1
 
 The `∀ n` sits in a hypothesis; specialize it with `h n` and hand the rest to `omega`. The shape of this proof is worth memorizing: **first use `have` to pull the one instance you need out of the universal statement, then hand it to the arithmetic tactic.**
 
-## 7.7 Exercises
+## 4.1.7 Exercises
 
 1. Prove `example (P Q : Prop) : (P → Q) → (¬Q → ¬P)`.
 2. Prove `example (P : Prop) : P → ¬¬P`, and explain why the converse `¬¬P → P` needs classical logic.

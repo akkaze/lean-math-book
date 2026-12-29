@@ -1,14 +1,14 @@
-# 5 Theorems, Rewriting, and Applying
+# 3.2 Theorems, Rewriting, and Applying
 
 <p class="lede">Most of what happens in a mathematical proof is just two moves: substitute a known equality, and apply a known theorem. Lean calls the first `rw` and the second `apply`. This chapter drills both until you do them without thinking.</p>
 
-## 5.1 Rewriting: Treating an Equality as a Rewrite Rule
+## 3.2.1 Rewriting: Treating an Equality as a Rewrite Rule
 
 An equality $x + 0 = x$ is a "fact" on paper and a "rewrite rule" in Lean:
 
 <figure markdown="span">
   <img src="../assets/figures/f08-rw.svg" alt="rw replaces x + 0 in the goal with x">
-  <figcaption>Figure 5-1. What `rw` really does: replace a subexpression according to an equality</figcaption>
+  <figcaption>Figure 3.2-1. What `rw` really does: replace a subexpression according to an equality</figcaption>
 </figure>
 
 ```lean
@@ -30,7 +30,7 @@ example (a b : ℕ) (h : a + 0 = b) : a = b := by
 
 `at h` means "change only hypothesis `h`, leave the goal alone". That use is especially common when you want to tidy up your assumptions first and decide on a route afterward.
 
-## 5.2 Direction and Repeated Rewriting
+## 3.2.2 Direction and Repeated Rewriting
 
 Equalities have a direction. `rw [h]` replaces left with right; `rw [← h]` goes the other way:
 
@@ -52,7 +52,7 @@ Note that by default `rw` rewrites only the **first match**. If the goal contain
 
     `rw` is precise, controllable, one step at a time. `simp` is blunt, automatic, and runs until it stalls. When writing proofs you want to maintain, reach for `rw` first, and keep `simp` for the final cleanup.
 
-## 5.3 Applying Theorems: `exact` and `apply`
+## 3.2.3 Applying Theorems: `exact` and `apply`
 
 If you happen to hold a term whose type matches exactly, `exact` finishes in one step:
 
@@ -65,7 +65,7 @@ If the theorem's conclusion is more general than the goal, use `apply` to swap t
 
 <figure markdown="span">
   <img src="../assets/figures/f09-apply.svg" alt="apply replaces the goal Q with P">
-  <figcaption>Figure 5-2. `apply h` backs the goal up from `Q` to `P`, and then you take the pieces one at a time</figcaption>
+  <figcaption>Figure 3.2-2. `apply h` backs the goal up from `Q` to `P`, and then you take the pieces one at a time</figcaption>
 </figure>
 
 ```lean
@@ -83,7 +83,7 @@ example (a b c : ℕ) (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
   · exact h₂
 ```
 
-## 5.4 `have` and `show`: Writing a Proof in Paragraphs
+## 3.2.4 `have` and `show`: Writing a Proof in Paragraphs
 
 Long proofs need intermediate results. `have` declares a local fact, and once declared you must prove it:
 
@@ -109,7 +109,7 @@ example (n : ℕ) : n + 0 = n := by
   rfl
 ```
 
-## 5.5 Automation Tactics: Try First, Read Later
+## 3.2.5 Automation Tactics: Try First, Read Later
 
 Three kinds of goals account for roughly ninety percent of the exercises, and each has a dedicated tactic:
 
@@ -134,7 +134,7 @@ example (x : ℝ) : 0 < x ^ 2 + 1 := by positivity
 
 These tactics are not universal provers: `linarith` knows nothing about multiplication, `ring` knows nothing about inequalities, `positivity` knows nothing about subtraction. **Classify the goal first, then pick the tactic** — far faster than guessing.
 
-## 5.6 A Full Collaboration
+## 3.2.6 A Full Collaboration
 
 In real proofs these tools are mixed together. The following strings rewriting and arithmetic together:
 
@@ -149,7 +149,7 @@ example (n : ℕ) (h : n + 1 = 5) : n = 4 := by
 
 The first one really only needs a single `linarith`; the `have` is there to show structure. The second shows what makes `omega` convenient on the naturals — it knows `+ 1` cannot overflow, and it does not choke on subtraction in `ℕ` the way `linarith` does.
 
-## 5.7 Exercises
+## 3.2.7 Exercises
 
 1. Prove `example (a b : ℕ) (h : a = b) : a * 2 = b * 2` with `rw`.
 2. Use `apply` to prove that if `a ∣ b` and `b ∣ c` then `a ∣ c` (hint: `dvd_trans`).

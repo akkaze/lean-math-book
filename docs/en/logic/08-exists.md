@@ -1,14 +1,14 @@
-# 8 Existential Quantifiers and Negation
+# 4.2 Existential Quantifiers and Negation
 
 <p class="lede">An existential statement asks you to produce something; a negated statement asks you to derive a contradiction from a hypothesis. They look different, but they share one skeleton: supply a witness, or destroy a hypothesis.</p>
 
-## 8.1 Proving an Existential: Supply a Witness
+## 4.2.1 Proving an Existential: Supply a Witness
 
 To prove `∃ n, P n` there is only one way: produce a concrete `n` and then prove `P n`:
 
 <figure markdown="span">
   <img src="../assets/figures/f12-exists.svg" alt="Introduction and use of the existential quantifier">
-  <figcaption>Figure 8-1. To prove an existential, supply a witness; to use one, extract the witness</figcaption>
+  <figcaption>Figure 4.2-1. To prove an existential, supply a witness; to use one, extract the witness</figcaption>
 </figure>
 
 ```lean
@@ -33,7 +33,7 @@ example (a : ℕ) : ∃ n : ℕ, n > a := by
   omega
 ```
 
-## 8.2 Using an Existential: `obtain` and `rcases`
+## 4.2.2 Using an Existential: `obtain` and `rcases`
 
 When a hypothesis reads `h : ∃ n, P n`, you can split it into two parts with `obtain`:
 
@@ -53,13 +53,13 @@ example (h : ∃ n : ℕ, n > 100) : ∃ m : ℕ, m > 50 := by
 
 The two are interchangeable. By convention: **`obtain` reads like “take out”, while `rcases` is more compact when you have several hypotheses to unpack** (`rcases h₁ with ⟨a, ha⟩; rcases h₂ with ⟨b, hb⟩` can be merged onto one line).
 
-## 8.3 Negation Is an Implication
+## 4.2.3 Negation Is an Implication
 
 `¬P` is nothing new. It is notation for `P → False`:
 
 <figure markdown="span">
   <img src="../assets/figures/f13-neg.svg" alt="The definition of negation and its two uses">
-  <figcaption>Figure 8-2. `¬P` unfolds to `P → False`: proving it means assuming `P`, using it means supplying `P`</figcaption>
+  <figcaption>Figure 4.2-2. `¬P` unfolds to `P → False`: proving it means assuming `P`, using it means supplying `P`</figcaption>
 </figure>
 
 ```lean
@@ -78,7 +78,7 @@ example (P : Prop) (hp : P) (hnp : ¬P) : False := hnp hp
 
 That is the contradiction itself. Once you have `False`, every proposition holds (the principle of explosion); the next section uses `exfalso` to attach it to an arbitrary goal.
 
-## 8.4 `exfalso` and Proof by Contradiction
+## 4.2.4 `exfalso` and Proof by Contradiction
 
 When the goal is not `False` but you already hold a contradiction, use `exfalso` to replace the goal with `False`:
 
@@ -101,7 +101,7 @@ example (P : Prop) : ¬¬P → P := by
 
     `by_contra` requires classical logic (`Classical`), which is available by default in Mathlib. In an intuitionistic setting, however, `¬¬P → P` does not hold. If you catch yourself reaching for `by_contra` over and over, stop and ask whether you have the proposition backwards. Many problems that seem to “need” contradiction are shorter with a plain `intro`.
 
-## 8.5 Putting the Three Together
+## 4.2.5 Putting the Three Together
 
 The next statement uses existentials, negation, and an arithmetic tactic at once: **the natural numbers have no maximum**.
 
@@ -122,9 +122,9 @@ The steps are:
 
 These steps cover, almost without exception, the template for proving statements of the form “there does not exist …”.
 
-## 8.6 Exercises
+## 4.2.6 Exercises
 
 1. Prove `example : ∃ n : ℕ, n ^ 2 + n = 6` (hint: `use 2`).
 2. Prove `example : ¬ ∃ n : ℕ, n ^ 2 = 2` (hint: `obtain` first, then split into the even and odd cases for `n`; use `nlinarith` for the arithmetic).
 3. Prove `example (P : Prop) : ¬(P ∧ ¬P)`.
-4. Prove `example (P Q : Prop) (h : P → Q) (hnq : ¬Q) : ¬P`, and show that it is the same statement as the contrapositive in Chapter 7.
+4. Prove `example (P Q : Prop) (h : P → Q) (hnq : ¬Q) : ¬P`, and show that it is the same statement as the contrapositive in Chapter 4.1.

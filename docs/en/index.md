@@ -36,7 +36,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
     Translating paper mathematics into Lean propositions: propositions as types, where `sorry` goes, and how to use Mathlib.
 
--   **Part III · Foundations**
+-   **Part III · Proof Techniques**
 
     ---
 
@@ -52,7 +52,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How to read it
 
-- **Read in order.** The two chapters of Part I are the ground under everything that follows; skip them and you will be stuck everywhere from Chapter 3 on.
+- **Read in order.** The two chapters of Part I are the ground under everything that follows; skip them and you will be stuck everywhere from Part II on.
 - **Type the code.** Every code block can be copied as is. When you see `example`, rename it to `theorem` with a name and see whether it still passes.
 - **Read the figure before the code.** Each chapter has one figure that captures its central mechanism; once the figure makes sense, the code is only the figure translated into syntax.
 - **It is fine not to understand everything yet.** Paragraphs marked "you can understand this later" are deliberate and do not block the rest of your reading.

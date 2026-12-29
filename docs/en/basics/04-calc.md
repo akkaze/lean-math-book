@@ -1,14 +1,14 @@
-# 4 Computation and Simplification
+# 3.1 Computation and Simplification
 
 <p class="lede">Mathematics has two kinds of "obvious": the kind you compute, and the kind you simplify away. Lean has a separate tool for each. Not knowing which one to reach for is the most common place beginners get stuck.</p>
 
-## 4.1 Computing and Proving Are Two Roads
+## 3.1.1 Computing and Proving Are Two Roads
 
 The same proposition can be reached by computing or by proving:
 
 <figure markdown="span">
   <img src="../assets/figures/f07-calc.svg" alt="Computing a value versus proving a proposition">
-  <figcaption>Figure 4-1. Evaluating on the left, proving on the right; both roads end at "this proposition holds"</figcaption>
+  <figcaption>Figure 3.1-1. Evaluating on the left, proving on the right; both roads end at "this proposition holds"</figcaption>
 </figure>
 
 The difference:
@@ -18,7 +18,7 @@ The difference:
 
 `decide` is the bridge between the two: it evaluates a decidable proposition to `true`, then translates that boolean result back into a proof.
 
-## 4.2 Things You Can Compute: `#eval` and `#reduce`
+## 3.1.2 Things You Can Compute: `#eval` and `#reduce`
 
 ```lean
 #eval (2 + 3) * 4          -- 20
@@ -31,7 +31,7 @@ The difference:
 
 Some definitions are not computable — `Real.sqrt` on the reals, or anything that uses the axiom of choice. `#eval` errors out on them, and you have to go through proofs.
 
-## 4.3 `decide`: Decidable Propositions
+## 3.1.3 `decide`: Decidable Propositions
 
 When a proposition's truth can be settled by a finite computation, `decide` gives you the answer directly:
 
@@ -45,7 +45,7 @@ The prerequisite is a `Decidable` instance for the proposition. For finitely che
 
 The test is simple: **a proposition `decide` can handle is one that on paper you settle by "plugging in the numbers and seeing".**
 
-## 4.4 `norm_num`: Numerical Arithmetic
+## 3.1.4 `norm_num`: Numerical Arithmetic
 
 `norm_num` handles concrete numerical equalities and inequalities, normalizing the goal into a comparison of numbers:
 
@@ -57,7 +57,7 @@ example : (2 : ℤ) ^ 10 = 1024 := by norm_num
 
 It also handles `Nat.Prime`, factorials, binomial coefficients, and other standard combinatorial quantities. The division of labor with `decide`: `decide` enumerates boolean values, while `norm_num` normalizes algebraically. On big numbers `norm_num` is usually faster; where modular arithmetic or divisibility is involved, `decide` is less trouble.
 
-## 4.5 `simp`: The Workhorse of Simplification
+## 3.1.5 `simp`: The Workhorse of Simplification
 
 `simp` rewrites the goal repeatedly with a collection of lemmas (the simp set) until nothing more can be rewritten:
 
@@ -83,7 +83,7 @@ example (a b : ℕ) : a + 0 + b = b + a := by
 
     When you do not know which lemma to use, write `simp?`. Lean tells you which ones it actually used and prints a copy-pasteable `simp only [...]` version. This is the fastest way to learn the library's naming.
 
-## 4.6 `calc`: Writing a Derivation as a Chain
+## 3.1.6 `calc`: Writing a Derivation as a Chain
 
 When the proof is a chain of equalities (or inequalities) passed along, `calc` is far clearer than a pile of `rw`s:
 
@@ -107,13 +107,13 @@ example (x : ℝ) : (x + 1) ^ 2 - 1 = x * (x + 2) := by
 
 `ring` handles polynomial identities without caring about specific values; `norm_num` handles specific values; `omega` handles linear integer arithmetic. Their domains differ, and mixing them up fails.
 
-## 4.7 Three Common Traps
+## 3.1.7 Three Common Traps
 
 1. **`simp` reduces the goal to `True` but does not close it.** Older versions need a following `trivial`; new versions usually close it outright, but if they do not, add `trivial` or `done`.
 2. **`simp` over-simplifies.** If `simp` rewrites a hypothesis you still need, take precise control with `simp only [...]`.
 3. **`decide` hangs.** With big numbers or nested quantifiers the enumeration explodes; switch to `norm_num` or prove it by hand.
 
-## 4.8 Exercises
+## 3.1.8 Exercises
 
 1. Prove `Nat.Prime 101` with `decide`, then again with `norm_num`, and compare readability.
 2. Use `calc` to prove that for every $x : \mathbb{R}$, $(x - 1)(x + 1) = x^2 - 1$.

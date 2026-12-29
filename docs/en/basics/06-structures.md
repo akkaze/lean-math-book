@@ -1,10 +1,10 @@
-# 6 Algebraic Structures: Monoids and Groups
+# 3.3 Algebraic Structures: Monoids and Groups
 
 <p class="lede">The types in the first five chapters were all concrete: `Nat`, `ℝ`, `Point`. The power of mathematics lies in statements that hold "for every group". Lean gets there with type classes: pack the axioms into a single argument, and the theorem takes effect for every instance automatically.</p>
 
-## 6.1 Structures: Packing Data Together
+## 3.3.1 Structures: Packing Data Together
 
-You have already met `structure` in Chapter 2. It answers "what is this type made of":
+You have already met `structure` in Chapter 1.2. It answers "what is this type made of":
 
 ```lean
 import Mathlib
@@ -36,7 +36,7 @@ instance : Add Point where
 
 What `instance` does is tell Lean: "whenever you see `+` on `Point`, use this implementation". That is the entry point to the type class mechanism.
 
-## 6.2 `variable`: Lifting Parameters to the Front
+## 3.3.2 `variable`: Lifting Parameters to the Front
 
 Writing `(α : Type) [AddMonoid α]` every time gets tedious. Declare it once with `variable`, and it is added automatically from then on:
 
@@ -56,13 +56,13 @@ The difference between the two kinds of brackets is the key:
 
 So `add_zero a` looks like a single argument, but `α` and `AddMonoid α` are both filled in for you.
 
-## 6.3 Type Classes: Packing Axioms Together
+## 3.3.3 Type Classes: Packing Axioms Together
 
 One figure captures the division of labor between structures and type classes:
 
 <figure markdown="span">
   <img src="../assets/figures/f15-struct.svg" alt="Structures contrasted with type classes">
-  <figcaption>Figure 6-1. A structure answers "what is it made of"; a type class answers "which axioms does it satisfy"</figcaption>
+  <figcaption>Figure 3.3-1. A structure answers "what is it made of"; a type class answers "which axioms does it satisfy"</figcaption>
 </figure>
 
 `AddMonoid α` packs in these pieces: an addition, a zero, associativity, and the identity law. So:
@@ -74,7 +74,7 @@ example (a b : α) : a + 0 + b = a + b := by
 
 This proof holds for `ℕ`, `ℤ`, `ℝ`, and `Point` all at once — as long as each has an `AddMonoid` instance registered. **That is all "generalization" means: swap concrete types for type variables, and concrete properties for type class constraints.**
 
-## 6.4 A Stronger Structure: Commutative Monoid
+## 3.3.4 A Stronger Structure: Commutative Monoid
 
 Add a commutativity law and you get `AddCommMonoid`:
 
@@ -86,13 +86,13 @@ example (a b : β) : a + b = b + a := add_comm a b
 
 `ℕ`, `ℤ`, and `ℝ` are all commutative monoids. Note that `add_comm` is **not available** under `AddMonoid` — addition in a general monoid need not commute. **The stronger the constraint, the more theorems you can use**, and that is how you decide which type class to write when reading Mathlib.
 
-## 6.5 Groups: One More Axiom for Inverses
+## 3.3.5 Groups: One More Axiom for Inverses
 
 A group adds one more thing on top of a monoid: every element has an inverse. The three axioms are associativity, identity, and inverse:
 
 <figure markdown="span">
   <img src="../assets/figures/f17-group.svg" alt="The three group axioms and how they are written in Lean">
-  <figcaption>Figure 6-2. The three group axioms, and how a single type class captures them in Lean</figcaption>
+  <figcaption>Figure 3.3-2. The three group axioms, and how a single type class captures them in Lean</figcaption>
 </figure>
 
 ```lean
@@ -105,7 +105,7 @@ example (a : G) : a⁻¹⁻¹ = a := inv_inv a
 
 Note there is no `[CommGroup G]` here, so the result holds for non-commutative groups too, and the order in `(a * b)⁻¹` must be reversed. With a commutative group you could write `(a * b)⁻¹ = a⁻¹ * b⁻¹`.
 
-The first real exercise in group theory is "from $ab = 1$, derive $a = b^{-1}$". Its proof uses nothing but rewriting, which makes it a good test of Chapter 5:
+The first real exercise in group theory is "from $ab = 1$, derive $a = b^{-1}$". Its proof uses nothing but rewriting, which makes it a good test of Chapter 3.2:
 
 ```lean
 example (a b : G) (h : a * b = 1) : a = b⁻¹ := by
@@ -119,7 +119,7 @@ example (a b : G) (h : a * b = 1) : a = b⁻¹ := by
 
 Each step uses exactly one lemma, and the order cannot be shuffled: first replace `1` with `b * b⁻¹`, then reassociate, then use the hypothesis to replace `a * b` with `1`. **The skill of picking a lemma to fit the shape of the goal is what really starts to form in this chapter.**
 
-## 6.6 Why Organize Things This Way
+## 3.3.6 Why Organize Things This Way
 
 If you have used a proof assistant without type classes, you know how painful it is to reprove everything for each concrete type. The value of type classes is:
 
@@ -133,7 +133,7 @@ The price is that every `#check` shows a pile of bracketed arguments. Once you a
 
     Group theory is a big course in its own right (normal subgroups, quotient groups, group actions). This book only uses it as **an example of type classes**: being able to write proofs under `[Group G]` and to read `mul_inv_rev` is enough. If you want more depth, Mathlib has a complete `GroupTheory` directory.
 
-## 6.7 Exercises
+## 3.3.7 Exercises
 
 1. Register `Zero` and `Neg` instances for `Point` so that it can take part in `AddCommGroup` (you only need the registration to succeed; axiom proofs may be stubbed with `sorry`, with a note on why).
 2. Under `[Group G]`, prove `example (a b : G) (h : a * b = 1) : b = a⁻¹`.

@@ -1,14 +1,14 @@
-# 5 定理、重写与套用
+# 3.2 定理、重写与套用
 
 <p class="lede">数学证明的大部分动作只有两个：把已知等式代进去，把已知定理套上去。Lean 把前者叫 `rw`，后者叫 `apply`。这一章把这两个动作练到不用想。</p>
 
-## 5.1 重写：把等式当成改写规则
+## 3.2.1 重写：把等式当成改写规则
 
 一条等式 $x + 0 = x$ 在纸面上是「事实」，在 Lean 里是「改写规则」：
 
 <figure markdown="span">
   <img src="../assets/figures/f08-rw.svg" alt="rw 把目标里的 x + 0 换成 x">
-  <figcaption>图 5-1　`rw` 的实质：按等式替换子表达式</figcaption>
+  <figcaption>图 3.2-1　`rw` 的实质：按等式替换子表达式</figcaption>
 </figure>
 
 ```lean
@@ -30,7 +30,7 @@ example (a b : ℕ) (h : a + 0 = b) : a = b := by
 
 `at h` 表示只改假设 `h`，目标不动。这个用法在「先把条件整理干净，再决定怎么走」时特别常见。
 
-## 5.2 方向与多次重写
+## 3.2.2 方向与多次重写
 
 等式是有方向的。`rw [h]` 把左边换成右边，`rw [← h]` 反过来：
 
@@ -52,7 +52,7 @@ example (a b : ℕ) : a + 0 + b = a + b := by
 
     `rw` 精确、可控、只走一步；`simp` 粗暴、自动、跑到不动为止。写可维护的证明时，优先考虑 `rw`，只在「收尾清理」时用 `simp`。
 
-## 5.3 套用定理：`exact` 与 `apply`
+## 3.2.3 套用定理：`exact` 与 `apply`
 
 如果手上正好有一条类型完全匹配的项，`exact` 一步结束：
 
@@ -65,7 +65,7 @@ example (a b : ℕ) : a + b = b + a := by
 
 <figure markdown="span">
   <img src="../assets/figures/f09-apply.svg" alt="apply 把目标 Q 换成 P">
-  <figcaption>图 5-2　`apply h` 把目标从 `Q` 退回 `P`，然后逐个击破</figcaption>
+  <figcaption>图 3.2-2　`apply h` 把目标从 `Q` 退回 `P`，然后逐个击破</figcaption>
 </figure>
 
 ```lean
@@ -83,7 +83,7 @@ example (a b c : ℕ) (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
   · exact h₂
 ```
 
-## 5.4 `have` 与 `show`：把证明写成段落
+## 3.2.4 `have` 与 `show`：把证明写成段落
 
 长证明需要中间结论。`have` 声明一条局部事实，声明完就要证：
 
@@ -109,7 +109,7 @@ example (n : ℕ) : n + 0 = n := by
   rfl
 ```
 
-## 5.5 自动化策略：先试再读
+## 3.2.5 自动化策略：先试再读
 
 有三类目标几乎占了练习题的九成，它们各有专用策略：
 
@@ -134,7 +134,7 @@ example (x : ℝ) : 0 < x ^ 2 + 1 := by positivity
 
 这些策略不是「万能证明器」：`linarith` 不懂乘法，`ring` 不懂不等式，`positivity` 不懂减法。**先看目标属于哪一类，再挑策略**，比乱试快得多。
 
-## 5.6 一次完整的协作
+## 3.2.6 一次完整的协作
 
 真实证明里，上面这些手段是混着用的。下面这条把「重写 + 算术」串起来：
 
@@ -149,7 +149,7 @@ example (n : ℕ) (h : n + 1 = 5) : n = 4 := by
 
 第一条其实 `linarith` 一步就够，`have` 写出来只是展示结构；第二条展示了 `omega` 在自然数上的便利——它知道 `+ 1` 不会溢出，也不会像 `linarith` 那样在 `ℕ` 的减法上犯难。
 
-## 5.7 练习
+## 3.2.7 练习
 
 1. 用 `rw` 证明 `example (a b : ℕ) (h : a = b) : a * 2 = b * 2`。
 2. 用 `apply` 证明：若 `a ∣ b` 且 `b ∣ c`，则 `a ∣ c`（提示：`dvd_trans`）。

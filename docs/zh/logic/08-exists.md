@@ -1,14 +1,14 @@
-# 8 存在量词与否定
+# 4.2 存在量词与否定
 
 <p class="lede">存在命题要求你「拿出一个东西」，否定命题要求你「从假设推出矛盾」。这两件事看起来不同，实际上共享同一套骨架：给出见证，或者消灭假设。</p>
 
-## 8.1 证明存在：给出见证
+## 4.2.1 证明存在：给出见证
 
 要证 `∃ n, P n`，唯一的办法是拿出一个具体的 `n`，再证明 `P n`：
 
 <figure markdown="span">
   <img src="../assets/figures/f12-exists.svg" alt="存在量词的引入与使用">
-  <figcaption>图 8-1　证明存在要给见证，使用存在要把见证取出来</figcaption>
+  <figcaption>图 4.2-1　证明存在要给见证，使用存在要把见证取出来</figcaption>
 </figure>
 
 ```lean
@@ -33,7 +33,7 @@ example (a : ℕ) : ∃ n : ℕ, n > a := by
   omega
 ```
 
-## 8.2 使用存在：`obtain` 与 `rcases`
+## 4.2.2 使用存在：`obtain` 与 `rcases`
 
 假设里有 `h : ∃ n, P n` 时，可以用 `obtain` 把它拆成两部分：
 
@@ -53,13 +53,13 @@ example (h : ∃ n : ℕ, n > 100) : ∃ m : ℕ, m > 50 := by
 
 两者可以互换。习惯上：**`obtain` 读起来像「取出」，`rcases` 在要连续拆多个假设时更紧凑**（`rcases h₁ with ⟨a, ha⟩; rcases h₂ with ⟨b, hb⟩` 可以合并成一行）。
 
-## 8.3 否定就是蕴含
+## 4.2.3 否定就是蕴含
 
 `¬P` 不是新东西，它是 `P → False` 的记号：
 
 <figure markdown="span">
   <img src="../assets/figures/f13-neg.svg" alt="否定的定义与两种用法">
-  <figcaption>图 8-2　`¬P` 展开成 `P → False`：证明它要假设 `P`，使用它要提供 `P`</figcaption>
+  <figcaption>图 4.2-2　`¬P` 展开成 `P → False`：证明它要假设 `P`，使用它要提供 `P`</figcaption>
 </figure>
 
 ```lean
@@ -78,7 +78,7 @@ example (P : Prop) (hp : P) (hnp : ¬P) : False := hnp hp
 
 这就是矛盾本身。有了 `False`，任何命题都成立（爆炸原理）；下一节用 `exfalso` 把它接到任意目标上。
 
-## 8.4 `exfalso` 与反证法
+## 4.2.4 `exfalso` 与反证法
 
 当目标不是 `False`、但你手上已经有了矛盾时，用 `exfalso` 把目标换成 `False`：
 
@@ -101,7 +101,7 @@ example (P : Prop) : ¬¬P → P := by
 
     `by_contra` 需要经典逻辑（`Classical`），它在 Mathlib 里默认可用。但在 intuitionistic 的语境下 `¬¬P → P` 不成立。写证明时如果发现自己反复用 `by_contra`，先想想是不是把命题写反了——很多「需要反证」的题，其实直接 `intro` 更短。
 
-## 8.5 把三者合起来
+## 4.2.5 把三者合起来
 
 下面这条命题同时用到存在、否定与算术策略：**自然数没有最大值**。
 
@@ -122,9 +122,9 @@ example : ¬ ∃ N : ℕ, ∀ n, n ≤ N := by
 
 这几步几乎覆盖了所有「不存在……」类命题的证明模板。
 
-## 8.6 练习
+## 4.2.6 练习
 
 1. 证明 `example : ∃ n : ℕ, n ^ 2 + n = 6`（提示：`use 2`）。
 2. 证明 `example : ¬ ∃ n : ℕ, n ^ 2 = 2`（提示：先 `obtain`，再对 `n` 分类讨论奇偶；用 `nlinarith` 处理算术）。
 3. 证明 `example (P : Prop) : ¬(P ∧ ¬P)`。
-4. 证明 `example (P Q : Prop) (h : P → Q) (hnq : ¬Q) : ¬P`，并说明它和第 7 章的逆否命题是同一条。
+4. 证明 `example (P Q : Prop) (h : P → Q) (hnq : ¬Q) : ¬P`，并说明它和第 4.1 章的逆否命题是同一条。

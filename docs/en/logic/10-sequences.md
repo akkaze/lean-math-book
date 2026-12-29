@@ -1,14 +1,14 @@
-# 10 Sequences and Convergence
+# 4.4 Sequences and Convergence
 
 <p class="lede">This is the last chapter of the book and the first complete analysis proof. It needs no new tools: just the material of the previous nine chapters, arranged in the right order—definition, intro, witness, arithmetic.</p>
 
-## 10.1 The Definition
+## 4.4.1 The Definition
 
 A sequence of real numbers $(a_n)$ converges to $L$ when, for every tolerance $\varepsilon > 0$, you can find a starting point $N$ such that every term from $N$ onward lies within the $\varepsilon$-neighborhood of $L$.
 
 <figure markdown="span">
   <img src="../assets/figures/f16-converge.svg" alt="The three steps of the ε-N definition of convergence">
-  <figcaption>Figure 10-1. The three steps of the ε-N definition: fix a tolerance, find a starting point, stay close thereafter</figcaption>
+  <figcaption>Figure 4.4-1. The three steps of the ε-N definition: fix a tolerance, find a starting point, stay close thereafter</figcaption>
 </figure>
 
 In symbols:
@@ -26,9 +26,9 @@ def TendsTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
   ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |a n - L| < ε
 ```
 
-Consult the dictionary from Chapter 3: `∀` is `intro`, `∃` is `use`, and `∀ n ≥ N` is another `intro n hn`. **Get the definition right and half the proof skeleton is already fixed.**
+Consult the dictionary from Chapter 2.1: `∀` is `intro`, `∃` is `use`, and `∀ n ≥ N` is another `intro n hn`. **Get the definition right and half the proof skeleton is already fixed.**
 
-## 10.2 The Simplest Example: A Constant Sequence
+## 4.4.2 The Simplest Example: A Constant Sequence
 
 ```lean
 example (c : ℝ) : TendsTo (fun _ => c) c := by
@@ -45,7 +45,7 @@ The three moves match the three layers of the definition:
 
 The value of this example is not mathematical. It confirms that **every quantifier in the definition has a fixed corresponding move in the proof.**
 
-## 10.3 An Example That Really Computes
+## 4.4.3 An Example That Really Computes
 
 Prove that $a_n = \dfrac{1}{n+1}$ converges to $0$:
 
@@ -72,7 +72,7 @@ All the difficulty is in finding $N$, and Lean will not guess it for you. The st
 
 `exists_nat_gt` is the Archimedean property in Lean: **every real number is exceeded by some natural number**. Nearly every “take $N$ large enough” in analysis uses it.
 
-## 10.4 Limits Add
+## 4.4.4 Limits Add
 
 With the definition right, theorems become routine. Here is the sum of two convergent sequences:
 
@@ -105,7 +105,7 @@ This proof introduces three techniques you will reuse constantly from here on:
 
 These three moves are the standard vocabulary of analysis proofs. Knowing them cold is worth more than knowing any single theorem.
 
-## 10.5 The Interface to Mathlib
+## 4.4.5 The Interface to Mathlib
 
 In Mathlib, convergence is written with filters:
 
@@ -115,21 +115,21 @@ In Mathlib, convergence is written with filters:
 
 For sequences, `Filter.Tendsto a atTop (𝓝 L)` is equivalent to our `TendsTo a L`. The advantage of the filter form is that one definition covers continuity, differentiability, integration, and every other limit concept. The disadvantage is that a beginner cannot see where $\varepsilon$ and $N$ went. **This book builds intuition with $\varepsilon$-$N$ first, so that when you move to Mathlib you will know exactly what sits behind those filters.**
 
-## 10.6 Why This Chapter Comes Last
+## 4.4.6 Why This Chapter Comes Last
 
 Because it uses everything that came before:
 
 | Ingredient | Where it appears |
 | --- | --- |
-| Definitions and types (Chapter 2) | `def TendsTo` |
-| Implication and universals (Chapter 7) | `intro ε hε`, `intro n hn` |
-| Existentials (Chapter 8) | `refine ⟨N, ...⟩`, `obtain` |
+| Definitions and types (Chapter 1.2) | `def TendsTo` |
+| Implication and universals (Chapter 4.1) | `intro ε hε`, `intro n hn` |
+| Existentials (Chapter 4.2) | `refine ⟨N, ...⟩`, `obtain` |
 | Rewriting and arithmetic (Chapters 4 and 5) | `rw`, `linarith`, `nlinarith` |
 | Inequalities and absolute value | `abs_add_le`, `div_lt_iff₀` |
 
 If you can write the proofs in 10.3 and 10.4 on your own, you are ready to read the second half of *Mathematics in Lean* and the analysis directories of Mathlib.
 
-## 10.7 Exercises
+## 4.4.7 Exercises
 
 1. Prove that $a_n = \dfrac{1}{(n+1)^2}$ converges to $0$ (hint: the denominator is larger, so you can bound it by $\dfrac{1}{n+1}$).
 2. Prove that `TendsTo` is closed under constant multiples: if $a_n \to L$, then $c \cdot a_n \to cL$.
