@@ -56,7 +56,24 @@ In a metric space, compactness is equivalent to "every sequence has a convergent
 - A continuous function on a compact set is uniformly continuous, the twin of the extreme value theorem;
 - Why general topological spaces replace sequences by nets or filters.
 
-## 10.1.7 Further Reading
+## 10.1.7 Filters: One Language for Convergence
+
+Section 10.1.6 ended with a question: what replaces sequences when they are no longer enough. Filters answer it: a filter abstracts "eventually all" into a family of sets closed under supersets and finite intersections, and "arbitrarily close" into a filter of neighborhoods, so that $\lim_{n \to \infty} a_n = L$ from Section 4.1.21, the limit of a function as $x \to a$, and even $h \to 0$ all become the same `Filter.Tendsto`.
+
+- The definition of a filter, and the meaning of `Filter.Tendsto f l₁ l₂`: along $l_1$, the map $f$ eventually lands in every member of $l_2$;
+- Two basic filters: the neighborhood filter `nhds a` and `atTop`. Convergence of a sequence is `Tendsto u atTop (nhds L)`, while $h \to 0$ is `nhds 0`;
+- Rewriting Sections 4.1.21 and 10.1.4 with filters: the algebra of limits, continuity, and composition are proved once, and the sequence versions drop out as corollaries.
+
+## 10.1.8 General Topological Spaces
+
+Remove distance altogether and all that is left is "which subsets count as open"; a topological space is a set together with such a family. Section 10.1.4 already showed that continuity can be phrased with open preimages alone; this section turns that phrasing into `TopologicalSpace` itself, and records how compactness and separation are restated without a distance.
+
+- The three axioms of a topology: the whole set and the empty set are open, arbitrary unions are open, finite intersections are open — the fields `IsOpen_univ`, `IsOpen_sUnion`, and `IsOpen_inter` of `TopologicalSpace`;
+- Continuity and compactness in a general space: preimages of open sets are open, and every open cover has a finite subcover; the sequential characterization of Section 10.1.6 is in general no longer equivalent to it;
+- Why metric spaces are not enough: the topology of pointwise convergence and the topology of uniform convergence on a function space are both given by open sets, yet no single distance expresses them both — this is where topological spaces earn their keep;
+- The Hausdorff separation axiom: any two points have disjoint neighborhoods, which guarantees uniqueness of limits and is the hypothesis behind "a compact set is closed" in Section 10.1.5.
+
+## 10.1.9 Further Reading
 
 - *Mathematics in Lean*, Chapter 11 (Topology): [C11_Topology.html](https://leanprover-community.github.io/mathematics_in_lean/C11_Topology.html)
 - [`Mathlib/Topology/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Basic.lean) is the main file for topological spaces;

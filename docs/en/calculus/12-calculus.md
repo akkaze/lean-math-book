@@ -97,7 +97,33 @@ Uniform convergence asks one $N$ to work for every $x$; the price is a stronger 
   <figcaption>Figure 11.1-3　The partial sums sₙ approach π²/6 as n grows: the points crowd towards the dashed line, and it is the sequence of partial sums that converges</figcaption>
 </figure>
 
-## 11.1.10 Further Reading
+## 11.1.10 The Mean Value Theorem
+
+The differentiation rules of Section 11.1.2 tell you how to compute a derivative, not what the value of the derivative implies. The mean value theorem is the first result running the other way: the sign of the derivative controls whether a function grows or falls. Rolle's theorem is its prototype — equal values at the two endpoints force the derivative to vanish somewhere inside — and the Lagrange form follows from it by a single shift.
+
+- A derivative vanishes at an interior extremum: $f'(c) = 0$ at an interior maximum or minimum, which is the entire raw material of Rolle's theorem;
+- The geometric statement of the mean value theorem: there is $c \in (a,b)$ with $f'(c) = \dfrac{f(b) - f(a)}{b - a}$, that is, the tangent at some point is parallel to the secant through the endpoints — in Lean this is `exists_hasDerivAt_eq_slope`;
+- The two usual corollaries: a strictly positive (or negative) derivative makes the function strictly monotone, and a vanishing derivative makes it constant on the interval; applying them still needs the rules of Section 11.1.2 to compute derivatives.
+
+## 11.1.11 Normed Spaces and the Fréchet Derivative
+
+Section 11.1.3 described the differential as "after subtracting a linear map the remainder is $o(h)$", and that sentence is itself the definition of the Fréchet derivative: no division by $h$, only a norm measuring the remainder. This section states `HasFDerivAt` and `fderiv` precisely, and explains why they reduce to `HasDerivAt` in one dimension.
+
+- The relation to the one-dimensional derivative: over $\mathbb{R}$, `HasDerivAt f f' x` is equivalent to `HasFDerivAt f` for the linear map $h \mapsto f' \cdot h$ (a lemma of the `hasDerivAt_iff_hasFDerivAt` kind), so `deriv` and `fderiv` are two interfaces to the same derivative;
+- The chain rule has the same shape as the one-dimensional version of Section 11.1.2: compose the two continuous linear maps and copy the rest of the proof;
+- The mean value inequality $\lVert f x - f y \rVert \le C \lVert x - y \rVert$: in infinite dimensions the mean value theorem itself fails (closed balls are no longer compact, and an extremum need not be attained), so one falls back on an inequality instead of an equality;
+- Higher derivatives via `iteratedFDeriv`: the $n$-th derivative becomes an $n$-fold continuous multilinear map, which is exactly what Taylor's formula of Section 11.1.12 is written with.
+
+## 11.1.12 Taylor's Formula
+
+A first-order expansion, as in Section 11.1.3, often suffices, but once the first derivative vanishes, or the order of the error has to be estimated, one has to add terms level by level. Taylor's formula writes $f$ as a polynomial plus a remainder; in Lean the relevant entry point is the remainder-carrying form such as `taylor_within_apply`.
+
+- Why analysis needs approximation order by order: whether the remainder is $o(h^n)$ or $O(h^{n+1})$ decides the accuracy of a numerical computation and the speed of convergence, and the uniform estimates of Section 11.1.9 rely on bounds of this kind;
+- Two kinds of remainder: the Peano form needs only $n$ differentiability and writes the remainder as $o(h^n)$, while the Lagrange form needs $n+1$ differentiability and gives $\dfrac{f^{(n+1)}(c)}{(n+1)!} h^{n+1}$ for some $c$ between $a$ and $a+h$;
+- The standard expansions: $\exp x = \sum_{k \ge 0} \dfrac{x^k}{k!}$, together with the alternating series for $\sin$ and $\cos$, matched to the function values in Lean through `HasSum`;
+- One dimension and many, unified: `iteratedFDeriv` from Section 11.1.11 keeps Taylor's formula in the same shape on a normed space.
+
+## 11.1.13 Further Reading
 
 - *Mathematics in Lean*, Chapter 12 (Differential Calculus): [C12_Differential_Calculus.html](https://leanprover-community.github.io/mathematics_in_lean/C12_Differential_Calculus.html)
 - The main file for derivatives in Mathlib is [`Mathlib/Analysis/Calculus/Deriv/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/Deriv/Basic.lean);

@@ -97,7 +97,33 @@ Mathlib 把「在 $[a,b]$ 上积分」单独做成一套区间积分，记作 `�
   <figcaption>图 11.1-3　部分和 sₙ 随 n 增大逐步逼近 π²/6：点列越来越挤向虚线，收敛的正是这串部分和</figcaption>
 </figure>
 
-## 11.1.10 延伸阅读
+## 11.1.10 中值定理
+
+11.1.2 节的求导法则只告诉怎么算出导数，不说明导数值能推出什么。中值定理是第一个反过来的结论：导数的符号决定函数的增减。Rolle 定理是它的原型——两端取值相同则中间某点导数为零——拉格朗日形式则由它经一次平移得到。
+
+- 极值点导数为零：内部极值点处 $f'(c) = 0$，这是 Rolle 定理的全部原料；
+- 中值定理的几何表述：存在 $c \in (a,b)$ 使 $f'(c) = \dfrac{f(b) - f(a)}{b - a}$，即某点的切线与端点的割线平行，Lean 里对应 `exists_hasDerivAt_eq_slope`；
+- 由它推出的两条常用结论：导数恒正（或恒负）时函数严格单调，导数恒为零时函数在区间上是常数；用的时候还要把 11.1.2 节的法则拿来算导数。
+
+## 11.1.11 赋范空间与 Fréchet 导数
+
+11.1.3 节把微分说成「减去一个线性映射后余项是 $o(h)$」，这句话本身就是 Fréchet 导数的定义：不除以 $h$，只用范数衡量余项。这一节讲清 `HasFDerivAt` 与 `fderiv`，并说明它退化到一维时正是 `HasDerivAt`。
+
+- 与一维导数的关系：在 $\mathbb{R}$ 上 `HasDerivAt f f' x` 与 `HasFDerivAt f`（线性映射 $h \mapsto f' \cdot h$）等价（`hasDerivAt_iff_hasFDerivAt` 一类），所以 `deriv` 与 `fderiv` 是同一种导数的两个接口；
+- 链式法则与 11.1.2 节的一维版本同形：把两个连续线性映射复合起来，其余步骤照抄；
+- 中值不等式 $\lVert f x - f y \rVert \le C \lVert x - y \rVert$：无穷维时中值定理本身不成立（闭球不再紧、极值也取不到），只能退一步用不等式代替等式；
+- 高阶导数 `iteratedFDeriv`：把 $n$ 阶导数看成 $n$ 重连续多线性映射，11.1.12 节的泰勒公式正是用它写出来的。
+
+## 11.1.12 泰勒公式与展开
+
+一阶展开在 11.1.3 节已经够用，但当一阶导数为零、或者需要估计误差的阶时，就得逐阶往上加。泰勒公式把 $f$ 写成多项式加余项，Lean 里对应的入口是 `taylor_within_apply` 一类的带余项形式。
+
+- 为什么分析里要逐阶逼近：余项是 $o(h^n)$ 还是 $O(h^{n+1})$，决定了数值计算的精度与迭代的收敛速度，11.1.9 节的一致收敛估计也依赖这类界；
+- 两种余项：Peano 形式只要求 $n$ 阶可导，余项写成 $o(h^n)$；Lagrange 形式要求 $n+1$ 阶可导，余项是 $\dfrac{f^{(n+1)}(c)}{(n+1)!} h^{n+1}$，其中 $c$ 落在 $a$ 与 $a+h$ 之间；
+- 常见展开：$\exp x = \sum_{k \ge 0} \dfrac{x^k}{k!}$，以及 $\sin$、$\cos$ 的交替级数，在 Lean 里用 `HasSum` 把展开式与函数值接起来；
+- 一维与高维的统一：11.1.11 节的 `iteratedFDeriv` 让泰勒公式在赋范空间上保持同一个形状。
+
+## 11.1.13 延伸阅读
 
 - *Mathematics in Lean* 第 12 章（微分学）：[C12_Differential_Calculus.html](https://leanprover-community.github.io/mathematics_in_lean/C12_Differential_Calculus.html)
 - Mathlib 的导数主文件是 [`Mathlib/Analysis/Calculus/Deriv/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/Deriv/Basic.lean)；

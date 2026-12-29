@@ -56,7 +56,24 @@
 - 紧集上的连续函数一致连续，这是极值定理的孪生结论；
 - 为什么一般拓扑空间里要改用网或滤子来替代序列。
 
-## 10.1.7 延伸阅读
+## 10.1.7 滤子：收敛的统一语言
+
+10.1.6 节末尾留下了一个问题：序列不够用时拿什么替代。滤子给出答案：它把「最终都满足」抽象成一族对超集与有限交封闭的集合，把「任意靠近」抽象成邻域组成的滤子，于是 4.1.21 节的 $\lim_{n \to \infty} a_n = L$、$x \to a$ 时的函数极限、乃至 $h \to 0$，都写成同一个 `Filter.Tendsto`。
+
+- 滤子的定义，以及 `Filter.Tendsto f l₁ l₂` 的含义：沿 $l_1$ 走时，$f$ 最终落在 $l_2$ 的每个成员里；
+- 两个基本滤子：邻域滤子 `nhds a` 与 `atTop`。序列收敛就是 `Tendsto u atTop (nhds L)`，而 $h \to 0$ 是 `nhds 0`；
+- 用滤子重写 4.1.21 节与 10.1.4 节：极限的运算法则、连续性与复合只需证一次，序列版本退化成推论。
+
+## 10.1.8 一般拓扑空间
+
+把距离整个拿掉，剩下的只有「哪些子集叫开集」，拓扑空间就是给集合指定这样一族开集。10.1.4 节已经说明连续性可以只用开集原像表述，这一节把那个提法正式变成 `TopologicalSpace`，并交代紧性与分离性在没有距离时怎么重述。
+
+- 拓扑三公理：全集与空集开、任意并开、有限交开，对应 `TopologicalSpace` 的 `IsOpen_univ`、`IsOpen_sUnion`、`IsOpen_inter` 三组字段；
+- 连续性与紧性在一般空间里的形式：开集的原像仍是开集、任意开覆盖有有限子覆盖；10.1.6 节的序列刻画一般不再与之等价；
+- 为什么度量空间不够用：函数空间上的逐点收敛拓扑与一致收敛拓扑都由开集给出，却无法用同一条距离表达，这正是拓扑空间的用武之地；
+- Hausdorff 分离性：任意两点有不相交的邻域，它保证极限唯一，也是 10.1.5 节里「紧集为闭集」所需的条件。
+
+## 10.1.9 延伸阅读
 
 - *Mathematics in Lean* 第 11 章（Topology）：[C11_Topology.html](https://leanprover-community.github.io/mathematics_in_lean/C11_Topology.html)
 - Mathlib 的 [`Mathlib/Topology/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Basic.lean) 是拓扑空间的主文件；
