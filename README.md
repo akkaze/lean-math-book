@@ -1,4 +1,4 @@
-# 形式化视角下的数学
+# 用 Lean 重学数学
 
 面向中文读者的 Lean 4 数学形式化入门教程。中文版为默认语言，每页右上角可切换到 [English](https://akkaze.github.io/lean-math-book/en/) 版本。
 

@@ -1,4 +1,4 @@
-site_name: 形式化视角下的数学
+site_name: 用 Lean 重学数学
 site_url: https://akkaze.github.io/lean-math-book/
 site_description: 面向中文读者的 Lean 4 数学形式化入门教程
 site_author: akkaze
@@ -43,12 +43,12 @@ plugins:
           name: 中文
           default: true
           build: true
-          site_name: 形式化视角下的数学
+          site_name: 用 Lean 重学数学
           site_description: 面向中文读者的 Lean 4 数学形式化入门教程
         - locale: en
           name: English
           build: true
-          site_name: Mathematics, Formally
+          site_name: Relearning Math with Lean
           site_description: A Lean 4 tutorial for mathematics, with a Chinese-first edition
           nav_translations:
             首页: Home
