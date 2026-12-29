@@ -59,7 +59,7 @@ example (h : ∃ n : ℕ, n > 100) : ∃ m : ℕ, m > 50 := by
 
 <figure markdown="span">
   <img src="../assets/figures/f13-neg.svg" alt="否定的定义与两种用法">
-  <figcaption>图 4.2-2　`¬P` 展开成 `P → False`：证明它要假设 `P`，使用它要提供 `P`</figcaption>
+  <figcaption>图 4.2-2　¬P 展开成 P → ⊥：证明它要假设 P，使用它要提供 P</figcaption>
 </figure>
 
 ```lean

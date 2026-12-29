@@ -260,6 +260,16 @@ body {
   color: #6a737d;
   margin-top: .5em;
 }
+/* 图注里的行内代码不做成红色小方块：无边框、无底色，跟随图注颜色 */
+.md-typeset figcaption code,
+.md-typeset figcaption pre > code {
+  font-size: 12px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
 
 /* 提示块 */
 .md-typeset .admonition,

@@ -59,7 +59,7 @@ The two are interchangeable. By convention: **`obtain` reads like “take out”
 
 <figure markdown="span">
   <img src="../assets/figures/f13-neg.svg" alt="The definition of negation and its two uses">
-  <figcaption>Figure 4.2-2. `¬P` unfolds to `P → False`: proving it means assuming `P`, using it means supplying `P`</figcaption>
+  <figcaption>Figure 4.2-2. ¬P unfolds to P → ⊥: proving it means assuming P, using it means supplying P</figcaption>
 </figure>
 
 ```lean
