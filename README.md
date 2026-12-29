@@ -24,9 +24,11 @@ pip install -r requirements.txt
 bash scripts/build.sh
 ```
 
-`scripts/build.sh` 会做两件事：把 `figures/*.typ` 编译成中英两套 SVG 放进 `docs/assets/figures/{zh,en}/`，然后调用 `mkdocs build` 生成 `site/`。
+`scripts/build.sh` 会做两件事：把 `figures/*.typ` 编译成中英两套 SVG 放进 `docs/{zh,en}/assets/figures/`，然后调用 `mkdocs build` 生成 `site/`。
 
-只预览不构建插图：
+**生成的 SVG 已提交到仓库**，GitHub Actions 只运行 `mkdocs build`。这样做是因为插图依赖 Noto Serif CJK SC 等系统字体，CI 镜像上没有这些字体，重新生成会丢字。因此修改插图后，请在本机重跑 `scripts/build.sh`，并把生成的 SVG 一起提交。
+
+只预览站点（不改插图时）：
 
 ```bash
 mkdocs serve
@@ -37,9 +39,9 @@ mkdocs serve
 ```text
 docs/
   zh/                 中文页面（默认语言，构建到站点根路径）
-    assets/figures/    中文插图（构建时生成）
+    assets/figures/    中文插图（已提交，改动后重跑构建脚本）
   en/                 英文页面（构建到 /en/）
-    assets/figures/    英文插图（构建时生成）
+    assets/figures/    英文插图（已提交，改动后重跑构建脚本）
   assets/             样式与脚本（两种语言共用）
 figures/              Typst 插图源文件（共享 lib.typ）
 scripts/build.sh      插图 + 站点构建

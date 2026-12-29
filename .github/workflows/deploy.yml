@@ -24,15 +24,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - uses: typst-community/setup-typst@v3
-        with:
-          typst-version: "0.15.1"
-
       - name: 安装依赖
         run: pip install -r requirements.txt
 
       - name: 构建站点
-        run: bash scripts/build.sh
+        run: mkdocs build --clean
 
       - uses: actions/upload-pages-artifact@v3
         with:

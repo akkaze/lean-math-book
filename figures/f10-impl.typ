@@ -13,19 +13,19 @@
   align(top, panel(
     t([引入：证明 $P -> Q$], [Introduce: prove $P -> Q$]),
     [
-      目标 $P -> Q$ \
+      #t([目标 $P -> Q$], [Goal $P -> Q$]) \
       #v(2pt)
       #small([`intro h`]) #h(4pt) $arrow.r$ #small(t([拿到 $h : P$], [get $h : P$])) \
       #v(2pt)
-      目标变成 $Q$
+      #t([目标变成 $Q$], [goal becomes $Q$])
     ],
     f-blue, c-blue,
   )),
   align(top, panel(
     t([消去：使用 $P -> Q$], [Eliminate: use $P -> Q$]),
     [
-      已知 $h : P -> Q$ \
-      已知 $h_p : P$ \
+      #t([已知 $h : P -> Q$], [given $h : P -> Q$]) \
+      #t([已知 $h_p : P$], [given $h_p : P$]) \
       #v(2pt)
       #small([`exact h h_p`]) #h(4pt) $arrow.r$ #small(t([得到 $Q$], [get $Q$])) \
       #v(2pt)

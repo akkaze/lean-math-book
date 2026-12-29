@@ -13,19 +13,19 @@
   align(top, panel(
     t([证明 $forall x, P x$], [Prove $forall x, P x$]),
     [
-      目标 $forall x, P x$ \
+      #t([目标 $forall x, P x$], [Goal $forall x, P x$]) \
       #v(2pt)
       #small([`intro x`]) #h(4pt) $arrow.r$ #small(t([$x$ 是任取的], [$x$ is arbitrary])) \
       #v(2pt)
-      目标变成 $P x$
+      #t([目标变成 $P x$], [goal becomes $P x$])
     ],
     f-blue, c-blue,
   )),
   align(top, panel(
     t([使用 $forall x, P x$], [Use $forall x, P x$]),
     [
-      已知 $h : forall x, P x$ \
-      已知 $a$ \
+      #t([已知 $h : forall x, P x$], [given $h : forall x, P x$]) \
+      #t([已知 $a$], [given $a$]) \
       #v(2pt)
       #small([`h a`]) #h(4pt) $arrow.r$ #small(t([得到 $P a$], [get $P a$])) \
       #v(2pt)

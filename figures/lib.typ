@@ -7,9 +7,8 @@
 // 每张图用 `#show: fig.with(width: 430pt)` 应用页面与字体设置。
 #let fig(width: 430pt, body) = {
   set page(width: width, height: auto, margin: 10pt, fill: none)
-  // 通用字体：Noto（中英）+ DejaVu（代码，Typst 自带）；数学沿用 Typst 自带 New Computer Modern Math
+  // 通用字体：Noto（中英）+ DejaVu（代码，Typst 自带）；数学用 Typst 自带 New Computer Modern Math
   set text(size: 10pt, font: ("Noto Serif CJK SC", "DejaVu Serif"))
-  show math.equation: set text(font: ("New Computer Modern Math", "Noto Serif CJK SC"))
   show raw: set text(font: ("DejaVu Sans Mono", "Noto Sans Mono CJK SC"), size: 8.8pt)
   set par(justify: false, leading: .68em)
   body
