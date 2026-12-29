@@ -1,6 +1,6 @@
 # 1.2 Types, Definitions, and Proofs
 
-<p class="lede">There is only one kind of thing in Lean: the term. Every term has a type. A definition gives a term a name; a theorem is a term whose type is a proposition; a proof is that term, built. This chapter takes that sentence apart, and every chapter after it is an application of it.</p>
+There is only one kind of thing in Lean: the term. Every term has a type. A definition gives a term a name; a theorem is a term whose type is a proposition; a proof is that term, built. This chapter takes that sentence apart, and every chapter after it is an application of it.
 
 ## 1.2.1 Every Term Has a Type
 

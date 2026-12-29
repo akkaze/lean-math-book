@@ -1,6 +1,6 @@
 # 1.1 Tools and Your First File
 
-<p class="lede">Set up the environment before you write your first proof. The goal of this chapter is small: install Lean, open a file, and get the editor to tell you the type and the result of every line. Once that works, every later chapter is only a matter of adding content.</p>
+Set up the environment before you write your first proof. The goal of this chapter is small: install Lean, open a file, and get the editor to tell you the type and the result of every line. Once that works, every later chapter is only a matter of adding content.
 
 ## 1.1.1 You Need Three Things
 

@@ -1,6 +1,6 @@
 # 2.1 From Paper to Lean
 
-<p class="lede">The code in the first two chapters lives in plain Lean: no real numbers, no limits, no summation signs. Real mathematics needs Mathlib. This chapter does one thing — it translates a single sentence of paper mathematics, word for word, into a Lean proposition, and explains why each step of the translation is written the way it is.</p>
+The code in the first two chapters lives in plain Lean: no real numbers, no limits, no summation signs. Real mathematics needs Mathlib. This chapter does one thing — it translates a single sentence of paper mathematics, word for word, into a Lean proposition, and explains why each step of the translation is written the way it is.
 
 ## 2.1.1 What Mathlib Is
 

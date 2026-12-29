@@ -1,6 +1,6 @@
 # 4.3 Conjunction, Disjunction, and Biconditional
 
-<p class="lede">The connectives in the preceding chapters came one layer deep: a single implication, a single universal. Real statements usually nest several connectives. This chapter gives you one reference table, plus exercises to make it second nature.</p>
+The connectives in the preceding chapters came one layer deep: a single implication, a single universal. Real statements usually nest several connectives. This chapter gives you one reference table, plus exercises to make it second nature.
 
 ## 4.3.1 The Table
 

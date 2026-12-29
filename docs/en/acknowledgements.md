@@ -1,6 +1,6 @@
 # Acknowledgements and License
 
-<p class="lede">This book is not an original work built from nothing. Its chapter skeleton, and the order of a number of examples and exercises, come from existing public teaching material. The sources are listed item by item below, so that no reader mistakes these design choices for inventions of mine.</p>
+This book is not an original work built from nothing. Its chapter skeleton, and the order of a number of examples and exercises, come from existing public teaching material. The sources are listed item by item below, so that no reader mistakes these design choices for inventions of mine.
 
 ## Where the content comes from
 

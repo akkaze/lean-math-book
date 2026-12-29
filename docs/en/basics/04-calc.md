@@ -1,6 +1,6 @@
 # 3.1 Computation and Simplification
 
-<p class="lede">Mathematics has two kinds of "obvious": the kind you compute, and the kind you simplify away. Lean has a separate tool for each. Not knowing which one to reach for is the most common place beginners get stuck.</p>
+Mathematics has two kinds of "obvious": the kind you compute, and the kind you simplify away. Lean has a separate tool for each. Not knowing which one to reach for is the most common place beginners get stuck.
 
 ## 3.1.1 Computing and Proving Are Two Roads
 

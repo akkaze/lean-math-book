@@ -1,6 +1,6 @@
 # 3.2 Theorems, Rewriting, and Applying
 
-<p class="lede">Most of what happens in a mathematical proof is just two moves: substitute a known equality, and apply a known theorem. Lean calls the first `rw` and the second `apply`. This chapter drills both until you do them without thinking.</p>
+Most of what happens in a mathematical proof is just two moves: substitute a known equality, and apply a known theorem. Lean calls the first `rw` and the second `apply`. This chapter drills both until you do them without thinking.
 
 ## 3.2.1 Rewriting: Treating an Equality as a Rewrite Rule
 

@@ -1,6 +1,6 @@
 # 3.3 Algebraic Structures: Monoids and Groups
 
-<p class="lede">The types in the first five chapters were all concrete: `Nat`, `ℝ`, `Point`. The power of mathematics lies in statements that hold "for every group". Lean gets there with type classes: pack the axioms into a single argument, and the theorem takes effect for every instance automatically.</p>
+The types in the first five chapters were all concrete: `Nat`, `ℝ`, `Point`. The power of mathematics lies in statements that hold "for every group". Lean gets there with type classes: pack the axioms into a single argument, and the theorem takes effect for every instance automatically.
 
 ## 3.3.1 Structures: Packing Data Together
 

@@ -1,6 +1,6 @@
 # 4.2 Existential Quantifiers and Negation
 
-<p class="lede">An existential statement asks you to produce something; a negated statement asks you to derive a contradiction from a hypothesis. They look different, but they share one skeleton: supply a witness, or destroy a hypothesis.</p>
+An existential statement asks you to produce something; a negated statement asks you to derive a contradiction from a hypothesis. They look different, but they share one skeleton: supply a witness, or destroy a hypothesis.
 
 ## 4.2.1 Proving an Existential: Supply a Witness
 

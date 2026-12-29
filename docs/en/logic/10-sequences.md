@@ -1,6 +1,6 @@
 # 4.4 Sequences and Convergence
 
-<p class="lede">This is the last chapter of Part IV and the first complete analysis proof. It needs no new tools: just the material of the earlier chapters, arranged in the right order—definition, intro, witness, arithmetic.</p>
+This is the last chapter of Part IV and the first complete analysis proof. It needs no new tools: just the material of the earlier chapters, arranged in the right order—definition, intro, witness, arithmetic.
 
 ## 4.4.1 The Definition
 

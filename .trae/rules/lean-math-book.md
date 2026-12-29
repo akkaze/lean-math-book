@@ -14,6 +14,7 @@
 - 图内字体：`Noto Serif CJK SC`（中英正文）、`DejaVu Serif`（拉丁回退）、`DejaVu Sans Mono`（代码）；数学用 Typst 自带的 New Computer Modern Math，不要覆盖 `math.equation` 的字体。
 - 页面宽度按内容收紧，不要用大页宽把图居中：渲染成 PNG 量测四边留白，左右控制在大约 6–10pt，上下约 8–10pt。fletcher 的 `spacing` 只需够放下箭头标签，不追求对称留白。
 - 图注用语：优先自然语言加数学符号，不要堆反引号；确需标注代码时，图注里的行内代码按纯等宽灰字显示（无边框、无底色），不要出现红色小块或引号感。
+- 渲染边界：原始 HTML 块（`<figcaption>`、`<p class="lede">`）里的 `$...$` 不会被 MathJax 处理，`**粗体**`/`*斜体*` 也不一定生效；`{: .lede }` 这种 attr_list 在本项目同样不生效。因此导语写成 H1 后的普通段落（CSS 用 `h1 + p` 选中），图注只用纯文本与 Unicode 符号，标题里不要放 `$...$` 或 `**`。
 - 表格类内容容易溢出，必须渲染成 PNG 目检右边界。
 - **生成的 SVG 提交入库**（`docs/zh/assets/figures/`、`docs/en/assets/figures/`）。GitHub Actions 没有这些字体，禁止在 CI 里重新生成插图。
 

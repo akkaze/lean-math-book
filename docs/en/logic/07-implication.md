@@ -1,6 +1,6 @@
 # 4.1 Implication and Universal Quantifiers
 
-<p class="lede">The two structures that appear most often in mathematical proofs are “if … then …” and “for every …”. In Lean they are the same thing: a function. This chapter takes both apart until they become reflexes.</p>
+The two structures that appear most often in mathematical proofs are “if … then …” and “for every …”. In Lean they are the same thing: a function. This chapter takes both apart until they become reflexes.
 
 ## 4.1.1 Implication Is a Function
 

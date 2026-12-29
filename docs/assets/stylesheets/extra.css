@@ -189,8 +189,8 @@ body {
   text-decoration: underline;
 }
 
-/* 导语 */
-.md-typeset .lede {
+/* 导语：H1 后的第一段，用纯 Markdown 段落，避免原始 HTML 里公式与粗体不渲染 */
+.md-typeset h1 + p {
   font-size: 16px;
   line-height: 1.7;
   color: #5a6570;
