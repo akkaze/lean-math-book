@@ -1,4 +1,4 @@
-# 11.2 积分与级数
+# 12.2 积分与级数
 
 导数只是极限的一个特例；把极限用在分割求和上就得到积分，而求导与积分在微积分基本定理里互为逆运算。
 
@@ -12,7 +12,7 @@
 - 基本定理：$\int_a^b f' = f(b)-f(a)$，把面积算成原函数之差；
 - 级数 = 部分和的极限，逐点收敛与一致收敛的差别只在一个量词的位置。
 
-## 11.2.1 分割与黎曼和
+## 12.2.1 分割与黎曼和
 
 把区间 $[a,b]$ 切成若干段，每段取一点算函数值，乘以段长，再求和：
 
@@ -106,7 +106,7 @@ theorem riemannSum_add (f g : Rat → Rat) (a Δ : Rat) (n : Nat) :
 | 黎曼积分 | `BoxIntegral.integral`、`MeasureTheory.integral` |
 | 连续函数可积 | `intervalIntegrable_of_continuousOn` 一类 |
 
-## 11.2.2 定积分与区间积分
+## 12.2.2 定积分与区间积分
 
 把黎曼和推到极限，就得到定积分：它是「极限存在」这句话的总称。
 
@@ -156,7 +156,7 @@ theorem hasIntegral_const (c a b : Rat) :
 
 <figure markdown="span">
   <img src="../assets/figures/f19-integral.svg" alt="用五个矩形的面积和逼近曲线下的面积">
-  <figcaption>图 11.2-1　把区间分成五段、每段取左端点的高，矩形面积之和逼近曲线下的面积；分段越细，误差越小</figcaption>
+  <figcaption>图 12.2-1　把区间分成五段、每段取左端点的高，矩形面积之和逼近曲线下的面积；分段越细，误差越小</figcaption>
 </figure>
 
 图里就是黎曼和的全部构造：
@@ -187,7 +187,7 @@ theorem hasIntegral_const (c a b : Rat) :
 | 与勒贝格积分相连 | `integral_of_le`、`integral_Ioc_eq_integral_Ioo` |
 | 连续函数可积 | `IntervalIntegrable` |
 
-## 11.2.3 基本定理的两个方向
+## 12.2.3 基本定理的两个方向
 
 基本定理有两句话，方向相反。
 
@@ -250,7 +250,7 @@ theorem sumRange_telescope (g : Nat → Rat) : ∀ n : Nat,
 | 绝对连续版本 | `integral_eq_sub_of_absolutelyContinuous` 一类 |
 | 原函数 | `Function.comp`、`deriv` 的组合，无单独类型 |
 
-## 11.2.4 级数与部分和
+## 12.2.4 级数与部分和
 
 级数不是「无限加下去」，而是部分和序列的极限。
 
@@ -258,7 +258,7 @@ $$
 \sum_{k\ge 0} a_k = s \iff \forall \varepsilon>0,\ \exists N,\ \forall n \ge N,\ \left|\sum_{k<n} a_k - s\right| < \varepsilon
 $$
 
-左边只是一个记号，右边才是定义。11.2.1 节手写的 `sumRange` 正好就是部分和，所以级数在这套语言里几乎不用新东西。
+左边只是一个记号，右边才是定义。12.2.1 节手写的 `sumRange` 正好就是部分和，所以级数在这套语言里几乎不用新东西。
 
 ```lean
 -- 级数：部分和的极限
@@ -291,7 +291,7 @@ theorem hasSum_of_eventually_zero {a : Nat → Rat} {N : Nat}
 
 <figure markdown="span">
   <img src="../assets/figures/f20-series.svg" alt="部分和逐项逼近极限 π²/6">
-  <figcaption>图 11.2-2　部分和 sₙ 随 n 增大逐步逼近 π²/6：点列越来越挤向虚线，收敛的正是这串部分和</figcaption>
+  <figcaption>图 12.2-2　部分和 sₙ 随 n 增大逐步逼近 π²/6：点列越来越挤向虚线，收敛的正是这串部分和</figcaption>
 </figure>
 
 图读的是「收敛」本身：
@@ -305,7 +305,7 @@ theorem hasSum_of_eventually_zero {a : Nat → Rat} {N : Nat}
 - 绝对收敛：$\sum |a_k|$ 收敛，此时可以任意重排、任意分组；
 - 条件收敛：$\sum a_k$ 收敛但 $\sum |a_k|$ 发散，交错调和级数 $\sum (-1)^k/(k+1)$ 是标准反例，重排会改变和。
 
-比较判别法与 $p$-级数是判敛的常用工具：$\sum 1/k^p$ 收敛当且仅当 $p>1$。$p=1$ 的调和级数发散，$p=2$ 时和是 $\pi^2/6$——正是图 11.2-2 的那条虚线。
+比较判别法与 $p$-级数是判敛的常用工具：$\sum 1/k^p$ 收敛当且仅当 $p>1$。$p=1$ 的调和级数发散，$p=2$ 时和是 $\pi^2/6$——正是图 12.2-2 的那条虚线。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -323,7 +323,7 @@ theorem hasSum_of_eventually_zero {a : Nat → Rat} {N : Nat}
 | 几何级数 | `hasSum_geometric_of_lt_one` 一类 |
 | 绝对收敛 | `Summable` 加 `‖·‖` |
 
-## 11.2.5 函数项级数与逐点收敛
+## 12.2.5 函数项级数与逐点收敛
 
 把每一项换成函数，就得到函数项级数；固定 $x$ 之后，它只是一个数项级数。
 
@@ -343,7 +343,7 @@ def PointwiseConv (u : Nat → Rat → Rat) (g : Rat → Rat) : Prop :=
 
 - `PointwiseConv u g` 把 $\forall x$ 放在最外层：先固定点，再谈收敛，起点 $N$ 因此可以随 $x$ 变。
 - 定义里没有任何关于「所有 $x$ 一起」的要求，所以逐点收敛是很弱的条件。
-- 把 `u n` 取成部分和 $\sum_{k<n} f_k$，就得到函数项级数的逐点收敛，与 11.2.4 节的 `HasSum` 只差一个 $\forall x$。
+- 把 `u n` 取成部分和 $\sum_{k<n} f_k$，就得到函数项级数的逐点收敛，与 12.2.4 节的 `HasSum` 只差一个 $\forall x$。
 
 弱条件的代价是保不住好性质。反例在纸面上就有：$u_n(x) = x^n$ 在 $[0,1]$ 上逐点收敛到「$x<1$ 时为 $0$，$x=1$ 时为 $1$」，每个 $u_n$ 都连续，极限却不连续。
 
@@ -366,7 +366,7 @@ def PointwiseConv (u : Nat → Rat → Rat) (g : Rat → Rat) : Prop :=
 | 函数项级数 | `HasSum (fun k => f k x) (g x)`，逐点写 |
 | 收敛半径 | `FormalMultilinearSeries.radius` 一类 |
 
-## 11.2.6 一致收敛与交换极限
+## 12.2.6 一致收敛与交换极限
 
 一致收敛要求同一个 $N$ 对所有 $x$ 都够用：把 $\exists N$ 提到 $\forall x$ 前面。
 
@@ -425,7 +425,7 @@ $$
 | 逐项积分 | `intervalIntegral.integral_tsum` 一类 |
 | 逐项求导 | `hasDerivAt_tsum_of_isUniform` 一类 |
 
-## 11.2.7 延伸阅读
+## 12.2.7 延伸阅读
 
 - *Mathematics in Lean* 第 13 章（积分与测度论）：[C13_Integration_and_Measure_Theory.html](https://leanprover-community.github.io/mathematics_in_lean/C13_Integration_and_Measure_Theory.html)
 - Mathlib 的区间积分主文件是 [`Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean)；

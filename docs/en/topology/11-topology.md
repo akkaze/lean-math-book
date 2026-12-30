@@ -1,4 +1,4 @@
-# 10.1 Topology
+# 11.1 Topology
 
 Section 4.4.1 onwards turned "being close" into a chain of inequalities involving ε and N.
 
@@ -12,7 +12,7 @@ Three sentences to remember:
 - an open set is one that carries a ball at every point, and it survives arbitrary unions and finite intersections;
 - continuity is "preimages of open sets are open", compactness is "every open cover has a finite subcover".
 
-## 10.1.1 Distance and Metric Spaces
+## 11.1.1 Distance and Metric Spaces
 
 A metric space isolates distance as a mathematical object: keep only three axioms and ignore everything else.
 
@@ -22,7 +22,7 @@ $$
 
 The payoff is that the absolute value on $\mathbb{R}$, the Euclidean distance on $\mathbb{R}^n$, and the supremum distance on a function space all fit the same definition, so the theorems about open sets and continuity need to be proved only once.
 
-The core library has no `Real` (as Section 9.2 measured) and no `MetricSpace`. Here distance lives on `Rat` and is just $|x-y|$; note that the core library has no global `abs`, so it is written `x.abs`.
+The core library has no `Real` (as Section 10.1 measured) and no `MetricSpace`. Here distance lives on `Rat` and is just $|x-y|$; note that the core library has no global `abs`, so it is written `x.abs`.
 
 ```lean
 namespace Topo
@@ -116,7 +116,7 @@ def ratMetric : Metric Rat where
 
 - The three field names match Mathlib's `MetricSpace` one for one: `dist_self`, `dist_comm`, `dist_triangle`.
 - `ratMetric` hands in the homework: the three theorems just proved are copied into the fields, with no new proof.
-- Changing the distance does not touch any later theorem: hand in another `Metric` and balls and open sets follow, which is exactly what Section 10.1.2 uses.
+- Changing the distance does not touch any later theorem: hand in another `Metric` and balls and open sets follow, which is exactly what Section 11.1.2 uses.
 
 | Paper reasoning | Lean tactic |
 | --- | --- |
@@ -126,7 +126,7 @@ def ratMetric : Metric Rat where
 | a metric space is a distance plus three axioms | `structure Metric`, three fields |
 | the absolute value on $\mathbb{R}$ | `Rat` and `Rat.abs` (no `Real` in the core library) |
 
-## 10.1.2 Balls, Open Sets, and Neighborhoods
+## 11.1.2 Balls, Open Sets, and Neighborhoods
 
 An open ball is the set of points whose distance to the centre is less than the radius:
 
@@ -166,11 +166,11 @@ theorem ball_mono {c r R : Rat} (h : r ≤ R) {y : Rat} (hy : ball c r y) :
 - `ball_self` and `ball_mono` are used again and again later: every "pick a small ball, then read back a radius" argument rests on them.
 - `IsClosed` is a single line: closed means the complement is open, and closure and interior start from here.
 
-Figure 10.1-1 draws a ball together with the two kinds of points.
+Figure 11.1-1 draws a ball together with the two kinds of points.
 
 <figure markdown="span">
   <img src="../assets/figures/f28-open-ball.svg" alt="The blue disc is the ε ball around c, a ball around an interior point fits entirely inside, and any ball around a boundary point pokes out">
-  <figcaption>Figure 10.1-1　Balls and open sets: the blue disc is the ε ball around c, a ball around an interior point stays inside, and at a boundary point every ball, however small, pokes out</figcaption>
+  <figcaption>Figure 11.1-1　Balls and open sets: the blue disc is the ε ball around c, a ball around an interior point stays inside, and at a boundary point every ball, however small, pokes out</figcaption>
 </figure>
 
 - The blue disc is $B(c,\varepsilon)$; the dashed segment is a radius, so its length is $\varepsilon$.
@@ -260,7 +260,7 @@ $$
 | an arbitrary union moves the index | `isOpen_iUnion`, one `obtain` |
 | closed = complement open | `IsClosed s := IsOpen (fun x => ¬ s x)` |
 
-## 10.1.3 From ε-N to Neighborhood Language
+## 11.1.3 From ε-N to Neighborhood Language
 
 The `TendsTo` of Section 4.4.1 used nothing but $|a_n - L| < \varepsilon$, that is, "$a_n$ lies in the ε ball around $L$".
 
@@ -315,7 +315,7 @@ theorem Tendsto.eventually_mem {a : Nat → Rat} {L : Rat} (h : Tendsto a L)
 
 - The proof has two steps: openness of $s$ gives a ball around $L$, and convergence gives the $N$ that belongs to that ball.
 - The closing `change` and `dist_comm` come from the same place as in the previous block: "in the ball" and "distance below the radius" are the same statement up to order.
-- This theorem is the shared interface of continuity in 10.1.4 and compactness in 10.1.6: every "eventually inside" argument goes through it.
+- This theorem is the shared interface of continuity in 11.1.4 and compactness in 11.1.6: every "eventually inside" argument goes through it.
 
 | Paper reasoning | Lean tactic |
 | --- | --- |
@@ -324,7 +324,7 @@ theorem Tendsto.eventually_mem {a : Nat → Rat} {L : Rat} (h : Tendsto a L)
 | an open set around the limit eventually holds the sequence | `Tendsto.eventually_mem` |
 | neither sequences nor balls mention $\mathbb{R}$ | the type is `Nat → Rat`, the lemmas are `Rat` lemmas |
 
-## 10.1.4 Continuity: From ε-δ to Preimages of Open Sets
+## 11.1.4 Continuity: From ε-δ to Preimages of Open Sets
 
 In a metric space the $\varepsilon$-$\delta$ definition can be copied verbatim:
 
@@ -338,7 +338,7 @@ $$
 f \text{ is continuous} \iff \forall V,\ V \text{ open} \Rightarrow f^{-1}(V) \text{ open}
 $$
 
-There is no $\varepsilon$ in this definition, so it also works where there is no distance at all; Section 10.1.8 turns it into an axiom.
+There is no $\varepsilon$ in this definition, so it also works where there is no distance at all; Section 11.1.8 turns it into an axiom.
 
 ```lean
 -- Continuity at a point: the ε-δ definition
@@ -397,7 +397,7 @@ theorem continuous_preimage_open {f : Rat → Rat} (hf : Continuous f)
 | a composite is continuous | two `obtain`s, δ₁ becomes δ₂ |
 | preimages of open sets are open | `continuous_preimage_open`, take a ball, hand back a radius |
 
-## 10.1.5 Compactness: The Open Cover Definition
+## 11.1.5 Compactness: The Open Cover Definition
 
 A compact set is one where every open cover has a finite subcover:
 
@@ -409,7 +409,7 @@ It looks abstract, but its use is very concrete: it compresses local information
 
 In $\mathbb{R}^n$, compact means bounded and closed—the Heine–Borel theorem; and the continuous image of a compact set is compact, which yields "a continuous function on a closed interval attains its maximum".
 
-"Compact implies closed" needs one more separation axiom: in a non-Hausdorff space a compact set need not be closed, and Section 10.1.8 supplies the missing hypothesis.
+"Compact implies closed" needs one more separation axiom: in a non-Hausdorff space a compact set need not be closed, and Section 11.1.8 supplies the missing hypothesis.
 
 ```lean
 -- Open covers and compactness
@@ -436,7 +436,7 @@ theorem IsCompact.image {s : Rat → Prop} (hsc : IsCompact s) {f : Rat → Rat}
 
 - "Finite" is recorded by a `List ι`: the core library has no `Finset` (verified: unknown identifier), and a list of indices expresses "finitely many" well enough, with `i ∈ t` still available.
 - An open cover is written in two layers: `Covers U s` only says "every point lies in some $U_i$", and `IsCompact` adds that those indices fit into a finite list.
-- The route of `IsCompact.image` is "pull the cover back": each $V_i$ is open, so $f^{-1}(V_i)$ is open (10.1.4), the preimages cover $S$, a finite list of indices is obtained, and the same list covers the image.
+- The route of `IsCompact.image` is "pull the cover back": each $V_i$ is open, so $f^{-1}(V_i)$ is open (11.1.4), the preimages cover $S$, a finite list of indices is obtained, and the same list covers the image.
 - On paper the extreme value theorem is a corollary: the image is compact, a compact set in $\mathbb{R}$ has a greatest element, so a maximum point exists.
 
 | Paper reasoning | Lean tactic |
@@ -445,9 +445,9 @@ theorem IsCompact.image {s : Rat → Prop} (hsc : IsCompact s) {f : Rat → Rat}
 | a finite subcover | `∃ t : List ι, ∀ x, s x → ∃ i, i ∈ t ∧ U i x` |
 | pull the cover back along $f$ | `continuous_preimage_open hf (hU i)` |
 | the same index list covers the image | reuse the `obtain ⟨t, ht⟩` witness |
-| compact implies closed needs Hausdorff | a paper hypothesis, supplied in 10.1.8 |
+| compact implies closed needs Hausdorff | a paper hypothesis, supplied in 11.1.8 |
 
-## 10.1.6 Compactness and Sequences
+## 11.1.6 Compactness and Sequences
 
 In a metric space, compactness has a form that is friendlier for analysis:
 
@@ -495,7 +495,7 @@ General topological spaces have no countable sequences to lean on, and sequences
 | compact implies sequentially compact needs completeness | a paper result; no Bolzano–Weierstrass in core |
 | continuous on compact implies uniformly continuous | a finite subcover, then the smallest radius |
 
-## 10.1.7 Filters: One Language for Convergence
+## 11.1.7 Filters: One Language for Convergence
 
 The previous section ended with a question: what replaces sequences when they are no longer enough. Filters answer it in two parts.
 
@@ -560,8 +560,8 @@ theorem tendsto_iff_tendstoF (a : Nat → Rat) (L : Rat) :
 ```
 
 - The three fields are the three closure properties: `univ_sets`, `sets_of_superset`, `inter_sets`, with the same names as Mathlib's `Filter`.
-- The `sets` of `nhds x` are exactly the sets that contain some ball from 10.1.2; `inter_sets` lands on `minR` again, which is where open sets and filters meet.
-- `tendsto_iff_tendstoF` shows that ε-N is a special case of the neighborhood filter: take $s$ to be $B(L,\varepsilon)$ and 10.1.3 comes back.
+- The `sets` of `nhds x` are exactly the sets that contain some ball from 11.1.2; `inter_sets` lands on `minR` again, which is where open sets and filters meet.
+- `tendsto_iff_tendstoF` shows that ε-N is a special case of the neighborhood filter: take $s$ to be $B(L,\varepsilon)$ and 11.1.3 comes back.
 - The core library has no `Filter`, so the `Filter` above is a hand-written comparison piece; in Mathlib the same statement is `Filter.Tendsto u atTop (nhds L)`.
 
 | Paper object | Mathlib counterpart |
@@ -572,7 +572,7 @@ theorem tendsto_iff_tendstoF (a : Nat → Rat) (L : Rat) :
 | convergence of a sequence | `Filter.Tendsto u atTop (nhds L)` |
 | $h \to 0$ | `nhds 0` |
 
-## 10.1.8 General Topological Spaces
+## 11.1.8 General Topological Spaces
 
 Remove distance altogether and all that is left is "which subsets count as open". A topological space is a set together with such a family:
 
@@ -580,7 +580,7 @@ $$
 \varnothing, X \in \tau,\qquad \bigcup_{i} U_i \in \tau,\qquad U, V \in \tau \Rightarrow U\cap V \in \tau
 $$
 
-Section 10.1.4 already showed that continuity can be phrased with open preimages alone; this section turns that phrasing into `TopologicalSpace`.
+Section 11.1.4 already showed that continuity can be phrased with open preimages alone; this section turns that phrasing into `TopologicalSpace`.
 
 A metric yields a family of open sets, so every metric space is automatically a topological space; the converse fails.
 
@@ -607,8 +607,8 @@ end Topo
 ```
 
 - The three field names follow Mathlib's `TopologicalSpace`: `isOpen_univ`, `isOpen_inter`, `isOpen_sUnion`, the three axioms of a topology.
-- `ratTopology` copies the three theorems of 10.1.2 into the fields: going from a metric to a topology turns theorems into hypotheses, and no proof changes.
-- The same name is a theorem in 10.1.2 and a field here, which is what "metric spaces are a special case of topological spaces" looks like in Lean.
+- `ratTopology` copies the three theorems of 11.1.2 into the fields: going from a metric to a topology turns theorems into hypotheses, and no proof changes.
+- The same name is a theorem in 11.1.2 and a field here, which is what "metric spaces are a special case of topological spaces" looks like in Lean.
 
 In a general space, continuity and compactness are restated with open sets alone:
 
@@ -618,7 +618,7 @@ f \text{ continuous} \iff \forall V,\ V \text{ open} \Rightarrow f^{-1}(V) \text
 S \text{ compact} \iff \text{every open cover has a finite subcover}
 $$
 
-The sequential characterization of Section 10.1.6 is in general no longer equivalent: sequences cannot pin down uncountable covers, and filters are needed.
+The sequential characterization of Section 11.1.6 is in general no longer equivalent: sequences cannot pin down uncountable covers, and filters are needed.
 
 One separation axiom remains. Hausdorff ($T_2$) says any two points have disjoint neighborhoods:
 
@@ -626,7 +626,7 @@ $$
 \forall x \ne y,\ \exists U \ni x,\ \exists V \ni y,\ U \cap V = \varnothing
 $$
 
-It guarantees uniqueness of limits, and it is the hypothesis behind "a compact set is closed" that Section 10.1.5 was missing.
+It guarantees uniqueness of limits, and it is the hypothesis behind "a compact set is closed" that Section 11.1.5 was missing.
 
 | Paper object | Mathlib counterpart |
 | --- | --- |
@@ -637,7 +637,7 @@ It guarantees uniqueness of limits, and it is the hypothesis behind "a compact s
 | Hausdorff | `T2Space X` |
 | a metric space | `MetricSpace X`, which also yields `TopologicalSpace X` |
 
-## 10.1.9 Further Reading
+## 11.1.9 Further Reading
 
 - *Mathematics in Lean*, Chapter 11 (Topology): [C11_Topology.html](https://leanprover-community.github.io/mathematics_in_lean/C11_Topology.html)
 - [`Mathlib/Topology/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Basic.lean) is the main file for topological spaces;

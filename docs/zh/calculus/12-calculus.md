@@ -1,6 +1,6 @@
-# 11.1 导数与微分
+# 12.1 导数与微分
 
-4.4.1 节起用 ε 与 N 把「靠近」写成一串不等式，第 10.1 章又把那串不等式抽象成了邻域。
+4.4.1 节起用 ε 与 N 把「靠近」写成一串不等式，第 11.1 章又把那串不等式抽象成了邻域。
 
 这一章回到最初的那个商：$\tfrac{f(a+h)-f(a)}{h}$。导数就是它在 $h \to 0$ 时的极限，微分则是这个极限给出的线性近似。
 
@@ -12,7 +12,7 @@
 - 微分是把 $f(x+h)$ 换成 $f(x)+f'(x)h$，余项比 $h$ 更快趋于零；
 - 中值定理把「导数的符号」翻译成「函数的增减」，它的证明要用完备性，本章只在纸面上做。
 
-## 11.1.1 差商与导数
+## 12.1.1 差商与导数
 
 导数把「一点处的变化率」写成极限：固定 $a$，让增量 $h$ 趋于零。
 
@@ -119,7 +119,7 @@ theorem neg_lt_of_abs_lt {x ε : Rat} (hε : 0 < ε) (h : x.abs < ε) : -ε < x 
 ```
 
 - `lt_of_lt_of_le` 与 `lt_of_le_of_lt` 是补丁：核心库有 `Rat.le_trans`，却没有「小于接小于等于」的传递，只能借 `Rat.lt_iff_le_and_not_ge` 拆成两条不等式再拼。
-- `abs_add_le` 就是三角不等式，写法与 10.1.1 节完全一样：按 $x+y$ 的符号分两支，用 `Rat.abs_of_nonneg`、`Rat.abs_of_nonpos` 收拾。
+- `abs_add_le` 就是三角不等式，写法与 11.1.1 节完全一样：按 $x+y$ 的符号分两支，用 `Rat.abs_of_nonneg`、`Rat.abs_of_nonpos` 收拾。
 - `neg_lt_of_abs_lt` 把 $|x|<\varepsilon$ 翻译成 $-\varepsilon<x$：正支要先用 $0<\varepsilon$ 造出 $-\varepsilon<0$，负支要 `Rat.neg_neg` 与 `Rat.neg_lt_neg_iff` 对齐符号。
 - 这几条都不是「数学内容」，而是把核心库缺的算术补齐；Mathlib 里它们分别叫 `lt_of_lt_of_le`、`abs_add`、`abs_lt`。
 
@@ -199,7 +199,7 @@ theorem minRat_pos {a b : Rat} (ha : 0 < a) (hb : 0 < b) : 0 < minRat a b := by
 
 - `two_eq` 用 `Rat.natCast_add` 得到 $2 = 1+1$：`2` 是 Nat 字面量，核心库不给这条分解，`decide` 也判不出来。
 - `half_add_half` 是 $\tfrac{\varepsilon}{2}+\tfrac{\varepsilon}{2}=\varepsilon$：先 `Rat.div_def` 把除法拆成乘逆元，再用 `Rat.add_mul` 提出公因子。
-- `minRat` 与 10.1.2 节取较小半径的那三个引理同源：合取两个「足够小」的 $\delta$ 时，总取较小的那个。
+- `minRat` 与 11.1.2 节取较小半径的那三个引理同源：合取两个「足够小」的 $\delta$ 时，总取较小的那个。
 - `sub_add_sub_cancel` 与 `add_sub_self` 是两条重排：核心库没有 `ring`，`ac_rfl` 也只认加法不认减法，所以 $(a-b)+(b-c)=a-c$ 这类等式要手工 `rw` 出来。
 
 有了这些工具，唯一性就是一次三角不等式。
@@ -268,7 +268,7 @@ theorem deriv_unique {f : Rat → Rat} {f' g' x : Rat}
 | $h \to 0$ 的极限 | `Tendsto (slope f a) (𝓝[≠] a) (𝓝 f')` |
 | 上面这条的等价形式 | `hasDerivAt_iff_tendsto_slope` 一类 |
 
-## 11.1.2 求导法则
+## 12.1.2 求导法则
 
 求导法则的作用是把复杂表达式的导数化归成简单表达式的导数。这一节按「线性、乘积、商、复合」的顺序给出四条，并把其中能落地的两条证掉。
 
@@ -331,7 +331,7 @@ theorem hasDerivAt_const_mul (c x : Rat) : HasDerivAt (fun y => c * y) c x := by
 
 - `hnum` 是纯加法重排：把 $-(f x+g x)$ 用 `Rat.neg_add` 拆开，再让 `ac_rfl` 按交换律对齐两侧。
 - `hs` 说明差商对函数加法是线性的：`Rat.div_def` 把三个除法都换成乘逆元，`Rat.add_mul` 一步提出公因子。
-- `he` 再把两个误差重新配对，最后 `hle`/`hlt` 用三角不等式和对半收尾，与 11.1.1 节的唯一性证明同一套骨架。
+- `he` 再把两个误差重新配对，最后 `hle`/`hlt` 用三角不等式和对半收尾，与 12.1.1 节的唯一性证明同一套骨架。
 - `hasDerivAt_const_mul` 里 $c$ 乘进来后差商恒等于 $c$：`Rat.mul_add` 展开、`add_sub_self` 消掉 $c x$、`Rat.mul_div_cancel` 约掉 $h$。
 
 乘积法则与链式法则本章不落地，只留纸面：两条的证明都要先把增量写成「两块之差」，乘积法则的中间项是 $f(x+h)g(x)$，链式法则的中间量是 $g(x+h)-g(x)$。
@@ -438,7 +438,7 @@ theorem continuousAt_of_hasDerivAt {f : Rat → Rat} {f' x : Rat}
 | 链式法则 | `HasDerivAt.comp` |
 | 可导 ⇒ 连续 | `HasDerivAt.continuousAt` |
 
-## 11.1.3 微分与线性近似
+## 12.1.3 微分与线性近似
 
 导数给出的是线性近似：把曲线在 $a$ 处换成它的切线，误差是高阶小量。
 
@@ -450,7 +450,7 @@ $$
 
 <figure markdown="span">
   <img src="../assets/figures/f18-derivative.svg" alt="割线趋于切线：导数是差商的极限">
-  <figcaption>图 11.1-1　割线 PQ 的斜率是差商；让 Q 沿曲线滑向 P，割线就落到 P 处的切线上</figcaption>
+  <figcaption>图 12.1-1　割线 PQ 的斜率是差商；让 Q 沿曲线滑向 P，割线就落到 P 处的切线上</figcaption>
 </figure>
 
 这张图就是这一节的全部内容，三个元素一一对应：
@@ -465,7 +465,7 @@ $$
 \left|f(x+h)-\bigl(f(x)+c\,h\bigr)\right| \le \varepsilon\,|h|
 $$
 
-它与 11.1.1 节的差商定义等价：两边同除 $|h|$ 就回到 $|\tfrac{f(x+h)-f(x)}{h}-c|\le\varepsilon$。
+它与 12.1.1 节的差商定义等价：两边同除 $|h|$ 就回到 $|\tfrac{f(x+h)-f(x)}{h}-c|\le\varepsilon$。
 
 ```lean
 -- 一阶线性近似：f(x+h) = f x + c·h + o(h)
@@ -520,9 +520,9 @@ theorem linApprox_zero_bound {f : Rat → Rat} {x : Rat}
 | 微分记号 $\mathrm{d}f$ | `ContinuousLinearMap.smulRight 1 f'`，即 $h \mapsto f'\,h$ |
 | 切线与函数值 | `HasDerivAt.tangentMap` 一类 |
 
-## 11.1.4 中值定理
+## 12.1.4 中值定理
 
-11.1.2 节的法则只告诉怎么算导数，不说明导数值能推出什么。中值定理是第一个反过来的结论：导数的符号决定函数的增减。
+12.1.2 节的法则只告诉怎么算导数，不说明导数值能推出什么。中值定理是第一个反过来的结论：导数的符号决定函数的增减。
 
 Rolle 定理是它的原型：两端取值相同，则中间某点的切线水平。
 
@@ -614,7 +614,7 @@ $$
 
 几何上，这句话说某点的切线与端点的割线平行。Lean 里它对应 `exists_deriv_eq_slope` 一类；证明要用「闭区间上连续函数取到最大值」，而最大值的存在性依赖完备性，核心库的 `Rat` 没有这条性质，所以本节只在纸面上走完。
 
-它带来两条常用结论：导数恒正（或恒负）时函数严格单调，导数恒为零时函数在区间上是常数。两条都要先用 11.1.2 节的法则算出导数，再用中值定理把「导数符号」换成「函数值比较」。
+它带来两条常用结论：导数恒正（或恒负）时函数严格单调，导数恒为零时函数在区间上是常数。两条都要先用 12.1.2 节的法则算出导数，再用中值定理把「导数符号」换成「函数值比较」。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -632,9 +632,9 @@ $$
 | 导数恒零 ⇒ 常数 | `is_const_of_deriv_eq_zero` 一类 |
 | 极值点导数为零 | `IsLocalMax.deriv_eq_zero` 一类 |
 
-## 11.1.5 赋范空间与 Fréchet 导数
+## 12.1.5 赋范空间与 Fréchet 导数
 
-11.1.3 节把微分说成「减去一个线性映射后余项是 $o(h)$」。这句话本身就是 Fréchet 导数的定义：不除以 $h$，只用范数衡量余项。
+12.1.3 节把微分说成「减去一个线性映射后余项是 $o(h)$」。这句话本身就是 Fréchet 导数的定义：不除以 $h$，只用范数衡量余项。
 
 一维时「线性映射」只剩下「乘一个常数」，所以两种定义重合。
 
@@ -680,7 +680,7 @@ $$
 \lVert f x - f y \rVert \le C\,\lVert x - y \rVert
 $$
 
-它由「导数的范数有界」推出，证明只用积分或凸性，不要求极值存在。高阶导数则写成 $n$ 重连续多线性映射 `iteratedFDeriv`，11.1.6 节的泰勒公式正是用它写出来的。
+它由「导数的范数有界」推出，证明只用积分或凸性，不要求极值存在。高阶导数则写成 $n$ 重连续多线性映射 `iteratedFDeriv`，12.1.6 节的泰勒公式正是用它写出来的。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -698,15 +698,15 @@ $$
 | 一维退化 | `hasDerivAt_iff_hasFDerivAt` |
 | 高阶导数 | `iteratedFDeriv 𝕜 n f x` |
 
-## 11.1.6 泰勒公式与展开
+## 12.1.6 泰勒公式与展开
 
-一阶展开在 11.1.3 节已经够用，但当一阶导数为零、或者需要估计误差的阶时，就得逐阶往上加。
+一阶展开在 12.1.3 节已经够用，但当一阶导数为零、或者需要估计误差的阶时，就得逐阶往上加。
 
 $$
 f(a+h) = f(a) + f'(a)h + \frac{f''(a)}{2}h^2 + \cdots + \frac{f^{(n)}(a)}{n!}h^n + o(h^n)
 $$
 
-余项是 $o(h^n)$ 还是 $O(h^{n+1})$，决定了数值计算的精度与迭代的收敛速度；11.2.6 节的一致收敛估计也依赖这类界。
+余项是 $o(h^n)$ 还是 $O(h^{n+1})$，决定了数值计算的精度与迭代的收敛速度；12.2.6 节的一致收敛估计也依赖这类界。
 
 两种余项值得分清：
 
@@ -743,9 +743,9 @@ end Deriv
 - `hasExpansion_iff_hasLinApprox` 又是 `Iff.rfl`：一阶展开与线性近似是同一个命题的两种写法。
 - `hasExpansion_const` 是最小的例子：常数函数用它自己展开，余项恒为零，`Rat.mul_nonneg` 一行说明 $0\le\varepsilon|h|$。
 
-常见展开里，$\exp x = \sum_{k\ge 0}\frac{x^k}{k!}$ 与 $\sin$、$\cos$ 的交替级数都要靠级数理论才写得干净，那正是第 11.2 章的内容：在 Lean 里用 `HasSum` 把展开式与函数值接起来。
+常见展开里，$\exp x = \sum_{k\ge 0}\frac{x^k}{k!}$ 与 $\sin$、$\cos$ 的交替级数都要靠级数理论才写得干净，那正是第 12.2 章的内容：在 Lean 里用 `HasSum` 把展开式与函数值接起来。
 
-一维与高维的统一靠 11.1.5 节的 `iteratedFDeriv`：$n$ 阶导数是一个 $n$ 重连续多线性映射，泰勒公式在赋范空间上因此保持同一个形状。
+一维与高维的统一靠 12.1.5 节的 `iteratedFDeriv`：$n$ 阶导数是一个 $n$ 重连续多线性映射，泰勒公式在赋范空间上因此保持同一个形状。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -753,7 +753,7 @@ end Deriv
 | 余项是 $o(h^n)$ | `IsLittleO`，把阶数留给调用者 |
 | 常数函数的展开 | `hasExpansion_const`，余项为零 |
 | 两种余项（Peano / Lagrange） | 纸面：条件不同，结论形状相同 |
-| 展开式与函数值接起来 | 纸面：`HasSum`，见 11.2.4 节 |
+| 展开式与函数值接起来 | 纸面：`HasSum`，见 12.2.4 节 |
 
 | 纸面对象 | Mathlib 对应 |
 | --- | --- |
@@ -762,9 +762,9 @@ end Deriv
 | 高阶导数 | `iteratedFDeriv 𝕜 n f x` |
 | 指数与三角展开 | `Real.hasSum_exp`、`Real.hasSum_sin` 一类 |
 
-导数、微分、中值定理与泰勒展开讲的都是函数在一点附近的局部行为；下一步要看的是整段区间上的累积效果，那是第 11.2 章的主题。
+导数、微分、中值定理与泰勒展开讲的都是函数在一点附近的局部行为；下一步要看的是整段区间上的累积效果，那是第 12.2 章的主题。
 
-## 11.1.7 延伸阅读
+## 12.1.7 延伸阅读
 
 - *Mathematics in Lean* 第 12 章（微分学）：[C12_Differential_Calculus.html](https://leanprover-community.github.io/mathematics_in_lean/C12_Differential_Calculus.html)
 - Mathlib 的导数主文件是 [`Mathlib/Analysis/Calculus/Deriv/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/Deriv/Basic.lean)；

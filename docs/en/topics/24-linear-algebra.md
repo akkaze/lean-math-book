@@ -1,4 +1,4 @@
-# 9.2 Linear Algebra
+# 10.1 Linear Algebra
 
 Linear algebra is the subject most easily rewritten as a pile of type classes. A vector space needs a bundle of axioms for addition and another for scalar multiplication; matrix multiplication needs associativity.
 
@@ -18,7 +18,7 @@ Three sentences to keep:
 - a linear map is a function preserving both, recorded as two fields;
 - a matrix records a linear map in coordinates, and composition becomes matrix multiplication.
 
-## 9.2.1 A Vector Space as a Structure
+## 10.1.1 A Vector Space as a Structure
 
 On paper, "let $V$ be a vector space over $\mathbb{Q}$" says three things: a set, two operations, and eight axioms. In Lean the first two are fields of a `structure`, and the third is a list of theorems proved one by one.
 
@@ -52,7 +52,7 @@ def smul (c : Rat) (u : Vec2) : Vec2 := ⟨c * u.x, c * u.y⟩
 ```
 
 - `structure` bundles data only; no axiom sits inside the box, and `zero`, `add`, `smul` are written outside it;
-- `deriving Repr, BEq` buys printing and `==` only; there is no `deriving DecidableEq`, because even if it were derived, `decide` would still stall on `Rat` (9.2.4 explains why);
+- `deriving Repr, BEq` buys printing and `==` only; there is no `deriving DecidableEq`, because even if it were derived, `decide` would still stall on `Rat` (10.1.4 explains why);
 - `#check @add` shows the signature: both explicit arguments are `Vec2` and there is no instance argument, because these operations are written by hand rather than searched for;
 - the two `#eval` lines print `{ x := 4, y := 6 }` and `{ x := 2, y := 4 }`: components added and scaled one by one.
 
@@ -124,7 +124,7 @@ end Vec2
 ```
 
 - `smul_zero` and `zero_smul` are two different statements: $c \cdot 0 = 0$ and $0 \cdot u = 0$; merged into one they would not be provable;
-- `neg` does not introduce subtraction: it is `smul (-1) u`, so a minus sign and a scalar action become the same thing, which 9.2.4 collects for free;
+- `neg` does not introduce subtraction: it is `smul (-1) u`, so a minus sign and a scalar action become the same thing, which 10.1.4 collects for free;
 - `add_neg_cancel` unfolds to $u_x + (-1)u_x = 0$: `simp` first turns $(-1)x$ into $-x$ with `Rat.neg_mul` and `Rat.one_mul`, then applies `Rat.add_neg_cancel`;
 - the core library has no `Rat.add_left_neg` and no `Rat.neg_one_mul` (measured: unknown identifier), so this step is not free.
 
@@ -137,7 +137,7 @@ end Vec2
 | Zero vector and negation | `zero` and `neg := smul (-1)` |
 | Scalars form a field | `Rat` (in core; `Real` is not) |
 
-## 9.2.2 Linear Maps
+## 10.1.2 Linear Maps
 
 A map between two vector spaces has to carry the structure along, that is, preserve addition and scalar multiplication:
 
@@ -197,7 +197,7 @@ The middle equality is `map_smul 0`, and the two ends $0 \cdot \square = 0$ are 
 | A composite is still linear | `LinMap.comp`, one `rw` per field |
 | $T(0) = 0 \cdot T(0) = 0$ | `f.map_smul 0` plus two `Vec2.zero_smul` |
 
-## 9.2.3 Matrices and Composition
+## 10.1.3 Matrices and Composition
 
 Once a basis is fixed, a linear map is determined by where the basis vectors go. In two dimensions that is two columns:
 
@@ -239,7 +239,7 @@ def mul (m n : Mat2) : Mat2 where
   a21 := m.a21 * n.a11 + m.a22 * n.a21
   a22 := m.a21 * n.a12 + m.a22 * n.a22
 
--- The shear of Figure 9.2-1, plus a diagonal matrix
+-- The shear of Figure 10.1-1, plus a diagonal matrix
 def shear : Mat2 := ⟨1, 1, 0, 1⟩
 
 def diag : Mat2 := ⟨2, 0, 0, 3⟩
@@ -255,14 +255,14 @@ end Mat2
 
 - `mulVec` is the two formulas above transcribed, with field names matching the indices; no transposition convention hides in it;
 - each of the four fields of `mul` is one row-times-column product: row $i$ against column $j$;
-- `shear` is the shear matrix of Figure 9.2-1: it fixes $e_1$ and tilts $e_2$ to $(1,1)$;
+- `shear` is the shear matrix of Figure 10.1-1: it fixes $e_1$ and tilts $e_2$ to $(1,1)$;
 - the third and fourth `#eval` lines take different routes—diagonal first, or multiply the matrices first—and both land on `{ x := 5, y := 3 }`; the last line prints `true`.
 
-Figure 9.2-1 draws this `shear` in coordinates.
+Figure 10.1-1 draws this `shear` in coordinates.
 
 <figure markdown="span">
   <img src="../assets/figures/f27-linear-map.svg" alt="The unit square sheared into a parallelogram: e₁ stays put and e₂ moves to (1,1)">
-  <figcaption>Figure 9.2-1　A shear turns the unit square into a parallelogram: dashed grey is the preimage, blue is its image, e₁ stays put, e₂ tilts to (1,1), and the area is unchanged</figcaption>
+  <figcaption>Figure 10.1-1　A shear turns the unit square into a parallelogram: dashed grey is the preimage, blue is its image, e₁ stays put, e₂ tilts to (1,1), and the area is unchanged</figcaption>
 </figure>
 
 - the dashed grey square is the unit square and the blue frame is its image; the square is pushed sideways, only its top and bottom edges stay horizontal;
@@ -278,7 +278,7 @@ Figure 9.2-1 draws this `shear` in coordinates.
 | The shear tilts $e_2$ | `shear := ⟨1, 1, 0, 1⟩` |
 | Two routes give the same vector | two `#eval` runs plus one `==`, printing `true` |
 
-## 9.2.4 Kernel and Range
+## 10.1.4 Kernel and Range
 
 The kernel collects the vectors sent to zero, the range collects all images:
 
@@ -357,7 +357,7 @@ end LinMap
 ```
 
 - `ker`, `range` and `Injective` are plain `def`s, copied from the formulas above; there is no new technique;
-- `mem_range_zero` says the zero vector is always in the range, and the witness is `map_zero` from 9.2.2;
+- `mem_range_zero` says the zero vector is always in the range, and the witness is `map_zero` from 10.1.2;
 - `ker_of_injective` is one line: from $T(u) = 0$ and $T(0) = 0$, hand the two equalities to injectivity; `rw [f.map_zero, hu]` reduces the goal to $T(u) = T(0)$;
 - the key step of `injective_of_ker` is "send the difference into the kernel": the image of $u + (-v)$ is $T(u) - T(v) = 0$, so $u + (-v)$ itself is $0$, and cancellation gives $u = v$;
 - that step needs three ingredients: negation (`Vec2.neg`, i.e. scaling by $-1$), preservation of negation (`map_smul (-1)` gives it outright), and cancellation (`Vec2.add_right_cancel`, using `Rat.add_right_cancel` componentwise).
@@ -365,7 +365,7 @@ end LinMap
 This is as far as the local library goes; two hard walls stand beyond it:
 
 - the rank–nullity theorem $\dim V = \dim \ker T + \dim \operatorname{im} T$ needs bases and dimension, i.e. the paper material of the next section, and none of it is in core;
-- `decide` cannot settle `Rat` equations: measured, `by decide` gets `reduction stuck` at the `.num` match of `Rat`—which is why the computations in 9.2.3 use `#eval` instead.
+- `decide` cannot settle `Rat` equations: measured, `by decide` gets `reduction stuck` at the `.num` match of `Rat`—which is why the computations in 10.1.3 use `#eval` instead.
 
 | On paper | Lean tactic |
 | --- | --- |
@@ -377,7 +377,7 @@ This is as far as the local library goes; two hard walls stand beyond it:
 | Trivial kernel implies injective | `injective_of_ker`: send $u+(-v)$ to the kernel, then cancel |
 | Cancellation is componentwise | `Vec2.add_right_cancel` with `Rat.add_right_cancel` |
 
-## 9.2.5 Bases and Dimension
+## 10.1.5 Bases and Dimension
 
 A list of vectors $e_1,\dots,e_n$ is a basis exactly when every $u$ can be written as below, with the coefficients $c_1,\dots,c_n$ unique:
 
@@ -437,7 +437,7 @@ Two differences are worth remembering:
 - our kernel is a predicate `Vec2 → Prop`, Mathlib's is a submodule, because a subspace must itself be usable as a type (`↥(ker f)`);
 - our dimension is counted by hand as $2$, whereas `finrank` asks for a `Module.Free` instance first and then counts a basis.
 
-## 9.2.6 Summary and Exercises
+## 10.1.6 Summary and Exercises
 
 Three sentences for this chapter:
 

@@ -1,4 +1,4 @@
-# 11.2 Integrals and Series
+# 12.2 Integrals and Series
 
 The derivative is one special case of a limit; applying limits to sums over partitions gives the integral, and the fundamental theorem of calculus makes differentiation and integration inverse to each other.
 
@@ -12,7 +12,7 @@ Three sentences to remember:
 - the fundamental theorem, $\int_a^b f' = f(b)-f(a)$, computes an area as a difference of an antiderivative;
 - a series is the limit of partial sums, and pointwise versus uniform convergence differ only in the position of one quantifier.
 
-## 11.2.1 Partitions and Riemann Sums
+## 12.2.1 Partitions and Riemann Sums
 
 Cut the interval $[a,b]$ into pieces, pick a point in each piece, multiply the value of the function there by the length of the piece, and add up:
 
@@ -106,7 +106,7 @@ theorem riemannSum_add (f g : Rat → Rat) (a Δ : Rat) (n : Nat) :
 | Riemann integral | `BoxIntegral.integral`, `MeasureTheory.integral` |
 | continuous functions are integrable | `intervalIntegrable_of_continuousOn` and relatives |
 
-## 11.2.2 Definite Integrals and Interval Integrals
+## 12.2.2 Definite Integrals and Interval Integrals
 
 Pushing the Riemann sum to a limit gives the definite integral: it is the name of the sentence "this limit exists".
 
@@ -156,7 +156,7 @@ theorem hasIntegral_const (c a b : Rat) :
 
 <figure markdown="span">
   <img src="../assets/figures/f19-integral.svg" alt="Approximating the area under a curve by five rectangles">
-  <figcaption>Figure 11.2-1　Splitting the interval into five pieces and taking the height at the left endpoint of each, the sum of the rectangle areas approaches the area under the curve; finer partitions give smaller errors</figcaption>
+  <figcaption>Figure 12.2-1　Splitting the interval into five pieces and taking the height at the left endpoint of each, the sum of the rectangle areas approaches the area under the curve; finer partitions give smaller errors</figcaption>
 </figure>
 
 The figure is the whole construction of a Riemann sum:
@@ -187,7 +187,7 @@ Three standard properties of the interval integral follow from linearity of Riem
 | link to the Lebesgue integral | `integral_of_le`, `integral_Ioc_eq_integral_Ioo` |
 | integrable on an interval | `IntervalIntegrable` |
 
-## 11.2.3 The Two Directions of the Fundamental Theorem
+## 12.2.3 The Two Directions of the Fundamental Theorem
 
 The fundamental theorem says two things, in opposite directions.
 
@@ -250,7 +250,7 @@ Computing a definite integral then takes two steps: find an antiderivative and p
 | absolutely continuous version | `integral_eq_sub_of_absolutelyContinuous` and relatives |
 | antiderivative | a combination of `Function.comp` and `deriv`, no separate type |
 
-## 11.2.4 Series and Partial Sums
+## 12.2.4 Series and Partial Sums
 
 A series is not "adding forever"; it is the limit of the sequence of partial sums.
 
@@ -258,7 +258,7 @@ $$
 \sum_{k\ge 0} a_k = s \iff \forall \varepsilon>0,\ \exists N,\ \forall n \ge N,\ \left|\sum_{k<n} a_k - s\right| < \varepsilon
 $$
 
-The left-hand side is only a notation; the right-hand side is the definition. The `sumRange` written by hand in Section 11.2.1 is precisely the partial sum, so series need almost nothing new in this language.
+The left-hand side is only a notation; the right-hand side is the definition. The `sumRange` written by hand in Section 12.2.1 is precisely the partial sum, so series need almost nothing new in this language.
 
 ```lean
 -- Series: the limit of partial sums
@@ -291,7 +291,7 @@ theorem hasSum_of_eventually_zero {a : Nat → Rat} {N : Nat}
 
 <figure markdown="span">
   <img src="../assets/figures/f20-series.svg" alt="Partial sums approaching the limit π²/6 term by term">
-  <figcaption>Figure 11.2-2　The partial sums sₙ approach π²/6 as n grows: the dots crowd towards the dashed line, and it is this sequence of partial sums that converges</figcaption>
+  <figcaption>Figure 12.2-2　The partial sums sₙ approach π²/6 as n grows: the dots crowd towards the dashed line, and it is this sequence of partial sums that converges</figcaption>
 </figure>
 
 The figure shows convergence itself:
@@ -305,7 +305,7 @@ Two kinds of convergence have to be kept apart:
 - absolute convergence: $\sum |a_k|$ converges, and then rearrangement and grouping are free;
 - conditional convergence: $\sum a_k$ converges while $\sum |a_k|$ diverges; the alternating harmonic series $\sum (-1)^k/(k+1)$ is the standard example, and rearranging it changes the sum.
 
-The comparison test and the $p$-series are the usual tools: $\sum 1/k^p$ converges exactly when $p>1$. The harmonic series $p=1$ diverges, while $p=2$ sums to $\pi^2/6$, which is the dashed line of Figure 11.2-2.
+The comparison test and the $p$-series are the usual tools: $\sum 1/k^p$ converges exactly when $p>1$. The harmonic series $p=1$ diverges, while $p=2$ sums to $\pi^2/6$, which is the dashed line of Figure 12.2-2.
 
 | Paper reasoning | Lean step |
 | --- | --- |
@@ -323,7 +323,7 @@ The comparison test and the $p$-series are the usual tools: $\sum 1/k^p$ converg
 | geometric series | `hasSum_geometric_of_lt_one` and relatives |
 | absolute convergence | `Summable` applied to `‖·‖` |
 
-## 11.2.5 Series of Functions and Pointwise Convergence
+## 12.2.5 Series of Functions and Pointwise Convergence
 
 Replacing every term by a function gives a series of functions; once $x$ is fixed, it is just a numerical series.
 
@@ -343,7 +343,7 @@ def PointwiseConv (u : Nat → Rat → Rat) (g : Rat → Rat) : Prop :=
 
 - `PointwiseConv u g` puts $\forall x$ outermost: fix the point first and talk about convergence afterwards, so the starting index $N$ may vary with $x$.
 - Nothing in the definition asks for a single index working for all $x$ together, which is why pointwise convergence is a weak condition.
-- Taking `u n` to be the partial sum $\sum_{k<n} f_k$ gives pointwise convergence of a series of functions, differing from `HasSum` in Section 11.2.4 by one $\forall x$.
+- Taking `u n` to be the partial sum $\sum_{k<n} f_k$ gives pointwise convergence of a series of functions, differing from `HasSum` in Section 12.2.4 by one $\forall x$.
 
 The price of a weak condition is that good properties are not preserved. A counterexample fits on paper: $u_n(x) = x^n$ on $[0,1]$ converges pointwise to " $0$ for $x<1$ and $1$ at $x=1$ ", and every $u_n$ is continuous while the limit is not.
 
@@ -366,7 +366,7 @@ With pointwise convergence alone, limits cannot be exchanged with integrals or d
 | series of functions | `HasSum (fun k => f k x) (g x)`, pointwise |
 | radius of convergence | `FormalMultilinearSeries.radius` and relatives |
 
-## 11.2.6 Uniform Convergence and Exchanging Limits
+## 12.2.6 Uniform Convergence and Exchanging Limits
 
 Uniform convergence demands that one $N$ serves every $x$: move $\exists N$ in front of $\forall x$.
 
@@ -425,7 +425,7 @@ Its proof uses only "treat the supremum as a constant": $|\sum_{k<n} f_k(x)| \le
 | term-by-term integration | `intervalIntegral.integral_tsum` and relatives |
 | term-by-term differentiation | `hasDerivAt_tsum_of_isUniform` and relatives |
 
-## 11.2.7 Further Reading
+## 12.2.7 Further Reading
 
 - *Mathematics in Lean*, Chapter 13 (Integration and Measure Theory): [C13_Integration_and_Measure_Theory.html](https://leanprover-community.github.io/mathematics_in_lean/C13_Integration_and_Measure_Theory.html)
 - The main file for interval integrals in Mathlib is [`Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean);

@@ -1,6 +1,6 @@
-# 11.1 Derivatives and Differentials
+# 12.1 Derivatives and Differentials
 
-Section 4.4.1 onwards turned "being close" into a chain of inequalities in ε and N, and Chapter 10.1 abstracted that chain into neighborhoods.
+Section 4.4.1 onwards turned "being close" into a chain of inequalities in ε and N, and Chapter 11.1 abstracted that chain into neighborhoods.
 
 This chapter returns to the original quotient: $\tfrac{f(a+h)-f(a)}{h}$. The derivative is its limit as $h \to 0$, and the differential is the linear approximation that this limit provides.
 
@@ -12,7 +12,7 @@ Three sentences to remember:
 - the differential replaces $f(x+h)$ by $f(x)+f'(x)h$, with a remainder that tends to zero faster than $h$;
 - the mean value theorem translates "the sign of the derivative" into "growth or decay", and its proof needs completeness, so this chapter does it on paper only.
 
-## 11.1.1 Difference Quotients and Derivatives
+## 12.1.1 Difference Quotients and Derivatives
 
 The derivative writes "the rate of change at a point" as a limit: fix $a$ and let the increment $h$ tend to zero.
 
@@ -119,7 +119,7 @@ theorem neg_lt_of_abs_lt {x ε : Rat} (hε : 0 < ε) (h : x.abs < ε) : -ε < x 
 ```
 
 - `lt_of_lt_of_le` and `lt_of_le_of_lt` are patches: the core library has `Rat.le_trans` but no "less-than followed by less-or-equal", so one splits both sides with `Rat.lt_iff_le_and_not_ge` and glues the two halves.
-- `abs_add_le` is the triangle inequality, written exactly as in Section 10.1.1: split on the sign of $x+y$ and finish with `Rat.abs_of_nonneg` and `Rat.abs_of_nonpos`.
+- `abs_add_le` is the triangle inequality, written exactly as in Section 11.1.1: split on the sign of $x+y$ and finish with `Rat.abs_of_nonneg` and `Rat.abs_of_nonpos`.
 - `neg_lt_of_abs_lt` turns $|x|<\varepsilon$ into $-\varepsilon<x$: the nonnegative branch first builds $-\varepsilon<0$ from $0<\varepsilon$, while the nonpositive branch aligns the signs with `Rat.neg_neg` and `Rat.neg_lt_neg_iff`.
 - None of these is mathematics: they fill in arithmetic that the core library omits. In Mathlib they are called `lt_of_lt_of_le`, `abs_add`, and `abs_lt`.
 
@@ -199,7 +199,7 @@ theorem minRat_pos {a b : Rat} (ha : 0 < a) (hb : 0 < b) : 0 < minRat a b := by
 
 - `two_eq` obtains $2 = 1+1$ from `Rat.natCast_add`: `2` is a Nat literal, the core library does not offer this decomposition, and `decide` cannot settle it either.
 - `half_add_half` is $\tfrac{\varepsilon}{2}+\tfrac{\varepsilon}{2}=\varepsilon$: `Rat.div_def` turns division into multiplication by an inverse, then `Rat.add_mul` pulls out the common factor.
-- `minRat` and its three lemmas come from the same place as the smaller-radius trick of Section 10.1.2: to combine two "small enough" $\delta$ one always takes the smaller.
+- `minRat` and its three lemmas come from the same place as the smaller-radius trick of Section 11.1.2: to combine two "small enough" $\delta$ one always takes the smaller.
 - `sub_add_sub_cancel` and `add_sub_self` are two rearrangements: the core library has no `ring`, and `ac_rfl` only knows addition, not subtraction, so identities such as $(a-b)+(b-c)=a-c$ have to be rewritten by hand.
 
 With these tools, uniqueness is a single triangle inequality.
@@ -268,7 +268,7 @@ theorem deriv_unique {f : Rat → Rat} {f' g' x : Rat}
 | limit as $h \to 0$ | `Tendsto (slope f a) (𝓝[≠] a) (𝓝 f')` |
 | equivalence of the two | `hasDerivAt_iff_tendsto_slope` and relatives |
 
-## 11.1.2 Differentiation Rules
+## 12.1.2 Differentiation Rules
 
 The rules of differentiation reduce the derivative of a complicated expression to the derivatives of simple ones. This section lists the four rules — linearity, product, quotient, composition — in that order, and proves the two that fit in the core library.
 
@@ -331,7 +331,7 @@ theorem hasDerivAt_const_mul (c x : Rat) : HasDerivAt (fun y => c * y) c x := by
 
 - `hnum` is pure additive rearrangement: `Rat.neg_add` splits $-(f x+g x)$, and `ac_rfl` aligns the two sides by commutativity.
 - `hs` shows the difference quotient is linear in the function: `Rat.div_def` turns all three divisions into multiplication by an inverse, and one `Rat.add_mul` pulls out the common factor.
-- `he` pairs the two errors up again, and `hle`/`hlt` finish with the triangle inequality and halving, the same skeleton as the uniqueness proof of Section 11.1.1.
+- `he` pairs the two errors up again, and `hle`/`hlt` finish with the triangle inequality and halving, the same skeleton as the uniqueness proof of Section 12.1.1.
 - In `hasDerivAt_const_mul` the difference quotient equals $c$ identically: `Rat.mul_add` expands, `add_sub_self` cancels $c x$, and `Rat.mul_div_cancel` cancels $h$.
 
 The product rule and the chain rule stay on paper in this chapter: both proofs first write the increment as a difference of two pieces, the middle term being $f(x+h)g(x)$ for the product rule and $g(x+h)-g(x)$ for the chain rule.
@@ -438,7 +438,7 @@ theorem continuousAt_of_hasDerivAt {f : Rat → Rat} {f' x : Rat}
 | chain rule | `HasDerivAt.comp` |
 | differentiable ⇒ continuous | `HasDerivAt.continuousAt` |
 
-## 11.1.3 Differentials and Linear Approximation
+## 12.1.3 Differentials and Linear Approximation
 
 The derivative provides a linear approximation: replace the curve at $a$ by its tangent, with a higher-order error.
 
@@ -450,7 +450,7 @@ $$
 
 <figure markdown="span">
   <img src="../assets/figures/f18-derivative.svg" alt="A secant tending to a tangent: the derivative as the limit of difference quotients">
-  <figcaption>Figure 11.1-1　The slope of the secant PQ is the difference quotient; as Q slides along the curve towards P, the secant settles onto the tangent at P</figcaption>
+  <figcaption>Figure 12.1-1　The slope of the secant PQ is the difference quotient; as Q slides along the curve towards P, the secant settles onto the tangent at P</figcaption>
 </figure>
 
 The figure is the whole content of this section, with three elements in correspondence:
@@ -465,7 +465,7 @@ $$
 \left|f(x+h)-\bigl(f(x)+c\,h\bigr)\right| \le \varepsilon\,|h|
 $$
 
-It is equivalent to the difference-quotient definition of Section 11.1.1: divide both sides by $|h|$ and $|\tfrac{f(x+h)-f(x)}{h}-c|\le\varepsilon$ comes back.
+It is equivalent to the difference-quotient definition of Section 12.1.1: divide both sides by $|h|$ and $|\tfrac{f(x+h)-f(x)}{h}-c|\le\varepsilon$ comes back.
 
 ```lean
 -- First-order linear approximation: f(x+h) = f x + c·h + o(h)
@@ -520,9 +520,9 @@ theorem linApprox_zero_bound {f : Rat → Rat} {x : Rat}
 | the differential $\mathrm{d}f$ | `ContinuousLinearMap.smulRight 1 f'`, that is $h \mapsto f'\,h$ |
 | tangent line and value | `HasDerivAt.tangentMap` and relatives |
 
-## 11.1.4 The Mean Value Theorem
+## 12.1.4 The Mean Value Theorem
 
-The rules of Section 11.1.2 tell you how to compute a derivative, not what the value of the derivative implies. The mean value theorem is the first result running the other way: the sign of the derivative controls growth.
+The rules of Section 12.1.2 tell you how to compute a derivative, not what the value of the derivative implies. The mean value theorem is the first result running the other way: the sign of the derivative controls growth.
 
 Rolle's theorem is its prototype: equal values at the two endpoints force a horizontal tangent somewhere inside.
 
@@ -614,7 +614,7 @@ $$
 
 Geometrically, some tangent is parallel to the chord. In Lean this is a lemma of the `exists_deriv_eq_slope` kind; its proof needs "a continuous function on a closed interval attains its maximum", and that existence depends on completeness, which `Rat` in the core library does not have, so this section stays on paper.
 
-It yields two standard corollaries: a strictly positive (or negative) derivative makes the function strictly monotone, and a vanishing derivative makes it constant on the interval. Both first compute derivatives with the rules of Section 11.1.2, then use the mean value theorem to trade "the sign of the derivative" for "a comparison of values".
+It yields two standard corollaries: a strictly positive (or negative) derivative makes the function strictly monotone, and a vanishing derivative makes it constant on the interval. Both first compute derivatives with the rules of Section 12.1.2, then use the mean value theorem to trade "the sign of the derivative" for "a comparison of values".
 
 | Paper reasoning | Lean step |
 | --- | --- |
@@ -632,9 +632,9 @@ It yields two standard corollaries: a strictly positive (or negative) derivative
 | vanishing derivative ⇒ constant | `is_const_of_deriv_eq_zero` and relatives |
 | derivative vanishes at an extremum | `IsLocalMax.deriv_eq_zero` and relatives |
 
-## 11.1.5 Normed Spaces and the Fréchet Derivative
+## 12.1.5 Normed Spaces and the Fréchet Derivative
 
-Section 11.1.3 described the differential as "after subtracting a linear map the remainder is $o(h)$". That sentence is itself the definition of the Fréchet derivative: no division by $h$, only a norm measuring the remainder.
+Section 12.1.3 described the differential as "after subtracting a linear map the remainder is $o(h)$". That sentence is itself the definition of the Fréchet derivative: no division by $h$, only a norm measuring the remainder.
 
 In one dimension a "linear map" is just "multiply by a constant", so the two definitions coincide.
 
@@ -680,7 +680,7 @@ $$
 \lVert f x - f y \rVert \le C\,\lVert x - y \rVert
 $$
 
-which follows from a bound on the norm of the derivative, uses integration or convexity, and never asks for an extremum. Higher derivatives become $n$-fold continuous multilinear maps, `iteratedFDeriv`, which is exactly what Taylor's formula of Section 11.1.6 is written with.
+which follows from a bound on the norm of the derivative, uses integration or convexity, and never asks for an extremum. Higher derivatives become $n$-fold continuous multilinear maps, `iteratedFDeriv`, which is exactly what Taylor's formula of Section 12.1.6 is written with.
 
 | Paper reasoning | Lean step |
 | --- | --- |
@@ -698,15 +698,15 @@ which follows from a bound on the norm of the derivative, uses integration or co
 | one-dimensional degeneration | `hasDerivAt_iff_hasFDerivAt` |
 | higher derivatives | `iteratedFDeriv 𝕜 n f x` |
 
-## 11.1.6 Taylor's Formula
+## 12.1.6 Taylor's Formula
 
-A first-order expansion, as in Section 11.1.3, often suffices, but once the first derivative vanishes, or the order of the error has to be estimated, one has to add terms level by level.
+A first-order expansion, as in Section 12.1.3, often suffices, but once the first derivative vanishes, or the order of the error has to be estimated, one has to add terms level by level.
 
 $$
 f(a+h) = f(a) + f'(a)h + \frac{f''(a)}{2}h^2 + \cdots + \frac{f^{(n)}(a)}{n!}h^n + o(h^n)
 $$
 
-Whether the remainder is $o(h^n)$ or $O(h^{n+1})$ decides the accuracy of a numerical computation and the speed of convergence; the uniform estimates of Section 11.2.6 rely on bounds of this kind as well.
+Whether the remainder is $o(h^n)$ or $O(h^{n+1})$ decides the accuracy of a numerical computation and the speed of convergence; the uniform estimates of Section 12.2.6 rely on bounds of this kind as well.
 
 Two kinds of remainder are worth separating:
 
@@ -743,9 +743,9 @@ end Deriv
 - `hasExpansion_iff_hasLinApprox` is `Iff.rfl` again: the first-order expansion and the linear approximation are two spellings of one proposition.
 - `hasExpansion_const` is the smallest example: a constant function is expanded by itself, the remainder vanishes, and `Rat.mul_nonneg` supplies $0\le\varepsilon|h|$ in one line.
 
-Among the standard expansions, $\exp x = \sum_{k\ge 0}\frac{x^k}{k!}$ and the alternating series for $\sin$ and $\cos$ can only be written cleanly with series theory, which is the subject of Chapter 11.2: in Lean they are matched to the function values through `HasSum`.
+Among the standard expansions, $\exp x = \sum_{k\ge 0}\frac{x^k}{k!}$ and the alternating series for $\sin$ and $\cos$ can only be written cleanly with series theory, which is the subject of Chapter 12.2: in Lean they are matched to the function values through `HasSum`.
 
-One dimension and many are unified by `iteratedFDeriv` from Section 11.1.5: the $n$-th derivative is an $n$-fold continuous multilinear map, so Taylor's formula keeps the same shape on a normed space.
+One dimension and many are unified by `iteratedFDeriv` from Section 12.1.5: the $n$-th derivative is an $n$-fold continuous multilinear map, so Taylor's formula keeps the same shape on a normed space.
 
 | Paper reasoning | Lean step |
 | --- | --- |
@@ -753,7 +753,7 @@ One dimension and many are unified by `iteratedFDeriv` from Section 11.1.5: the 
 | the remainder is $o(h^n)$ | `IsLittleO`, order left to the caller |
 | expansion of a constant function | `hasExpansion_const`, zero remainder |
 | two kinds of remainder (Peano / Lagrange) | paper: different hypotheses, same shape |
-| matching an expansion to a value | paper: `HasSum`, see Section 11.2.4 |
+| matching an expansion to a value | paper: `HasSum`, see Section 12.2.4 |
 
 | Paper object | Mathlib counterpart |
 | --- | --- |
@@ -762,9 +762,9 @@ One dimension and many are unified by `iteratedFDeriv` from Section 11.1.5: the 
 | higher derivatives | `iteratedFDeriv 𝕜 n f x` |
 | exponential and trigonometric expansions | `Real.hasSum_exp`, `Real.hasSum_sin` and relatives |
 
-Derivatives, differentials, the mean value theorem, and Taylor expansions all describe local behaviour near a single point; what comes next is the accumulated effect over a whole interval, which is the subject of Chapter 11.2.
+Derivatives, differentials, the mean value theorem, and Taylor expansions all describe local behaviour near a single point; what comes next is the accumulated effect over a whole interval, which is the subject of Chapter 12.2.
 
-## 11.1.7 Further Reading
+## 12.1.7 Further Reading
 
 - *Mathematics in Lean*, Chapter 12 (Differential Calculus): [C12_Differential_Calculus.html](https://leanprover-community.github.io/mathematics_in_lean/C12_Differential_Calculus.html)
 - The main file for derivatives in Mathlib is [`Mathlib/Analysis/Calculus/Deriv/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/Deriv/Basic.lean);

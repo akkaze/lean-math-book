@@ -78,14 +78,15 @@ plugins:
             8.1 类型类层级: 8.1 Type Class Hierarchies
             第九部分 · 代数: Part IX · Algebra
             9.1 群与环: 9.1 Groups and Rings
-            9.2 线性代数: 9.2 Linear Algebra
-            第十部分 · 拓扑: Part X · Topology
-            10.1 拓扑: 10.1 Topology
-            第十一部分 · 微积分: Part XI · Calculus
-            11.1 导数与微分: 11.1 Derivatives and Differentials
-            11.2 积分与级数: 11.2 Integrals and Series
-            第十二部分 · 测度: Part XII · Measure
-            12.1 测度与积分: 12.1 Measure and Integration
+            第十部分 · 线性代数: Part X · Linear Algebra
+            10.1 线性代数: 10.1 Linear Algebra
+            第十一部分 · 拓扑: Part XI · Topology
+            11.1 拓扑: 11.1 Topology
+            第十二部分 · 微积分: Part XII · Calculus
+            12.1 导数与微分: 12.1 Derivatives and Differentials
+            12.2 积分与级数: 12.2 Integrals and Series
+            第十三部分 · 测度: Part XIII · Measure
+            13.1 测度与积分: 13.1 Measure and Integration
 
 nav:
   - 首页: index.md
@@ -114,14 +115,15 @@ nav:
       - 8.1 类型类层级: topics/23-hierarchies.md
   - 第九部分 · 代数:
       - 9.1 群与环: algebra/13-algebra.md
-      - 9.2 线性代数: topics/24-linear-algebra.md
-  - 第十部分 · 拓扑:
-      - 10.1 拓扑: topology/11-topology.md
-  - 第十一部分 · 微积分:
-      - 11.1 导数与微分: calculus/12-calculus.md
-      - 11.2 积分与级数: calculus/13-calculus-integral.md
-  - 第十二部分 · 测度:
-      - 12.1 测度与积分: measure/13-measure.md
+  - 第十部分 · 线性代数:
+      - 10.1 线性代数: topics/24-linear-algebra.md
+  - 第十一部分 · 拓扑:
+      - 11.1 拓扑: topology/11-topology.md
+  - 第十二部分 · 微积分:
+      - 12.1 导数与微分: calculus/12-calculus.md
+      - 12.2 积分与级数: calculus/13-calculus-integral.md
+  - 第十三部分 · 测度:
+      - 13.1 测度与积分: measure/13-measure.md
   - 致谢与许可: acknowledgements.md
 
 extra_css:

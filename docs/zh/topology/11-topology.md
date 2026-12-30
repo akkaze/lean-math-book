@@ -1,4 +1,4 @@
-# 10.1 拓扑
+# 11.1 拓扑
 
 4.4.1 节起用 ε 与 N 把「靠近」写成了一串不等式。
 
@@ -12,7 +12,7 @@
 - 开集 = 每点都带一只装得下自己的球，任意并与有限交仍开；
 - 连续 = 开集的原像仍开，紧 = 任意开覆盖都有有限子覆盖。
 
-## 10.1.1 距离与度量空间
+## 11.1.1 距离与度量空间
 
 度量空间把「距离」单独拎出来当数学对象：只保留三条公理，其余一概不管。
 
@@ -22,7 +22,7 @@ $$
 
 这样做的收益是，$\mathbb{R}$ 上的绝对值、$\mathbb{R}^n$ 上的欧氏距离、函数空间上的上确界距离都能套进同一个定义，后面关于开集与连续的定理只需证明一次。
 
-核心库没有 `Real`（第 9.2 节实测过），也没有 `MetricSpace`。这里的距离落在 `Rat` 上，就是 $|x-y|$；但核心库没有全局的 `abs`，记法要写成 `x.abs`。
+核心库没有 `Real`（第 10.1 节实测过），也没有 `MetricSpace`。这里的距离落在 `Rat` 上，就是 $|x-y|$；但核心库没有全局的 `abs`，记法要写成 `x.abs`。
 
 ```lean
 namespace Topo
@@ -116,7 +116,7 @@ def ratMetric : Metric Rat where
 
 - 三个字段名与 Mathlib 的 `MetricSpace` 一一对应：`dist_self`、`dist_comm`、`dist_triangle`。
 - `ratMetric` 是「交作业」：把上一块刚证的三个定理原样填进字段，没有新证明。
-- 换距离不必改后面任何定理：另交一个 `Metric`，开球与开集自动跟着变，这正是 10.1.2 要用的。
+- 换距离不必改后面任何定理：另交一个 `Metric`，开球与开集自动跟着变，这正是 11.1.2 要用的。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -126,7 +126,7 @@ def ratMetric : Metric Rat where
 | 度量空间 = 距离 + 三公理 | `structure Metric`，三个字段 |
 | $\mathbb{R}$ 上的绝对值 | `Rat` 加 `Rat.abs`（核心库无 `Real`） |
 
-## 10.1.2 开球、开集与邻域
+## 11.1.2 开球、开集与邻域
 
 开球是「到球心距离小于半径」的点集：
 
@@ -166,11 +166,11 @@ theorem ball_mono {c r R : Rat} (h : r ≤ R) {y : Rat} (hy : ball c r y) :
 - `ball_self` 与 `ball_mono` 后面反复要用：「取小球、再取回半径」的证明全靠这两条。
 - `IsClosed` 只有一行：补集开即闭集，闭包与内部由此出发。
 
-图 10.1-1 把开球与两类点画在了一起。
+图 11.1-1 把开球与两类点画在了一起。
 
 <figure markdown="span">
   <img src="../assets/figures/f28-open-ball.svg" alt="蓝盘是点 c 的 ε 球，盘内一点自带的小球整只落在盘里，盘边界上的点无论取多小的球都会探出盘外">
-  <figcaption>图 10.1-1　开球与开集：蓝盘是 c 的 ε 球，盘内一点的自带小球整只留在里面，边界点上无论半径多小，球都探出盘外</figcaption>
+  <figcaption>图 11.1-1　开球与开集：蓝盘是 c 的 ε 球，盘内一点的自带小球整只留在里面，边界点上无论半径多小，球都探出盘外</figcaption>
 </figure>
 
 - 蓝盘是 $B(c,\varepsilon)$，虚线是半径，长度就是 $\varepsilon$。
@@ -260,7 +260,7 @@ $$
 | 任意并搬出下标 | `isOpen_iUnion`，一次 `obtain` |
 | 闭集 = 补集开 | `IsClosed s := IsOpen (fun x => ¬ s x)` |
 
-## 10.1.3 从 ε-N 到邻域语言
+## 11.1.3 从 ε-N 到邻域语言
 
 4.4.1 节的 `TendsTo` 只用到了 $|a_n - L| < \varepsilon$，也就是「$a_n$ 落在 $L$ 的 $\varepsilon$ 球里」。
 
@@ -315,7 +315,7 @@ theorem Tendsto.eventually_mem {a : Nat → Rat} {L : Rat} (h : Tendsto a L)
 
 - 证明只有两步：先用 $s$ 开取出 $L$ 处的一只球，再用收敛取出这只球对应的 $N$。
 - 结尾的 `change` 加 `dist_comm` 与上一块同源：把「在球里」与「距离小于半径」对齐。
-- 这条定理是 10.1.4 连续性与 10.1.6 紧性的公共接口：凡「最终留在里面」的论证都经过它。
+- 这条定理是 11.1.4 连续性与 11.1.6 紧性的公共接口：凡「最终留在里面」的论证都经过它。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -324,7 +324,7 @@ theorem Tendsto.eventually_mem {a : Nat → Rat} {L : Rat} (h : Tendsto a L)
 | 极限点所在的开集最终包含整个序列 | `Tendsto.eventually_mem` |
 | 序列与球都不必提 $\mathbb{R}$ | 类型写 `Nat → Rat`，判据换 `Rat` 的引理 |
 
-## 10.1.4 连续性：从 ε-δ 到开集原像
+## 11.1.4 连续性：从 ε-δ 到开集原像
 
 在度量空间里，$\varepsilon$-$\delta$ 定义可以照抄：
 
@@ -338,7 +338,7 @@ $$
 f \text{ 连续} \iff \forall V,\ V \text{ 开} \Rightarrow f^{-1}(V) \text{ 开}
 $$
 
-这条定义里没有 $\varepsilon$，所以在没有距离的空间里也能用，10.1.8 会把它直接当作公理。
+这条定义里没有 $\varepsilon$，所以在没有距离的空间里也能用，11.1.8 会把它直接当作公理。
 
 ```lean
 -- 一点处的 ε-δ 连续
@@ -397,7 +397,7 @@ theorem continuous_preimage_open {f : Rat → Rat} (hf : Continuous f)
 | 复合仍连续 | 两次 `obtain`，δ₁ 换 δ₂ |
 | 开集原像开 | `continuous_preimage_open`，取球后退回 |
 
-## 10.1.5 紧性：开覆盖定义
+## 11.1.5 紧性：开覆盖定义
 
 紧集的定义是「任意开覆盖都有有限子覆盖」：
 
@@ -409,7 +409,7 @@ $$
 
 在 $\mathbb{R}^n$ 里紧当且仅当有界闭，这是 Heine–Borel 定理；紧集的连续像仍紧，于是闭区间上的连续函数取到最大值。
 
-「紧 ⇒ 闭」还要一条分离性：非 Hausdorff 空间里紧集可以不是闭集，10.1.8 会补上这个条件。
+「紧 ⇒ 闭」还要一条分离性：非 Hausdorff 空间里紧集可以不是闭集，11.1.8 会补上这个条件。
 
 ```lean
 -- 开覆盖与紧性
@@ -436,7 +436,7 @@ theorem IsCompact.image {s : Rat → Prop} (hsc : IsCompact s) {f : Rat → Rat}
 
 - 「有限」用 `List ι` 记录：核心库没有 `Finset`（实测 unknown identifier），而下标列表足够表达「有限多个」，`i ∈ t` 照样可用。
 - 开覆盖分两层写：`Covers U s` 只说「每点在某个 $U_i$ 里」，`IsCompact` 再要求这些下标能收进一张有限的表。
-- `IsCompact.image` 的路线是「把覆盖拉回原像」：$V_i$ 开，所以 $f^{-1}(V_i)$ 开（10.1.4），原像盖住 $S$，取到一张有限下标表，同一张表又盖住像。
+- `IsCompact.image` 的路线是「把覆盖拉回原像」：$V_i$ 开，所以 $f^{-1}(V_i)$ 开（11.1.4），原像盖住 $S$，取到一张有限下标表，同一张表又盖住像。
 - 极值定理在纸面上就是这条的推论：连续像紧，而紧集在 $\mathbb{R}$ 中有最大元，最大值点因此存在。
 
 | 纸面推理 | Lean 策略 |
@@ -445,9 +445,9 @@ theorem IsCompact.image {s : Rat → Prop} (hsc : IsCompact s) {f : Rat → Rat}
 | 有限子覆盖 | `∃ t : List ι, ∀ x, s x → ∃ i, i ∈ t ∧ U i x` |
 | 覆盖拉回原像 | `continuous_preimage_open hf (hU i)` |
 | 同一张下标表盖住像 | `obtain ⟨t, ht⟩` 之后原样复用 |
-| 紧 ⇒ 闭要 Hausdorff | 纸面条件，10.1.8 补 |
+| 紧 ⇒ 闭要 Hausdorff | 纸面条件，11.1.8 补 |
 
-## 10.1.6 紧性与序列
+## 11.1.6 紧性与序列
 
 在度量空间里，紧性还有一个对分析更顺手的等价说法：
 
@@ -493,7 +493,7 @@ theorem Tendsto.comp_subseq {a : Nat → Rat} {L : Rat} (h : Tendsto a L)
 | 紧 ⇒ 序列紧要完备性 | 纸面结论，核心库无 Bolzano–Weierstrass |
 | 紧集上连续 ⇒ 一致连续 | 有限子覆盖取最小半径 |
 
-## 10.1.7 滤子：收敛的统一语言
+## 11.1.7 滤子：收敛的统一语言
 
 上一节末尾留下了一个问题：序列不够用时拿什么替代。滤子给出两部分答案。
 
@@ -558,8 +558,8 @@ theorem tendsto_iff_tendstoF (a : Nat → Rat) (L : Rat) :
 ```
 
 - 三个字段就是三条封闭性：`univ_sets`、`sets_of_superset`、`inter_sets`，名字与 Mathlib 的 `Filter` 一致。
-- `nhds x` 的 `sets` 就是 10.1.2 的「装得下某只球」；`inter_sets` 又一次落在 `minR` 上，开集与滤子在这里汇合。
-- `tendsto_iff_tendstoF` 说明 ε-N 只是邻域滤子的特例：把 $s$ 取成 $B(L,\varepsilon)$ 就回到 10.1.3。
+- `nhds x` 的 `sets` 就是 11.1.2 的「装得下某只球」；`inter_sets` 又一次落在 `minR` 上，开集与滤子在这里汇合。
+- `tendsto_iff_tendstoF` 说明 ε-N 只是邻域滤子的特例：把 $s$ 取成 $B(L,\varepsilon)$ 就回到 11.1.3。
 - 核心库没有 `Filter`，上面这份 `Filter` 是手写的对照件；Mathlib 里同一件事叫 `Filter.Tendsto u atTop (nhds L)`。
 
 | 纸面对象 | Mathlib 对应 |
@@ -570,7 +570,7 @@ theorem tendsto_iff_tendstoF (a : Nat → Rat) (L : Rat) :
 | 序列收敛 | `Filter.Tendsto u atTop (nhds L)` |
 | $h \to 0$ | `nhds 0` |
 
-## 10.1.8 一般拓扑空间
+## 11.1.8 一般拓扑空间
 
 把距离整个拿掉，剩下的只有「哪些子集叫开集」。拓扑空间就是给集合指定这样一族开集：
 
@@ -578,7 +578,7 @@ $$
 \varnothing, X \in \tau,\qquad \bigcup_{i} U_i \in \tau,\qquad U, V \in \tau \Rightarrow U\cap V \in \tau
 $$
 
-10.1.4 节已经说明连续性可以只用开集原像表述，这一节把那个提法正式变成 `TopologicalSpace`。
+11.1.4 节已经说明连续性可以只用开集原像表述，这一节把那个提法正式变成 `TopologicalSpace`。
 
 度量给出一族开集，所以每个度量空间都自动是拓扑空间；反过来不成立。函数空间上的逐点收敛拓扑与一致收敛拓扑都由开集给出，却常常无法用同一条距离表达，这正是拓扑空间的用武之地。
 
@@ -603,8 +603,8 @@ end Topo
 ```
 
 - 三个字段名照 Mathlib 的 `TopologicalSpace`：`isOpen_univ`、`isOpen_inter`、`isOpen_sUnion`，拓扑三公理一条不少。
-- `ratTopology` 把 10.1.2 的三条定理原样填进字段：从度量到拓扑，定理变成了假设，证明没有变。
-- 同一个名字在 10.1.2 里是定理、在这里是字段，这正是「度量空间 ⊂ 拓扑空间」在 Lean 里的样子。
+- `ratTopology` 把 11.1.2 的三条定理原样填进字段：从度量到拓扑，定理变成了假设，证明没有变。
+- 同一个名字在 11.1.2 里是定理、在这里是字段，这正是「度量空间 ⊂ 拓扑空间」在 Lean 里的样子。
 
 一般空间里，连续与紧都只用开集重述：
 
@@ -614,7 +614,7 @@ f \text{ 连续} \iff \forall V,\ V \text{ 开} \Rightarrow f^{-1}(V) \text{ 开
 S \text{ 紧} \iff \text{任意开覆盖有有限子覆盖}
 $$
 
-10.1.6 节的序列刻画在这里一般不再等价，序列压不住不可数覆盖，要用滤子。
+11.1.6 节的序列刻画在这里一般不再等价，序列压不住不可数覆盖，要用滤子。
 
 还剩一条分离性。Hausdorff（$T_2$）说任意两点有不相交的邻域：
 
@@ -622,7 +622,7 @@ $$
 \forall x \ne y,\ \exists U \ni x,\ \exists V \ni y,\ U \cap V = \varnothing
 $$
 
-它保证极限唯一，也是 10.1.5 节里「紧集为闭集」所缺的那个条件。
+它保证极限唯一，也是 11.1.5 节里「紧集为闭集」所缺的那个条件。
 
 | 纸面对象 | Mathlib 对应 |
 | --- | --- |
@@ -633,7 +633,7 @@ $$
 | Hausdorff | `T2Space X` |
 | 度量空间 | `MetricSpace X`，同时给出 `TopologicalSpace X` |
 
-## 10.1.9 延伸阅读
+## 11.1.9 延伸阅读
 
 - *Mathematics in Lean* 第 11 章（Topology）：[C11_Topology.html](https://leanprover-community.github.io/mathematics_in_lean/C11_Topology.html)
 - Mathlib 的 [`Mathlib/Topology/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Basic.lean) 是拓扑空间的主文件；
