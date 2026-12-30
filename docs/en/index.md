@@ -22,7 +22,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How the book is organized
 
-The book has twelve parts and twenty-one chapters. The first four parts are finished prose; the other eight are structural skeletons for now.
+The book has twelve parts and twenty-one chapters. The first nine parts are written; Parts X–XII (topology, calculus, measure) are structural skeletons for now.
 
 <div class="grid cards" markdown>
 
