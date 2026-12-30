@@ -1,6 +1,8 @@
 # 5.1 Set Operations
 
-A set is the object you get by packaging membership: given $x$ and $s$, the only question you can ask is whether $x$ lies in $s$. Lean says this very literally — `Set α` is `α → Prop`, and the membership relation `x ∈ s` is the function application `s x`. This chapter does four things only: union, intersection, difference and complement, plus the algebraic laws among them; functions and images are left for 5.2.
+A set is the object you get by packaging membership: given $x$ and $s$, the only question you can ask is whether $x$ lies in $s$. Lean says this very literally — `Set α` is `α → Prop`, and the membership relation `x ∈ s` is the function application `s x`.
+
+This chapter does four things only: union, intersection, difference and complement, plus the algebraic laws among them; functions and images are left for 5.2.
 
 ## 5.1.1 A set is a predicate
 
@@ -10,7 +12,9 @@ $$
 \mathrm{Set}\ \alpha = \alpha \to \mathrm{Prop}, \qquad x \in s \iff s\ x
 $$
 
-That is exactly how `Set α` is defined in Mathlib; `∈` is just another notation for `s x`. The code in this chapter uses only Lean's core library, so sets are written directly as predicates `Nat → Prop` — the same object as `Set Nat`, minus the wrapper and the `∈` notation.
+That is exactly how `Set α` is defined in Mathlib; `∈` is just another notation for `s x`.
+
+The code in this chapter uses only Lean's core library, so sets are written directly as predicates `Nat → Prop` — the same object as `Set Nat`, minus the wrapper and the `∈` notation.
 
 ```lean
 -- A set is its membership test: for each element it answers "in or out"
@@ -28,7 +32,10 @@ example : S 5 := by simp [S]
 example : ¬ S 2 := by simp [S]
 ```
 
-`simp [S]` unfolds `S 5` to `2 < 5` and decides it. `decide` does not work here: `S` is a `def`, instance search will not unfold it, so `Decidable (S 5)` cannot be synthesised.
+`simp [S]` unfolds `S 5` to `2 < 5` and decides it. `decide` does not work here, for two reasons:
+
+- `S` is a `def`, so instance search will not unfold it;
+- `Decidable (S 5)` therefore cannot be synthesised, and `decide` has nothing to work on.
 
 Two sets are equal exactly when they have the same members. That is `Set.ext`:
 
@@ -73,6 +80,11 @@ $$
   <figcaption>Figure 5.1-1　A set is a predicate; union, intersection and difference just replace membership by or, and, and and-not</figcaption>
 </figure>
 
+Reading the figure takes two observations:
+
+- union, intersection and difference each swap one connective: or, and, and-not;
+- complement does not touch the element at all, it only flips the truth of the membership test.
+
 Copying the right-hand sides into definitions gives the four operations:
 
 ```lean
@@ -98,7 +110,10 @@ example : (union S T) 4 := by simp [union, S, T]
 example : ¬ (diff S T) 1 := by simp [diff, S, T]
 ```
 
-But an **equation** between sets does not fall to `simp` in one step: both sides are functions, `simp` will not call `funext` on its own, it only reports `simp made no progress`. That is exactly what `set_ext` in 5.1.1 and `eq_of_subset` in 5.1.3 are for.
+But an **equation** between sets does not fall to `simp` in one step:
+
+- both sides are functions, and `simp` will not call `funext` on its own — it only reports `simp made no progress`;
+- that missing step is exactly what `set_ext` in 5.1.1 and `eq_of_subset` in 5.1.3 are for.
 
 | Paper reasoning | Lean tactic |
 | --- | --- |
@@ -165,11 +180,17 @@ The second example uses mutual inclusion as a template: the forward direction sp
 
 ## 5.1.4 Algebraic laws
 
-Union and intersection obey commutativity, associativity, distributivity and absorption. The pattern is fixed: `funext` lowers a set equation to a pointwise equation, `propext` lowers that to an equivalence of propositions, and the rest is off-the-shelf propositional logic:
+Union and intersection obey commutativity, associativity, distributivity and absorption:
 
 $$
 A \cup B = B \cup A,\qquad (A \cup B) \cup C = A \cup (B \cup C),\qquad A \cap (B \cup C) = (A \cap B) \cup (A \cap C)
 $$
+
+The pattern has three steps:
+
+1. `funext` lowers a set equation to a pointwise equation;
+2. `propext` lowers that to an equivalence of propositions;
+3. the rest is off-the-shelf propositional logic.
 
 ```lean
 example (A B : Nat → Prop) : union A B = union B A := by
@@ -221,7 +242,9 @@ example (A B : Nat → Prop) : compl (union A B) = inter (compl A) (compl B) := 
       · exact hb hb')
 ```
 
-A search tactic such as `aesop` would do all three of these steps (`funext`, `propext`, case split) in one go, which is convenient inside Mathlib; the core library does not have it, so this chapter always writes them out. The division of labour is worth remembering: **`simp` flattens membership, `aesop` collapses propositional structure, and `funext` plus `propext` is the bridge between them** — without the bridge, `simp` cannot even move `A ∪ B = B ∪ A`.
+A search tactic such as `aesop` would do all three of these steps (`funext`, `propext`, case split) in one go, which is convenient inside Mathlib; the core library does not have it, so this chapter always writes them out.
+
+The division of labour is worth remembering: **`simp` flattens membership, `aesop` collapses propositional structure, and `funext` plus `propext` is the bridge between them** — without the bridge, `simp` cannot even move `A ∪ B = B ∪ A`.
 
 | Paper reasoning | Lean tactic |
 | --- | --- |

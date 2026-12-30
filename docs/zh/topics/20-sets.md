@@ -1,6 +1,8 @@
 # 5.1 集合运算
 
-集合就是把「成员关系」打包起来的对象：给定 $x$ 与 $s$，唯一能问的问题是「$x$ 在不在 $s$ 里」。Lean 把这句话写得很直白——`Set α` 就是 `α → Prop`，成员关系 `x ∈ s` 就是函数应用 `s x`。本章只做四件事：并、交、差、补，以及它们之间的代数律；函数与像留到 5.2。
+集合就是把「成员关系」打包起来的对象：给定 $x$ 与 $s$，唯一能问的问题是「$x$ 在不在 $s$ 里」。Lean 把这句话写得很直白——`Set α` 就是 `α → Prop`，成员关系 `x ∈ s` 就是函数应用 `s x`。
+
+本章只做四件事：并、交、差、补，以及它们之间的代数律；函数与像留到 5.2。
 
 ## 5.1.1 集合即谓词
 
@@ -10,7 +12,9 @@ $$
 \mathrm{Set}\ \alpha = \alpha \to \mathrm{Prop}, \qquad x \in s \iff s\ x
 $$
 
-Mathlib 里的 `Set α` 就是这样定义的，`∈` 只是 `s x` 的另一种写法。本节代码只依赖 Lean 自带的核心库，所以集合直接写成谓词 `Nat → Prop`——它与 `Set Nat` 是同一个东西，只是少了外面那层包装和 `∈` 记号。
+Mathlib 里的 `Set α` 就是这样定义的，`∈` 只是 `s x` 的另一种写法。
+
+本节代码只依赖 Lean 自带的核心库，所以集合直接写成谓词 `Nat → Prop`——它与 `Set Nat` 是同一个东西，只是少了外面那层包装和 `∈` 记号。
 
 ```lean
 -- 集合就是它的成员判定：给每个元素回答「在不在」
@@ -28,7 +32,10 @@ example : S 5 := by simp [S]
 example : ¬ S 2 := by simp [S]
 ```
 
-`simp [S]` 把 `S 5` 展开成 `2 < 5` 再判定。这里不能写 `decide`：`S` 是 `def`，实例搜索不会主动展开它，`Decidable (S 5)` 合成不出来。
+`simp [S]` 把 `S 5` 展开成 `2 < 5` 再判定。这里不能写 `decide`，原因有两条：
+
+- `S` 是 `def`，实例搜索不会主动展开它；
+- 于是 `Decidable (S 5)` 合成不出来，`decide` 无从下手。
 
 两条集合相等，当且仅当它们的成员完全相同。这就是 `Set.ext`：
 
@@ -73,6 +80,11 @@ $$
   <figcaption>图 5.1-1　集合就是谓词，并、交、差三个运算只是把成员关系换成或、且、且非</figcaption>
 </figure>
 
+读这张图只需要盯住两件事：
+
+- 并、交、差各自只换一个连接词：或、且、且非；
+- 补集连元素都不动，只把成员判定的真假反过来。
+
 把右端逐条抄成定义即可：
 
 ```lean
@@ -98,7 +110,10 @@ example : (union S T) 4 := by simp [union, S, T]
 example : ¬ (diff S T) 1 := by simp [diff, S, T]
 ```
 
-但集合**等式**不能靠 `simp` 一步完成：两边都是函数，`simp` 不会自己 `funext`，只会报 `simp made no progress`。这正是 5.1.1 节 `set_ext` 与 5.1.3 节 `eq_of_subset` 的用处。
+但集合**等式**不能靠 `simp` 一步完成：
+
+- 两边都是函数，`simp` 不会自己 `funext`，只会报 `simp made no progress`；
+- 缺的那一步，正是 5.1.1 节 `set_ext` 与 5.1.3 节 `eq_of_subset` 的用处。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -165,11 +180,17 @@ example (A : Nat → Prop) : union A A = A := by
 
 ## 5.1.4 代数律
 
-并和交满足交换律、结合律、分配律与吸收律。套路固定：先 `funext` 把集合等式降成逐点等式，再 `propext` 降成命题等价，最后交给命题逻辑的现成引理：
+并和交满足交换律、结合律、分配律与吸收律：
 
 $$
 A \cup B = B \cup A,\qquad (A \cup B) \cup C = A \cup (B \cup C),\qquad A \cap (B \cup C) = (A \cap B) \cup (A \cap C)
 $$
+
+证明套路固定，三步：
+
+1. `funext` 把集合等式降成逐点等式；
+2. `propext` 把逐点等式降成命题等价；
+3. 剩下的交给命题逻辑的现成引理。
 
 ```lean
 example (A B : Nat → Prop) : union A B = union B A := by
@@ -221,7 +242,9 @@ example (A B : Nat → Prop) : compl (union A B) = inter (compl A) (compl B) := 
       · exact hb hb')
 ```
 
-`aesop` 这类搜索策略会把上面这三步（`funext`、`propext`、分情况）一次做完，在 Mathlib 里很省事；核心库里没有它，所以本章一律手写。分工可以这样记：**`simp` 负责把成员关系摊平，`aesop` 负责把命题结构收掉，而 `funext` 加 `propext` 是这两者之间的桥**——桥不在，`simp` 连 `A ∪ B = B ∪ A` 都动不了。
+`aesop` 这类搜索策略会把上面这三步（`funext`、`propext`、分情况）一次做完，在 Mathlib 里很省事；核心库里没有它，所以本章一律手写。
+
+分工可以这样记：**`simp` 负责把成员关系摊平，`aesop` 负责把命题结构收掉，而 `funext` 加 `propext` 是这两者之间的桥**——桥不在，`simp` 连 `A ∪ B = B ∪ A` 都动不了。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |

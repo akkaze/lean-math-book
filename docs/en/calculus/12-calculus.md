@@ -1,6 +1,8 @@
 # 11.1 Derivatives and Differentials
 
-Section 4.4.1 onwards turned "being close" into a chain of inequalities in ε and N, and Chapter 10.1 abstracted that chain into neighborhoods. This chapter returns to the original quotient: $\tfrac{f(a+h)-f(a)}{h}$. The derivative is its limit as $h \to 0$, and the differential is the linear approximation that this limit provides.
+Section 4.4.1 onwards turned "being close" into a chain of inequalities in ε and N, and Chapter 10.1 abstracted that chain into neighborhoods.
+
+This chapter returns to the original quotient: $\tfrac{f(a+h)-f(a)}{h}$. The derivative is its limit as $h \to 0$, and the differential is the linear approximation that this limit provides.
 
 !!! note "Work in progress"
 
@@ -34,6 +36,12 @@ The derivative provides a linear approximation: $f(a+h) \approx f(a) + f'(a)h$, 
   <img src="../assets/figures/f18-derivative.svg" alt="A secant tending to a tangent: the derivative as the limit of difference quotients">
   <figcaption>Figure 11.1-1　The slope of the secant PQ is the difference quotient; as Q slides along the curve towards P, the secant settles onto the tangent at P</figcaption>
 </figure>
+
+The figure is the whole content of this section, with three elements in correspondence:
+
+- the slope of the secant PQ is the difference quotient $\tfrac{f(a+h)-f(a)}{h}$;
+- letting Q slide along the curve towards P, that is $h \to 0$, the secant settles onto the tangent at P;
+- the slope of that tangent is $f'(a)$, which is also the coefficient in the linear approximation of Section 11.1.3.
 
 ## 11.1.4 The Mean Value Theorem
 

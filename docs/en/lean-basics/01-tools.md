@@ -64,7 +64,13 @@ fun x => x + 1 : Nat → Nat
 20
 ```
 
-`#check` asks "what is the type of this"; `#eval` asks "what does it compute to". These two commands stay with you through the whole book: they are the cheapest and the most effective debugging tools you have.
+The division of labor between the two commands is worth memorizing:
+
+- `#check` asks "what is the type of this" and reports only the type;
+- `#eval` asks "what does it compute to" and reports only the result;
+- the output has one line per command, so you can line them up to find the bad one.
+
+They stay with you through the whole book, and they are the cheapest and the most effective debugging tools you have.
 
 ## 1.1.4 How an Expression Is Computed
 
@@ -75,7 +81,11 @@ fun x => x + 1 : Nat → Nat
   <figcaption>Figure 1.1-1. The expression as a syntax tree: leaves first, then the root</figcaption>
 </figure>
 
-This figure explains a view you will use again and again: **an expression in Lean has no notion of "statement", only of "term"**. `2 + 3` is not a command but a value, and it can appear anywhere a `Nat` is expected. "Computing" means simplifying this tree until the root is a literal.
+This figure gives two observations you will keep using:
+
+- an expression is a tree: leaves are literals, inner nodes are operations, evaluation runs from the leaves up;
+- **an expression in Lean has no notion of "statement", only of "term"**: `2 + 3` is a value, not a command, and it can appear anywhere a `Nat` is expected;
+- "computing" means simplifying this tree until the root is a literal.
 
 From there you can write your first definition:
 
@@ -85,6 +95,10 @@ def square (n : Nat) : Nat := n * n
 #eval square 7        -- 49
 #check square         -- square : Nat → Nat
 ```
+
+- `(n : Nat) : Nat` makes `square` a function `Nat → Nat`, which is exactly what `#check` reports;
+- the body `n * n` goes through the evaluator under `#eval` and lands on `49`;
+- the two commands answer two different questions, a type and a value, and that is where the answers in the comments come from.
 
 and your first theorem:
 
@@ -128,7 +142,10 @@ failed to synthesize instance
   HAdd Nat Bool ?m
 ```
 
-What this says is: `+` needs both sides to have the same type (more precisely, it needs an instance of `HAdd Nat Bool ?`), and `Nat` and `Bool` do not fit together. **Lean's addition is not universal; it dispatches on types**.
+What this error says:
+
+- `+` needs both sides to have the same type (more precisely, it needs an instance of `HAdd Nat Bool ?`), and `Nat` and `Bool` do not fit together;
+- **Lean's addition is not universal; it dispatches on types**, so this kind of error usually means one argument has the wrong type.
 
 ```lean
 -- Error: The rfl tactic failed. Possible reasons:
@@ -136,7 +153,8 @@ What this says is: `+` needs both sides to have the same type (more precisely, i
 example : 2 + 2 = 5 := rfl
 ```
 
-`rfl` only accepts "literally identical after simplification". `2 + 2` simplifies to `4`, and `4` is not `5`, so it fails. Errors of this kind say: **the strength of the tool you reached for does not match the goal** — either the goal is wrong, or you need a stronger tactic.
+- `rfl` only accepts "literally identical after simplification": `2 + 2` simplifies to `4`, and `4` is not `5`, so the step fails;
+- errors of this kind say **the strength of the tool you reached for does not match the goal** — either the goal is wrong, or you need a stronger tactic.
 
 ## 1.1.7 Summary and Exercises
 

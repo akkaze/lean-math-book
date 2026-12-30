@@ -1,10 +1,15 @@
 # 7.1 离散数学
 
-离散数学研究的是一批「数得清」的对象：有限集、关系、图。它们的结构简单到可以直接写进类型，命题也大多落在两种套路里——对列表归纳，或者把有限种情况逐一拆开。这一章用 Lean 的核心库把四件事走一遍：有限集与列表、计数、鸽巢原理、关系与图。`Finset` 与 `SimpleGraph` 的完整实现都在 Mathlib 里，本章只用列表与结构自己搭最小版本；`Equivalence` 这类打包核心库已经提供。
+离散数学研究的是一批「数得清」的对象：有限集、关系、图。它们的结构简单到可以直接写进类型，命题也大多落在两种套路里——对列表归纳，或者把有限种情况逐一拆开。
+
+这一章用 Lean 的核心库把四件事走一遍：有限集与列表、计数、鸽巢原理、关系与图。`Finset` 与 `SimpleGraph` 的完整实现都在 Mathlib 里，本章只用列表与结构自己搭最小版本；`Equivalence` 这类打包核心库已经提供。
 
 ## 7.1.1 有限集与列表
 
-有限集 $S = \{a_1, \dots, a_n\}$ 只关心两件事：谁在里面，以及有没有重复。Lean 的核心库里没有 `Finset`——`#check Finset` 报 unknown identifier，它属于 Mathlib；所以本章用列表 `List α` 模拟有限集，再单独要求「无重复」。
+有限集 $S = \{a_1, \dots, a_n\}$ 只关心两件事：谁在里面，以及有没有重复。Lean 这边有两个事实要先认清：
+
+- 核心库里没有 `Finset`——`#check Finset` 报 unknown identifier，它属于 Mathlib；
+- 所以本章用列表 `List α` 模拟有限集，再单独要求「无重复」。
 
 $$
 S = \{\, a_1, \dots, a_n \,\},\qquad x \in S \iff x \in [a_1, \dots, a_n]
@@ -65,7 +70,10 @@ example : s3.mem 2 := by simp [FSet.mem, s3]
 example : ¬ s3.mem 7 := by simp [FSet.mem, s3]
 ```
 
-最后两行不能用 `decide`：`FSet.mem` 是 `def`，实例搜索不会主动展开它，`Decidable (s3.mem 2)` 合成不出来，得先用 `simp` 把定义摊开——这与 5.1 节把集合写成 `Nat → Prop` 时遇到的是同一个问题。
+最后两行不能用 `decide`：
+
+- `FSet.mem` 是 `def`，实例搜索不会主动展开它，`Decidable (s3.mem 2)` 合成不出来；
+- 得先用 `simp` 把定义摊开——这与 5.1 节把集合写成 `Nat → Prop` 时遇到的是同一个问题。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -78,7 +86,9 @@ example : ¬ s3.mem 7 := by simp [FSet.mem, s3]
 
 ## 7.1.2 计数与长度
 
-有限集的「大小」是元素个数 $|S|$，在列表上它就是 `length`。三条基本事实与集合的直觉一一对应：拼接是（不相交的）并，`map` 是改名，`filter` 是取子集。
+有限集的「大小」是元素个数 $|S|$，在列表上它就是 `length`。
+
+三条基本事实与集合的直觉一一对应：拼接是（不相交的）并，`map` 是改名，`filter` 是取子集。
 
 $$
 |\ell_1 \mathbin{+\!+} \ell_2| = |\ell_1| + |\ell_2|,\qquad
@@ -103,7 +113,8 @@ example (ys : List Nat) :
   List.length_map _
 ```
 
-三条引理的假设都只有列表本身，所以用的时候连 `intro` 都不需要，把参数交出去就行。`length_filter_le` 的形状稍有不同——它比较的是两个长度，用的时候要说明「筛掉之后不长于原表」：
+- 三条引理的假设都只有列表本身，所以用的时候连 `intro` 都不需要，把参数交出去就行；
+- `length_filter_le` 的形状稍有不同——它比较的是两个长度，用的时候要说明「筛掉之后不长于原表」。
 
 ```lean
 example (ys : List Nat) :
@@ -129,7 +140,12 @@ theorem length_filter_map_le (ys : List Nat) (f : Nat → Nat) :
   exact List.length_filter_le _ _
 ```
 
-证明只有两步：`rw [List.length_map]` 把 `map` 吃掉，剩下的就是 `length_filter_le`。顺序不能反：`length_filter_le` 只认 `filter` 在最外层，先 `exact` 就卡住了。
+证明只有两步：
+
+1. `rw [List.length_map]` 把 `map` 吃掉；
+2. 剩下的正好是 `length_filter_le`。
+
+顺序不能反：`length_filter_le` 只认 `filter` 在最外层，先 `exact` 就卡住了。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -154,9 +170,21 @@ $$
   <figcaption>图 7.1-1　鸽巢原理：4 只鸽子、3 个巢，A 与 B 各接一只，p₃ 与 p₄ 只能同巢——巢比鸽子少一个，撞车就躲不掉</figcaption>
 </figure>
 
-纸面证明走反证。假设 $f$ 在 $P$ 上单射，那么 $f(P)$ 与 $P$ 一样多，都是 $n+1$；可 $f(P)$ 落在 $H$ 里，落在 $H$ 里的集合不会比 $H$ 大，于是 $|f(P)| \le n$，两式相接得 $n+1 \le n$，矛盾。
+图里可以这样读：
 
-整段只有一句实质内容：**单射把无重复的表映成无重复的表**。Lean 里先把它单独证出来，对列表归纳——`cons` 一步要说明 $f(a)$ 不在 `map f t` 里，这正是单射加上 $a \notin t$。
+- 4 只鸽子、3 个巢，前两个巢各接一只，剩下两只只能落进同一个；
+- 巢比鸽子少一个，「每巢最多一只」这条假设撑不住。
+
+纸面证明走反证，三步：
+
+1. 假设 $f$ 在 $P$ 上单射，那么 $f(P)$ 与 $P$ 一样多，都是 $n+1$；
+2. 可 $f(P)$ 落在 $H$ 里，落在 $H$ 里的集合不会比 $H$ 大，于是 $|f(P)| \le n$；
+3. 两式相接得 $n+1 \le n$，矛盾。
+
+整段只有一句实质内容：**单射把无重复的表映成无重复的表**。Lean 里先把它单独证出来，对列表归纳：
+
+- `nil` 一支直接是 `List.nodup_nil`；
+- `cons` 一支要说明 $f(a)$ 不在 `map f t` 里，这正是单射加上 $a \notin t$。
 
 ```lean
 -- 列表上单射时，map 之后仍然无重复
@@ -182,7 +210,8 @@ theorem nodup_map_of_injOn {α β : Type} (f : α → β) {l : List α}
       exact hinj x (List.mem_cons_of_mem _ hx) y (List.mem_cons_of_mem _ hy)
 ```
 
-有了它，鸽巢的抽象版本只需一句话：如果 $f$ 把鸽子表映进巢表、且在鸽子表上单射，那么鸽子不会比巢多。核心库的 `List.Nodup.length_le_of_subset` 正好是「无重复的子表不长于原表」，只是它不需要巢表本身无重复。
+- 抽象版本只需一句话：如果 $f$ 把鸽子表映进巢表、且在鸽子表上单射，那么鸽子不会比巢多；
+- 核心库的 `List.Nodup.length_le_of_subset` 正好是「无重复的子表不长于原表」，只是它不需要巢表本身无重复。
 
 ```lean
 -- 单射意味着鸽子不比巢多
@@ -202,7 +231,11 @@ theorem length_le_of_injOn {α β : Type} (f : α → β)
   simpa [List.length_map] using h3
 ```
 
-最后取鸽子表 $P = \{0, 1, \dots, n\}$、巢表 $H = \{0, 1, \dots, n-1\}$，两者都是 `List.finRange`：巢表无重复，每个 $f(a)$ 都落在巢表里，于是 $n+1 \le n$，`omega` 收尾。
+最后取鸽子表 $P = \{0, 1, \dots, n\}$、巢表 $H = \{0, 1, \dots, n-1\}$，两者都是 `List.finRange`。代码要交的三份证据正好对上：
+
+- 鸽子表无重复：`List.nodup_finRange`；
+- 每个 $f(a)$ 都落在巢表里：`List.mem_finRange`；
+- 数出 $n+1 \le n$，交给 `omega` 收尾。
 
 ```lean
 -- 鸽巢原理：n+1 只鸽子飞进 n 个巢
@@ -223,7 +256,8 @@ theorem pigeonhole (n : Nat) (f : Fin (n + 1) → Fin n) :
   omega
 ```
 
-反设那一步不能用 `by_contra`：它与 `push_neg` 都不在核心库里（实测报 unknown tactic），只能退回 `Classical.byContradiction`，再手工把「没人撞车」翻译成单射——也就是 `intro a b hfg` 之后再来一次反证。
+- 反设那一步不能用 `by_contra`：它与 `push_neg` 都不在核心库里（实测报 unknown tactic）；
+- 只能退回 `Classical.byContradiction`，再手工把「没人撞车」翻译成单射——也就是 `intro a b hfg` 之后再来一次反证。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -269,7 +303,9 @@ theorem sameMod3_equiv : Equivalence SameMod3 := by
     exact hab.trans hbc
 ```
 
-三支分别是 `rfl`、`h.symm`、`hab.trans`。等价关系的三条性质在谓词版本里往往就是等号的性质，展开之后自动对上。具体判定要先把定义摊开，`SameMod3` 是 `def`，`decide` 不会自己展开：
+三支分别是 `rfl`、`h.symm`、`hab.trans`：等价关系的三条性质在谓词版本里往往就是等号的性质，展开之后自动对上。
+
+具体判定要先把定义摊开：`SameMod3` 是 `def`，`decide` 不会自己展开。
 
 ```lean
 example : SameMod3 7 4 := by unfold SameMod3; decide
@@ -318,7 +354,9 @@ theorem eclass_eq_iff {r : Nat → Nat → Prop} (h : Equivalence r)
 
 ## 7.1.5 图与度数
 
-简单图 $G = (V, E)$ 由顶点类型 $V$ 与边关系 $E \subseteq V \times V$ 组成，$E$ 对称且没有自环。度数 $\deg(v)$ 是与 $v$ 相邻的顶点个数，握手引理说所有度数之和等于边数的两倍。
+简单图 $G = (V, E)$ 由顶点类型 $V$ 与边关系 $E \subseteq V \times V$ 组成，$E$ 对称且没有自环。
+
+度数 $\deg(v)$ 是与 $v$ 相邻的顶点个数，握手引理说所有度数之和等于边数的两倍。
 
 $$
 \deg(v) = |\{\, w \in V \mid v \sim w \,\}|,\qquad
@@ -343,7 +381,10 @@ def degreeIn {V : Type} (vs : List V) (g : SimpleGraph V)
   (vs.filter fun w => decide (g.Adj v w)).length
 ```
 
-一条 $0 - 1 - 2$ 的路径图当例子。这里用 `abbrev` 而不是 `def`：`degreeIn` 需要 `DecidableRel g.Adj` 这个实例，`abbrev` 是 reducible 的，实例搜索才肯把 `path3.Adj` 展开成可判定的等式析取。
+一条 $0 - 1 - 2$ 的路径图当例子。这里用 `abbrev` 而不是 `def`，原因值得记住：
+
+- `degreeIn` 需要 `DecidableRel g.Adj` 这个实例；
+- `abbrev` 是 reducible 的，实例搜索才肯把 `path3.Adj` 展开成可判定的等式析取。
 
 ```lean
 -- 一条 0—1—2 的路径图
@@ -390,9 +431,14 @@ theorem degree_pair {V : Type} (g : SimpleGraph V) [DecidableRel g.Adj]
     simp [h, hba, g.loopless a, g.loopless b]
 ```
 
-两支对称：有边时两个度数都是 $1$、和是 $2$；无边时都是 $0$、和是 $0$。`simp` 带着四条假设把两处 `filter` 直接算掉，`g.loopless` 负责删掉「自己与自己」，`h` 与 `hba` 负责另一项。
+两支完全对称：
 
-顶点多于两个时，握手引理要在「顶点表 × 顶点表」上做二重计数：把所有有序对筛完之后展平成一次求和。核心库没有这一步的现成引理（`Finset.sum` 属 Mathlib），所以本章只证两点情形，一般情形留在纸面。具体的三点路径图可以直接算出总数：
+- 有边时两个度数都是 $1$、和是 $2$；无边时都是 $0$、和是 $0$；
+- `simp` 带着四条假设把两处 `filter` 直接算掉，`g.loopless` 负责删掉「自己与自己」，`h` 与 `hba` 负责另一项。
+
+顶点多于两个时，握手引理要在「顶点表 × 顶点表」上做二重计数：把所有有序对筛完之后展平成一次求和。核心库没有这一步的现成引理（`Finset.sum` 属 Mathlib），所以本章只证两点情形，一般情形留在纸面。
+
+具体的三点路径图可以直接算出总数：
 
 ```lean
 def totalDegree {V : Type} (vs : List V) (g : SimpleGraph V)

@@ -30,6 +30,9 @@ example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by
   · exact hq
 ```
 
+- `⟨hp, hq⟩` 是构造子的直接写法，一行就完毕；
+- `constructor` 版本把目标拆成两个子目标，再各用 `·` 填一个。
+
 使用它，就是取分量：
 
 ```lean
@@ -38,7 +41,8 @@ example (P Q : Prop) (h : P ∧ Q) : Q ∧ P := ⟨h.2, h.1⟩
 example (P Q : Prop) (h : P ∧ Q) : P := h.1
 ```
 
-`h.1` 与 `h.2` 是最常用的写法；`cases h with | intro hp hq => ...` 也能拆，但在只有两个分量时没必要。
+- `h.1` 与 `h.2` 是最常用的写法，直接取分量；
+- `cases h with | intro hp hq => ...` 也能拆，但在只有两个分量时没必要。
 
 ## 4.3.3 析取
 
@@ -59,7 +63,12 @@ example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
   · exact Or.inl hq
 ```
 
-`rcases h with hp | hq` 里的 `|` 就是分支。写成 `cases` 的完整形式是：
+`rcases h with hp | hq` 里的 `|` 就是分支，但两支的方向容易写反：
+
+- 左支拿到的是 `hp : P`（`Or.inl` 那一支），右支拿到的是 `hq : Q`；
+- 这里结论是反过来的 `Q ∨ P`，所以左支要用 `Or.inr`、右支要用 `Or.inl`，不能照着假设的左右顺序写。
+
+写成 `cases` 的完整形式是：
 
 ```lean
 example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
@@ -115,6 +124,10 @@ example (P Q : Prop) : ¬(P ∨ Q) → ¬P ∧ ¬Q := by
     exact h (Or.inr hq)
 ```
 
+- `intro h` 先把 `¬(P ∨ Q)` 变成假设；
+- `constructor` 把合取目标拆成 `¬P` 与 `¬Q` 两个目标；
+- 每个目标都只是 `intro` 一个假设，再把 `Or.inl`／`Or.inr` 的结果喂给 `h`。
+
 反向也需要，而且要用到「从 `False` 推出任何东西」：
 
 ```lean
@@ -125,7 +138,12 @@ example (P Q : Prop) : ¬P ∧ ¬Q → ¬(P ∨ Q) := by
   · exact hnq hq
 ```
 
-`rintro` 是 `intro` 与 `rcases` 的合并：它一次拆开合取假设，并把析取按分支处理。**在复杂的逻辑证明里，`rintro` 能省掉大量样板。**
+`rintro` 是 `intro` 与 `rcases` 的合并：
+
+- 一次拆开合取假设 `⟨hnp, hnq⟩`，拿到两个否定；
+- 再把析取 `hpq` 按分支处理，两支分别与对应的否定冲突。
+
+**在复杂的逻辑证明里，`rintro` 能省掉大量样板。**
 
 德摩根律两个方向上的纸面推理，对应到策略是：
 
@@ -147,7 +165,9 @@ example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by tauto
 example (P : Prop) : ¬(P ∧ ¬P) := by tauto
 ```
 
-它不管量词，也不管算术。**先手写，卡住了再试 `tauto`**——直接依赖它学不到东西，但在大证明里收拾边角目标很省事。
+- 它不管量词，也不管算术，只认 `∧ ∨ → ¬ ↔`；
+- **先手写，卡住了再试 `tauto`**——直接依赖它学不到东西；
+- 但在大证明里，收拾边角目标很省事。
 
 ## 4.3.7 练习
 

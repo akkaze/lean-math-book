@@ -1,6 +1,8 @@
 # 5.2 Functions and Images
 
-Chapter 5.1 turned sets into predicates, so that membership became function application. The next question is whether sets can be mapped to one another. This chapter puts "function" back into Lean's type system and looks at it once more — it is a first-class citizen, and composition, injectivity, surjectivity, images and preimages are just a few definitions gathered around it. The code still uses only the core library, so there is no `Set`; sets are always written as `Nat → Prop`.
+Chapter 5.1 turned sets into predicates, so that membership became function application. The next question is whether sets can be mapped to one another. This chapter puts "function" back into Lean's type system and looks at it once more — it is a first-class citizen, and composition, injectivity, surjectivity, images and preimages are just a few definitions gathered around it.
+
+The code still uses only the core library, so there is no `Set`; sets are always written as `Nat → Prop`.
 
 ## 5.2.1 A function is a map
 
@@ -10,7 +12,9 @@ $$
 f : \alpha \to \beta,\qquad f(a) \in \beta \quad (a \in \alpha)
 $$
 
-In Lean the right-hand side of an arrow must be a type, so $\alpha \to \beta$ is itself a type and a function is one of its values. $\mathrm{Prop}$ gets exactly the same treatment: the predicate $\alpha \to \mathrm{Prop}$ is a type too, which is where the "sets" of 5.1 come from.
+In Lean the right-hand side of an arrow must be a type, so $\alpha \to \beta$ is itself a type and a function is one of its values.
+
+$\mathrm{Prop}$ gets exactly the same treatment: the predicate $\alpha \to \mathrm{Prop}$ is a type too, which is where the "sets" of 5.1 come from.
 
 ```lean
 -- A function is a value: it takes a Nat and returns a Nat
@@ -22,7 +26,10 @@ def inc : Nat → Nat := fun n => n + 1
 #eval double 3       -- 6
 ```
 
-`double 3` has type `Nat`, and `#eval` computes it to `6`. Applying a function needs no notation at all — a space is application. What makes functions genuinely useful is β-reduction: substituting the argument into the body, which in Lean is definitional equality and `rfl` is enough:
+`double 3` has type `Nat`, and `#eval` computes it to `6`. Two things here are worth keeping:
+
+- applying a function needs no notation at all — a space is application;
+- what makes functions genuinely useful is β-reduction: substituting the argument into the body, which in Lean is definitional equality, so `rfl` is enough.
 
 ```lean
 -- β-reduction: (fun n => 2 * n) 3 unfolds to 2 * 3, then computes to 6
@@ -30,7 +37,10 @@ example : double 3 = 6 := rfl
 example : (fun n : Nat => 2 * n) 3 = 6 := rfl
 ```
 
-`double 3` is judged to be `6` because `double` is a `def` that `rfl` unfolds, and `2 * 3` then follows the recursive definition of `Nat.mul`. Neither `simp` nor `decide` is involved.
+It is judged to be `6` for exactly two reasons:
+
+- `double` is a `def`, so `rfl` unfolds it first;
+- the resulting `2 * 3` then follows the recursive definition of `Nat.mul`, which is why neither `simp` nor `decide` appears.
 
 Since a function is a value, it can be passed as an argument, returned, and written anonymously:
 
@@ -46,7 +56,10 @@ def twice (f : Nat → Nat) : Nat → Nat := fun n => f (f n)
 example : twice inc 3 = 5 := rfl
 ```
 
-That is what "first-class" means: there is no special function syntax; `def`, `fun` and `#check` treat it exactly like `Nat`. The type of `twice`, `(Nat → Nat) → Nat → Nat`, reads as "eats a function, returns a function", with arrows associating to the right by default.
+That is what "first-class" means:
+
+- there is no special function syntax; `def`, `fun` and `#check` treat a function exactly like `Nat`;
+- the type of `twice`, `(Nat → Nat) → Nat → Nat`, reads as "eats a function, returns a function", with arrows associating to the right by default.
 
 | Paper reasoning | Lean tactic |
 | --- | --- |
@@ -147,7 +160,9 @@ $$
 \mathrm{Surjective}(f) \iff \forall b,\ \exists a,\ f(a) = b
 $$
 
-`Function.Surjective` is in the core library too. `Function.Bijective` is **not**: on the 4.36 core library, `#check Function.Bijective` reports `unknown identifier`. The Mathlib version is just a same-named wrapper around "injective and surjective", so we copy a minimal definition:
+`Function.Surjective` is in the core library too. `Function.Bijective` is **not**: on the 4.36 core library, `#check Function.Bijective` reports `unknown identifier`.
+
+The Mathlib version is just a same-named wrapper around "injective and surjective", so we copy a minimal definition:
 
 ```lean
 def Bijective (f : Nat → Nat) : Prop :=
@@ -162,7 +177,10 @@ example : Function.Surjective Nat.pred := by
   exact ⟨b + 1, rfl⟩
 ```
 
-After `intro b` the goal is `∃ a, Nat.pred a = b`, so the witness is `b + 1`; `Nat.pred (b + 1)` is definitionally `b`, so the second component is `rfl`. The counterexample is more common: `n ↦ n + 1` never reaches `0`.
+- after `intro b` the goal is `∃ a, Nat.pred a = b`, so the witness is `b + 1`;
+- `Nat.pred (b + 1)` is definitionally `b`, so the second component is `rfl`.
+
+The counterexample is more common: `n ↦ n + 1` never reaches `0`.
 
 ```lean
 example : ¬ Function.Surjective (fun n : Nat => n + 1) := by
@@ -171,7 +189,9 @@ example : ¬ Function.Surjective (fun n : Nat => n + 1) := by
   exact Nat.noConfusion ha
 ```
 
-`h 0` asserts some `a` with `a + 1 = 0`; but `a + 1` is `Nat.succ a`, a different constructor from `0`, so `Nat.noConfusion` closes the goal. Bijectivity asks for both halves:
+`h 0` asserts some `a` with `a + 1 = 0`; but `a + 1` is `Nat.succ a`, a different constructor from `0`, so `Nat.noConfusion` closes the goal.
+
+Bijectivity asks for both halves:
 
 ```lean
 example : Bijective id := by
@@ -203,12 +223,17 @@ $$
 f^{-1}(T) = \{\, x \mid T(f(x)) \,\}
 $$
 
-The two directions are opposite: the image follows $f$ and pushes $S$ to the right, the preimage goes against $f$. In the predicate version no inverse is ever needed — just substitute $f(x)$ into $T$.
+The two directions are opposite: the image follows $f$ and pushes $S$ to the right, the preimage goes against $f$.
 
 <figure markdown="span">
   <img src="../assets/figures/f23-image-preimage.svg" alt="A map from set A to set B, with the predicate definitions of image and preimage">
   <figcaption>Figure 5.2-1　A map from set A to set B: the image f(S) follows f and pushes elements into B, while the preimage f⁻¹(T) only substitutes f(x) into the predicate</figcaption>
 </figure>
+
+The figure only asks you to keep the two directions apart:
+
+- the image follows $f$: to produce $y$ you must first find some $x$ in $S$ and then check $f(x) = y$;
+- the preimage goes against $f$, yet in the predicate version no inverse is ever needed — just substitute $f(x)$ into $T$.
 
 Copying the right-hand sides gives the two definitions:
 

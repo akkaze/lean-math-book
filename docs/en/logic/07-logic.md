@@ -15,7 +15,11 @@ A proof of `P → Q` is a function that takes a proof of `P` as input and return
   <figcaption>Figure 4.1-1. The two rules of implication: introduction (intro) and elimination (application)</figcaption>
 </figure>
 
-The two panels of Figure 4.1-1 are exactly these two directions: on the left, `intro h` turns $P$ into a hypothesis and backs the goal up to $Q$; on the right, either `exact h h_p` gives $Q$ outright, or `apply h` turns the goal $Q$ back into $P$.
+The two panels of Figure 4.1-1 are exactly these two directions:
+
+- left, “introduction”: `intro h` turns $P$ into a hypothesis and backs the goal up to $Q$;
+- right, “elimination”, first route: `exact h h_p` applies `h` to `h_p` and gives $Q$ outright;
+- right, “elimination”, second route: `apply h` turns the goal $Q$ back into $P$, which is then proved on its own.
 
 ## 4.1.2 The Trio: `intro`, `apply`, `exact`
 
@@ -36,7 +40,13 @@ example (P Q : Prop) : P → Q → P := by
   exact hp
 ```
 
-Here is how to remember the division of labor: `intro` adds something to the context, `apply` pushes the goal back one step, and `exact` closes it out. **Every proof of an implication is a sequence of these three moves.**
+Here is how to remember the division of labor:
+
+- `intro` adds something to the context, as in `intro hp _` in the third example;
+- `apply` pushes the goal back one step, as in the second example, where $Q$ becomes $P$;
+- `exact` closes it out, as in the single line `exact h hp` of the first example.
+
+**Every proof of an implication is a sequence of these three moves.**
 
 Notice `intro hp _` in the third example: `_` says “I will not use this hypothesis, and do not name it.” If you name both and use only one, Lean emits an unused variable warning. Correctness is unaffected, but a good proof leaves no such warnings.
 
@@ -90,6 +100,10 @@ A proof of `∀ n : ℕ, P n` is a function that, for each `n`, produces a proof
   <figcaption>Figure 4.1-2. The universal quantifier: intro picks an arbitrary element, and application plugs in a concrete value</figcaption>
 </figure>
 
+- left, “introduction”: `intro n` takes an arbitrary `n` and backs the goal up to `P n`;
+- right, “use”: `h a` applies the universal statement to a concrete `a` and yields `P a`;
+- `specialize h a` does the same thing, but replaces `h` in the context by `P a` on the spot.
+
 ```lean
 example : ∀ n : ℕ, n + 0 = n := by
   intro n
@@ -105,7 +119,10 @@ example (f : ℕ → ℕ) (h : ∀ n, f n = n + 1) : f 3 = 4 := by
   rw [h]
 ```
 
-`rw [h]` applies `h` to `3` automatically (Lean infers that the instance you need is `h 3`) and rewrites `f 3` to `3 + 1`; the remaining `3 + 1 = 4` is a definitional equality, so the rewrite closes it with `rfl`.
+This single line does two things:
+
+- `rw [h]` applies `h` to `3` automatically (Lean infers that the instance you need is `h 3`), so `f 3` becomes `3 + 1`;
+- the remaining `3 + 1 = 4` is a definitional equality, so the rewrite closes it with `rfl`.
 
 If you want to specialize `h` permanently, use `specialize`:
 
@@ -115,7 +132,10 @@ example (h : ∀ n : ℕ, n + 0 = n) : 3 + 0 = 3 := by
   exact h
 ```
 
-`specialize h 3` replaces `h` in the context with `h : 3 + 0 = 3`. In a long proof this keeps the goal state clean, but you lose the generality of `h`. Think before you do it.
+This step comes with a gain and a loss:
+
+- the gain: `specialize h 3` replaces `h` in the context by `h : 3 + 0 = 3`, which keeps the goal state clean in a long proof;
+- the loss: the generality of `h` is gone, and any other value later needs a fresh copy. Think before you do it.
 
 ## 4.1.5 Three Common Mistakes
 

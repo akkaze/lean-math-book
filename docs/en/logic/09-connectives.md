@@ -30,6 +30,9 @@ example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by
   · exact hq
 ```
 
+- `⟨hp, hq⟩` is the constructor written out; one line and you are done;
+- the `constructor` version splits the goal into two subgoals, each filled with `·`.
+
 Using one means taking a component:
 
 ```lean
@@ -38,7 +41,8 @@ example (P Q : Prop) (h : P ∧ Q) : Q ∧ P := ⟨h.2, h.1⟩
 example (P Q : Prop) (h : P ∧ Q) : P := h.1
 ```
 
-`h.1` and `h.2` are the idiomatic forms. `cases h with | intro hp hq => ...` also works, but with only two components there is no reason to bother.
+- `h.1` and `h.2` are the idiomatic forms, taking a component directly;
+- `cases h with | intro hp hq => ...` also works, but with only two components there is no reason to bother.
 
 ## 4.3.3 Disjunction
 
@@ -59,7 +63,12 @@ example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
   · exact Or.inl hq
 ```
 
-The `|` in `rcases h with hp | hq` marks the branches. The full form with `cases` is:
+The `|` in `rcases h with hp | hq` marks the branches, but the two directions are easy to get backwards:
+
+- the left branch receives `hp : P` (the `Or.inl` side), the right branch receives `hq : Q`;
+- here the conclusion is the reversed `Q ∨ P`, so the left branch needs `Or.inr` and the right branch needs `Or.inl`; do not copy the left-to-right order of the hypothesis.
+
+The full form with `cases` is:
 
 ```lean
 example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
@@ -115,6 +124,10 @@ example (P Q : Prop) : ¬(P ∨ Q) → ¬P ∧ ¬Q := by
     exact h (Or.inr hq)
 ```
 
+- `intro h` first turns `¬(P ∨ Q)` into a hypothesis;
+- `constructor` splits the conjunctive goal into the two goals `¬P` and `¬Q`;
+- each goal only needs one `intro`, after which the result of `Or.inl` or `Or.inr` is handed to `h`.
+
 The converse is needed too, and it relies on deriving anything from `False`:
 
 ```lean
@@ -125,7 +138,12 @@ example (P Q : Prop) : ¬P ∧ ¬Q → ¬(P ∨ Q) := by
   · exact hnq hq
 ```
 
-`rintro` merges `intro` and `rcases`: it unpacks a conjunctive hypothesis and splits a disjunction into branches in one move. **In intricate logic proofs, `rintro` removes a great deal of boilerplate.**
+`rintro` merges `intro` and `rcases`:
+
+- it unpacks the conjunctive hypothesis `⟨hnp, hnq⟩`, giving both negations at once;
+- it then splits the disjunction `hpq` into branches, each clashing with its own negation.
+
+**In intricate logic proofs, `rintro` removes a great deal of boilerplate.**
 
 The paper reasoning of the two directions of De Morgan's law maps onto these moves:
 
@@ -147,7 +165,9 @@ example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by tauto
 example (P : Prop) : ¬(P ∧ ¬P) := by tauto
 ```
 
-It knows nothing about quantifiers or arithmetic. **Write the proof by hand first, and try `tauto` only when you get stuck**—leaning on it teaches you nothing, though it is convenient for sweeping up side goals in a large proof.
+- it knows nothing about quantifiers or arithmetic, only `∧ ∨ → ¬ ↔`;
+- **write the proof by hand first, and try `tauto` only when you get stuck**—leaning on it teaches you nothing;
+- it is nevertheless convenient for sweeping up side goals in a large proof.
 
 ## 4.3.7 Exercises
 

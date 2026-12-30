@@ -1,6 +1,8 @@
 # 1.2 Types, Definitions, and Proofs
 
-There is only one kind of thing in Lean: the term. Every term has a type. A definition gives a term a name; a theorem is a term whose type is a proposition; a proof is that term, built. This chapter takes that sentence apart, and every chapter after it is an application of it.
+There is only one kind of thing in Lean: the term. Every term has a type. A definition gives a term a name; a theorem is a term whose type is a proposition; a proof is that term, built.
+
+This chapter takes that sentence apart, and every chapter after it is an application of it.
 
 ## 1.2.1 Every Term Has a Type
 
@@ -26,7 +28,10 @@ and read as "$x$ is a value of type $T$". A few basic types look like this:
 #check (2 + 2 = 4)  -- 2 + 2 = 4 : Prop
 ```
 
-Note the last line: the type of `2 + 2 = 4` is `Prop`, which is to say **a proposition is itself a type**. This is not an analogy; it is Lean's literal definition.
+The last line is the one to look at:
+
+- the type of `2 + 2 = 4` is `Prop`, which is to say **a proposition is itself a type**;
+- this is not an analogy but Lean's literal definition: whatever stands right of the colon is the type.
 
 ## 1.2.2 Prop and Type
 
@@ -37,7 +42,11 @@ Lean's types come in two layers:
 | `Prop` | `2 + 2 = 4`, `∀ n, n + 0 = n` | proofs |
 | `Type` | `Nat`, `String`, `Point` | data |
 
-Why give propositions a layer of their own? Because it buys proof irrelevance: Lean treats any two proofs $p, q$ of one proposition $P$ as interchangeable ($p = q$), so proofs need not be kept at runtime and play no part in computation. That one design decision lets Lean both do mathematics and compile programs that really run.
+Why give propositions a layer of their own? Because it buys proof irrelevance:
+
+- Lean treats any two proofs $p, q$ of one proposition $P$ as interchangeable ($p = q$);
+- so proofs need not be kept at runtime and play no part in computation;
+- that one design decision lets Lean both do mathematics and compile programs that really run.
 
 In practice you need to remember one thing: **writing `def` builds data, writing `theorem` builds a proof**, and syntactically the two are the same thing.
 
@@ -49,6 +58,9 @@ The simplest case is naming a value:
 def answer : Nat := 42
 def greeting : String := "你好，Lean"
 ```
+
+- the type goes after the colon and the value right of `:=`; both lines only name a value;
+- so `#check answer` reports `Nat` and `#check greeting` reports `String`, and the type is visible at once.
 
 You can also define functions. The two forms below are completely equivalent, and the first is more common:
 
@@ -74,7 +86,10 @@ Two points are worth noting:
   <figcaption>Figure 1.2-1. The natural numbers are zero and succ stacked finitely many times</figcaption>
 </figure>
 
-Figure 1.2-1 draws exactly these two rules: start from $0$ and take successors, and every natural number is a term built by finitely many stackings.
+Figure 1.2-1 draws exactly these two rules:
+
+- start from $0$ and take successors repeatedly, and you get $1, 2, 3, \dots$;
+- every natural number is a term built by finitely many stackings; there is no "infinitely long number".
 
 Define an inductive type yourself and the mechanism becomes visible:
 
@@ -95,6 +110,9 @@ def Color.name : Color → String
 
 #eval Color.name .green   -- "绿"
 ```
+
+- a form like `.red` is a pattern, and whatever follows `=>` is the value for that branch; the three branches cover the three constructors;
+- `#eval Color.name .green` gives `"绿"`, so matching picks the branch by constructor, never by position.
 
 Pattern matching can also recurse on numbers. The function below uses `n + 1` as a pattern; Lean works out for itself that the recursion is structural and accepts the definition:
 
@@ -126,7 +144,9 @@ def p : Point := { x := 3, y := -1 }
 #check origin    -- origin : Point
 ```
 
-`⟨0, 0⟩` is the anonymous constructor, filling the fields in order; `{ x := 3, y := -1 }` names them, which is clearer when there are many. Fields are read with `p.x`, which in Lean is just a function `Point.x : Point → Int`.
+- `⟨0, 0⟩` is the anonymous constructor, filling the fields in order;
+- `{ x := 3, y := -1 }` names them, which is clearer when there are many;
+- fields are read with `p.x`, which in Lean is just a function `Point.x : Point → Int`.
 
 Structures come back in Chapter 3.3 — there we care not about how data is stored but about how axioms are packaged. For now, remembering the syntax is enough.
 
@@ -139,7 +159,9 @@ Now to the point. Proving a proposition means constructing a term of that type. 
   <figcaption>Figure 1.2-2. The goal state: hypotheses above, the goal to be proved below</figcaption>
 </figure>
 
-Put the cursor after `by` and the editor shows a panel like Figure 1.2-2. Every tactic does one thing: **change that panel**, either by consuming a hypothesis or by replacing the goal.
+- put the cursor after `by` and the editor unfolds a panel like Figure 1.2-2;
+- the hypotheses (the context) sit above, the goal to be proved below;
+- every tactic does one thing: **change that panel**, either by consuming a hypothesis or by replacing the goal.
 
 ### Giving the term directly with `exact`
 
@@ -150,7 +172,8 @@ example (P Q : Prop) (h : P → Q) (hp : P) : Q := by
   exact h hp
 ```
 
-Here `h hp` applies `h` to `hp`, producing a term of type `Q`. Dropping `by` and writing `:= h hp` is exactly the same — tactic mode only lets you go step by step.
+- `h hp` applies `h` to `hp`, producing a term of type `Q`;
+- dropping `by` and writing `:= h hp` is exactly the same; tactic mode only lets you go step by step.
 
 ### Pushing the goal back with `apply`
 
@@ -162,7 +185,8 @@ example (P Q : Prop) (h : P → Q) (hp : P) : Q := by
   exact hp
 ```
 
-After `apply h` the goal changes from `Q` to `P`. This is the most common move in mathematics: reduce the conclusion to something known.
+- after `apply h` the goal changes from `Q` to `P`;
+- this is the most common move in mathematics: reduce the conclusion to something known.
 
 ### Splitting an implication with `intro`
 

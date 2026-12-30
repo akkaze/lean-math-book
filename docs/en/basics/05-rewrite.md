@@ -18,7 +18,8 @@ example (x : ℕ) : x + 0 = x := by
   rw [Nat.add_zero]
 ```
 
-`rw [Nat.add_zero]` finds the part of the goal that matches `?n + 0`, replaces it with `?n`, and the goal becomes `x = x`, which closes automatically.
+- `rw [Nat.add_zero]` finds the part of the goal that matches `?n + 0` and replaces it with `?n`;
+- the goal becomes `x = x`, and since both sides are literal, it closes automatically.
 
 Rewriting also works on hypotheses:
 
@@ -28,7 +29,8 @@ example (a b : ℕ) (h : a + 0 = b) : a = b := by
   exact h
 ```
 
-`at h` means "change only hypothesis `h`, leave the goal alone". That use is especially common when you want to tidy up your assumptions first and decide on a route afterward.
+- `at h` means "change only hypothesis `h`, leave the goal alone";
+- that use is especially common when you want to tidy up your assumptions first and decide on a route afterward.
 
 ## 3.2.2 Direction and Repeated Rewriting
 
@@ -46,7 +48,8 @@ example (a b : ℕ) : a + 0 + b = a + b := by
   rw [Nat.add_zero]
 ```
 
-Note that by default `rw` rewrites only the **first match**. If the goal contains several `x + 0`, write `rw [Nat.add_zero, Nat.add_zero]`, or just use `simp` and let it rewrite repeatedly.
+- note that by default `rw` rewrites only the **first match**;
+- if the goal contains several `x + 0`, write `rw [Nat.add_zero, Nat.add_zero]`, or just use `simp` and let it rewrite repeatedly.
 
 !!! note "Division of Labor Between rw and simp"
 
@@ -61,6 +64,9 @@ example (a b : ℕ) : a + b = b + a := by
   exact Nat.add_comm a b
 ```
 
+- `Nat.add_comm a b` has exactly the type `a + b = b + a`, identical to the goal;
+- so `exact` finishes in one step, with no `apply` and no subgoals to take apart.
+
 If the theorem's conclusion is more general than the goal, use `apply` to swap the goal out (Figure 3.2-2):
 
 <figure markdown="span">
@@ -74,7 +80,8 @@ example (P Q : Prop) (h : P → Q) (hp : P) : Q := by
   exact hp
 ```
 
-The rule for `apply` is: **match the theorem's conclusion against the current goal, and turn the theorem's premises into the new goals**. If the theorem has several premises you get several subgoals at once; handle them in bulleted blocks with `·`:
+- the rule for `apply` is: **match the theorem's conclusion against the current goal, and turn the theorem's premises into the new goals**;
+- if the theorem has several premises you get several subgoals at once; handle them in bulleted blocks with `·`:
 
 ```lean
 example (a b c : ℕ) (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
@@ -82,6 +89,9 @@ example (a b c : ℕ) (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
   · exact h₁
   · exact h₂
 ```
+
+- `apply le_trans` turns the goal `a ≤ c` into two premises, `a ≤ b` and `b ≤ c`;
+- each `·` opens a block that handles only the subgoal in front of it, the first with `h₁`, the second with `h₂`.
 
 ## 3.2.4 `have` and `show`: Writing a Proof in Paragraphs
 
@@ -92,6 +102,9 @@ example (a b c : ℕ) (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
   have h : a ≤ b := h₁
   exact le_trans h h₂
 ```
+
+- `have h : a ≤ b := h₁` declares a local fact, and the right of `:=` must supply its proof;
+- once declared, `h` joins the context, and `exact le_trans h h₂` can use it like any hypothesis.
 
 The more common use is "compute the intermediate value first, then plug it in":
 
@@ -140,7 +153,9 @@ example (x y : ℝ) : (x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2 := by ring
 example (x : ℝ) : 0 < x ^ 2 + 1 := by positivity
 ```
 
-These tactics are not universal provers: `linarith` knows nothing about multiplication, `ring` knows nothing about inequalities, `positivity` knows nothing about subtraction. **Classify the goal first, then pick the tactic** — far faster than guessing.
+- the five lines above follow the table in order: the first two are `linarith`, then `omega`, `ring`, and `positivity`;
+- these tactics are not universal provers: `linarith` knows nothing about multiplication, `ring` knows nothing about inequalities, `positivity` knows nothing about subtraction;
+- so **classify the goal first, then pick the tactic** — far faster than guessing.
 
 ## 3.2.6 A Full Collaboration
 
@@ -155,7 +170,8 @@ example (n : ℕ) (h : n + 1 = 5) : n = 4 := by
   omega
 ```
 
-The first one really only needs a single `linarith`; the `have` is there to show structure. The second shows what makes `omega` convenient on the naturals — it knows `+ 1` cannot overflow, and it does not choke on subtraction in `ℕ` the way `linarith` does.
+- the first one really only needs a single `linarith`; the `have` is there to show structure;
+- the second shows what makes `omega` convenient on the naturals: it knows `+ 1` cannot overflow, and it does not choke on subtraction in `ℕ` the way `linarith` does.
 
 Written out line by line, the paper reasoning of these two proofs is:
 

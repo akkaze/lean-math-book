@@ -1,6 +1,8 @@
 # 9.1 Groups and Rings
 
-Chapter 3.3 already used groups as a demonstration of type classes, with the emphasis on how to write the structure. This chapter replaces the demonstration with the real content: the group axioms, subgroups, homomorphisms, and the first isomorphism theorem that ties the three together. It builds on the type class material of Chapter 3.3.
+Chapter 3.3 already used groups as a demonstration of type classes, with the emphasis on how to write the structure.
+
+This chapter replaces the demonstration with the real content: the group axioms, subgroups, homomorphisms, and the first isomorphism theorem that ties the three together. It builds on the type class material of Chapter 3.3.
 
 !!! note "Work in progress"
 
@@ -16,7 +18,9 @@ A group is a set with a multiplication, an identity, and inverses, subject to as
 
 ## 9.1.2 Subgroups and Cosets
 
-A subgroup is a nonempty subset closed under multiplication and inverses; the cheaper equivalent criterion is "$a b^{-1} \in H$ for all $a, b \in H$". Cosets cut a group into blocks of equal size, which yields Lagrange's theorem: the order of a subgroup divides the order of the group.
+A subgroup is a nonempty subset closed under multiplication and inverses; the cheaper equivalent criterion is "$a b^{-1} \in H$ for all $a, b \in H$".
+
+Cosets cut a group into blocks of equal size, which yields Lagrange's theorem: the order of a subgroup divides the order of the group.
 
 - The definition of `Subgroup`, and the habit of unfolding membership with `Subgroup.mem`;
 - Left cosets, the quotient set $G/H$, and the index $[G : H]$;
@@ -30,7 +34,9 @@ A homomorphism is a map that preserves multiplication. Its kernel is a normal su
 - Kernels, images, normal subgroups, and how they contain one another;
 - The statement and proof route of the first isomorphism theorem $G/\ker\varphi \cong \operatorname{im}\varphi$: build the map, then prove well-definedness, injectivity, and surjectivity.
 
-Once groups are in place, a ring is just an additive group with a multiplication stacked on top, and a field is a ring where division is almost always available. The next three sections set out the three layers and explain why a quotient ring must be taken by an ideal rather than by an arbitrary subring.
+Once groups are in place, a ring is just an additive group with a multiplication stacked on top, and a field is a ring where division is almost always available.
+
+The next three sections set out the three layers and explain why a quotient ring must be taken by an ideal rather than by an arbitrary subring.
 
 ## 9.1.4 Rings and Commutative Rings
 
@@ -50,7 +56,9 @@ You cannot quotient a ring by an arbitrary subring: you must quotient by an addi
 
 ## 9.1.6 Fields and Field Extensions
 
-A field is a commutative ring in which every nonzero element is invertible. With it, $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$, and the finite fields all enter the same language, and the linear algebra and Galois theory that come later start from here.
+A field is a commutative ring in which every nonzero element is invertible.
+
+With it, $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$, and the finite fields all enter the same language, and the linear algebra and Galois theory that come later start from here.
 
 - The definition of `Field`, and where `div` and `inv` come from in Lean;
 - Prime fields, characteristic, and the finite fields $\mathbb{F}_p$ as examples;

@@ -60,7 +60,9 @@ Translating a mathematical statement into Lean is essentially a dictionary swap 
 | not $P$ | `¬P`, that is `P → False` | derives a contradiction from `P` |
 | $P$ if and only if $Q$ | `P ↔ Q` | a pair of functions, each deriving the other |
 
-This table is the heart of the book. It explains why Chapter 1.2 insisted that every term has a type: **a proof is a term**, and a proposition is that term's type. The correspondence is called the Curry–Howard correspondence. You do not need to remember the name; you only need to get used to "proving an implication = writing a function".
+This table is the heart of the book. It explains why Chapter 1.2 insisted that every term has a type: **a proof is a term**, and a proposition is that term's type.
+
+The correspondence is called the Curry–Howard correspondence. You do not need to remember the name; you only need to get used to "proving an implication = writing a function".
 
 ## 2.1.4 Translating a Sentence into a Proposition
 
@@ -83,7 +85,11 @@ example : ∀ x : ℝ, x ^ 2 = 2 → x ≠ 0 := by
   norm_num at hx
 ```
 
-Note that `≠` is just `¬ (x = 0)`, that is, `x = 0 → False`. So after `intro x hx` the context holds `x : ℝ` and `hx : x ^ 2 = 2`, and the goal is `x ≠ 0`; one more `intro h` gives you `h : x = 0`, with goal `False`.
+There are three steps here:
+
+- `≠` is just `¬ (x = 0)`, that is, `x = 0 → False`;
+- after `intro x hx` the context holds `x : ℝ` and `hx : x ^ 2 = 2`, and the goal is `x ≠ 0`;
+- one more `intro h` gives you `h : x = 0`, with goal `False`.
 
 This peeling, one layer at a time, is exactly how paper prose turns into a goal state. **The translation is not finished in one shot; it reveals itself step by step inside `intro`.** Laid out in two columns, the translation and the proof look like this:
 
@@ -119,7 +125,10 @@ example (a b : ℕ) (h : a = b) : a + 1 = b + 1 := by
   rw [h]
 ```
 
-`rw [h]` replaces `a` with `b` in the goal (or the other way around), the goal becomes `b + 1 = b + 1`, and it closes automatically. Rewriting is the subject of Chapter 3.2; for now, just get the feel of it.
+- `rw [h]` replaces `a` with `b` in the goal (or the other way around), so the goal becomes `b + 1 = b + 1`;
+- with both sides identical, the goal closes automatically.
+
+Rewriting is the subject of Chapter 3.2; for now, just get the feel of it.
 
 The paper reasoning behind these two theorems reads as:
 
@@ -155,7 +164,11 @@ By now you have the minimal toolkit for every chapter that follows. The chapters
   <figcaption>Figure 2.1-1. Division of labor across the first four parts: foundations, translation, calculation, logic</figcaption>
 </figure>
 
-The recommended way to read is **straight down one vertical line**: the computation of Chapter 3.1 gets used in the rewriting of Chapter 3.2 and the type classes of Chapter 3.3, the universal quantifiers of Chapter 4.1 reappear in the convergence proof of Chapter 4.4, and that convergence proof puts every earlier chapter to work.
+The recommended way to read is **straight down one vertical line**:
+
+- the computation of Chapter 3.1 gets used in the rewriting of Chapter 3.2 and the type classes of Chapter 3.3;
+- the universal quantifiers of Chapter 4.1 reappear in the convergence proof of Chapter 4.4;
+- and that convergence proof puts every earlier chapter to work.
 
 ## 2.1.8 Exercises
 

@@ -1,6 +1,8 @@
 # 4.2 Existence and Negation
 
-Chapter 4.1 reduced “if … then …” and “for every …” to functions; this chapter handles the other two structures that show up everywhere: existence and negation. An existential statement asks you to produce something; a negated statement asks you to derive a contradiction from a hypothesis. They look different, but they share one skeleton: supply a witness, or destroy a hypothesis.
+Chapter 4.1 reduced “if … then …” and “for every …” to functions; this chapter handles the other two structures that show up everywhere: existence and negation.
+
+An existential statement asks you to produce something; a negated statement asks you to derive a contradiction from a hypothesis. They look different, but they share one skeleton: supply a witness, or destroy a hypothesis.
 
 ## 4.2.1 Proving an Existential: Supply a Witness
 
@@ -10,6 +12,9 @@ To prove `∃ n, P n` there is only one way: produce a concrete `n` and then pro
   <img src="../assets/figures/f12-exists.svg" alt="Introduction and use of the existential quantifier">
   <figcaption>Figure 4.2-1. To prove an existential, supply a witness; to use one, extract the witness</figcaption>
 </figure>
+
+- left, “prove”: starting from the goal `∃ n, P n`, `use 6` supplies the witness and the goal becomes `6 > 5`;
+- right, “use”: a hypothesis `h : ∃ n, P n` is split by `obtain` into a witness and its property.
 
 ```lean
 example : ∃ n : ℕ, n > 5 := by
@@ -23,7 +28,8 @@ After `use`, the goal changes from `∃ n, n > 5` to `6 > 5`. You can also build
 example : ∃ n : ℕ, n ^ 2 = 49 := ⟨7, by norm_num⟩
 ```
 
-The two are equivalent. `⟨7, by norm_num⟩` reveals the nature of the existential type: it is a **dependent pair**, whose first component is the witness and whose second component is a proof about that witness.
+- the two are equivalent: `use` goes step by step, `⟨7, by norm_num⟩` does it in one shot;
+- `⟨7, by norm_num⟩` reveals the nature of the existential type: it is a **dependent pair**, whose first component is the witness and whose second component is a proof about that witness.
 
 A witness need not be a literal; it can be computed:
 
@@ -32,6 +38,9 @@ example (a : ℕ) : ∃ n : ℕ, n > a := by
   use a + 1
   omega
 ```
+
+- `use a + 1`: `use` substitutes the witness into the goal, leaving `a + 1 > a`;
+- `omega`: the remaining goal `a + 1 > a` is pure arithmetic, so hand it over.
 
 ## 4.2.2 Using an Existential: `obtain` and `rcases`
 
@@ -43,7 +52,9 @@ example (h : ∃ n : ℕ, n > 100) : ∃ m : ℕ, m > 50 := by
   exact ⟨n, by omega⟩
 ```
 
-After `obtain ⟨n, hn⟩ := h`, the context gains `n : ℕ` and `hn : n > 100`, and `h` is gone. `rcases` does the same thing with different syntax:
+- after `obtain ⟨n, hn⟩ := h`, the context gains `n : ℕ` and `hn : n > 100`;
+- the original `h` is gone, so from now on only `n` and `hn` are available;
+- `rcases h with ⟨n, hn⟩` does the same thing with different syntax.
 
 ```lean
 example (h : ∃ n : ℕ, n > 100) : ∃ m : ℕ, m > 50 := by
@@ -51,7 +62,10 @@ example (h : ∃ n : ℕ, n > 100) : ∃ m : ℕ, m > 50 := by
   exact ⟨n, by omega⟩
 ```
 
-The two are interchangeable. By convention: **`obtain` reads like “take out”, while `rcases` is more compact when you have several hypotheses to unpack** (`rcases h₁ with ⟨a, ha⟩; rcases h₂ with ⟨b, hb⟩` can be merged onto one line).
+The two are interchangeable; by convention:
+
+- **`obtain` reads like “take out”**, and is the most natural when you unpack one hypothesis;
+- **`rcases` is more compact when you have several hypotheses to unpack** (`rcases h₁ with ⟨a, ha⟩; rcases h₂ with ⟨b, hb⟩` can be merged onto one line).
 
 ## 4.2.3 Negation Is an Implication
 
@@ -61,6 +75,10 @@ The two are interchangeable. By convention: **`obtain` reads like “take out”
   <img src="../assets/figures/f13-neg.svg" alt="The definition of negation and its two uses">
   <figcaption>Figure 4.2-2. ¬P unfolds to P → ⊥: proving it means assuming P, using it means supplying P</figcaption>
 </figure>
+
+- top: `¬P` is just `P → False`; the symbol changes, the rules do not;
+- lower left, “prove”: `intro h` puts `P` into the context and the goal becomes `False`;
+- lower right, “use”: hand the proof of `P` to it, get `False`, then finish with `exfalso`.
 
 ```lean
 example : ¬ (0 = 1) := by

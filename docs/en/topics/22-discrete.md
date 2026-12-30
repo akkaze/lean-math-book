@@ -1,10 +1,15 @@
 # 7.1 Discrete Mathematics
 
-Discrete mathematics studies objects that can be counted one by one: finite sets, relations, graphs. Their structure is simple enough to live directly in types, and most proofs follow one of two patterns—induction on a list, or splitting finitely many cases. This chapter walks through four topics with Lean's core library: finite sets and lists, counting, the pigeonhole principle, relations and graphs. The full implementations of `Finset` and `SimpleGraph` live in Mathlib, so we build minimal versions out of lists and structures, while `Equivalence` and its packaging are already in core.
+Discrete mathematics studies objects that can be counted one by one: finite sets, relations, graphs. Their structure is simple enough to live directly in types, and most proofs follow one of two patterns—induction on a list, or splitting finitely many cases.
+
+This chapter walks through four topics with Lean's core library: finite sets and lists, counting, the pigeonhole principle, relations and graphs. The full implementations of `Finset` and `SimpleGraph` live in Mathlib, so we build minimal versions out of lists and structures, while `Equivalence` and its packaging are already in core.
 
 ## 7.1.1 Finite Sets and Lists
 
-A finite set $S = \{a_1, \dots, a_n\}$ only cares about two things: who is in it, and whether anything repeats. Lean's core library has no `Finset`—`#check Finset` reports unknown identifier, since it belongs to Mathlib. So we model finite sets with lists `List α` and demand "no duplicates" separately.
+A finite set $S = \{a_1, \dots, a_n\}$ only cares about two things: who is in it, and whether anything repeats. Two facts about Lean have to be settled first:
+
+- the core library has no `Finset`—`#check Finset` reports unknown identifier, since it belongs to Mathlib;
+- so we model finite sets with lists `List α` and demand "no duplicates" separately.
 
 $$
 S = \{\, a_1, \dots, a_n \,\},\qquad x \in S \iff x \in [a_1, \dots, a_n]
@@ -65,7 +70,10 @@ example : s3.mem 2 := by simp [FSet.mem, s3]
 example : ¬ s3.mem 7 := by simp [FSet.mem, s3]
 ```
 
-The last two lines cannot use `decide`: `FSet.mem` is a `def`, instance search will not unfold it, and `Decidable (s3.mem 2)` cannot be synthesized. Unfolding with `simp` first is required—the same issue that section 5.1 hit when sets were written as `Nat → Prop`.
+The last two lines cannot use `decide`:
+
+- `FSet.mem` is a `def`, instance search will not unfold it, and `Decidable (s3.mem 2)` cannot be synthesized;
+- unfolding with `simp` first is required—the same issue that section 5.1 hit when sets were written as `Nat → Prop`.
 
 | On paper | Lean tactic |
 | --- | --- |
@@ -78,7 +86,9 @@ The last two lines cannot use `decide`: `FSet.mem` is a `def`, instance search w
 
 ## 7.1.2 Counting and Length
 
-The "size" of a finite set is its element count $|S|$, which is `length` on a list. Three basic facts mirror set intuition: concatenation is a (disjoint) union, `map` is a renaming, and `filter` takes a subset.
+The "size" of a finite set is its element count $|S|$, which is `length` on a list.
+
+Three basic facts mirror set intuition: concatenation is a (disjoint) union, `map` is a renaming, and `filter` takes a subset.
 
 $$
 |\ell_1 \mathbin{+\!+} \ell_2| = |\ell_1| + |\ell_2|,\qquad
@@ -103,7 +113,8 @@ example (ys : List Nat) :
   List.length_map _
 ```
 
-None of these lemmas assume anything beyond the lists themselves, so using one needs no `intro` at all—just hand over the arguments. `length_filter_le` has a slightly different shape: it compares two lengths, so the proof must say "filtering leaves a shorter list":
+- none of these lemmas assume anything beyond the lists themselves, so using one needs no `intro` at all—just hand over the arguments;
+- `length_filter_le` has a slightly different shape: it compares two lengths, so the proof must say "filtering leaves a shorter list".
 
 ```lean
 example (ys : List Nat) :
@@ -129,7 +140,12 @@ theorem length_filter_map_le (ys : List Nat) (f : Nat → Nat) :
   exact List.length_filter_le _ _
 ```
 
-The proof is two steps: `rw [List.length_map]` cancels the `map`, and what remains is `length_filter_le`. The order matters: `length_filter_le` only applies with `filter` on the outside, so an `exact` first would get stuck.
+The proof has two steps:
+
+1. `rw [List.length_map]` cancels the `map`;
+2. what remains is exactly `length_filter_le`.
+
+The order matters: `length_filter_le` only applies with `filter` on the outside, so an `exact` first would get stuck.
 
 | On paper | Lean tactic |
 | --- | --- |
@@ -154,9 +170,21 @@ $$
   <figcaption>Figure 7.1-1　The pigeonhole principle: with four pigeons and three holes, A and B take one each, so p₃ and p₄ share a hole—one hole fewer than pigeons makes a collision unavoidable</figcaption>
 </figure>
 
-The paper proof is by contradiction. Suppose $f$ is injective on $P$; then $f(P)$ has as many elements as $P$, namely $n+1$. But $f(P)$ lies inside $H$, and a set inside $H$ is never larger than $H$, so $|f(P)| \le n$. Combining the two gives $n+1 \le n$, a contradiction.
+The figure can be read in two lines:
 
-The whole argument rests on one substantive sentence: **an injective map sends a duplicate-free list to a duplicate-free list**. In Lean we prove that separately first, by induction on the list—the `cons` step must show $f(a)$ is absent from `map f t`, which is injectivity plus $a \notin t$.
+- four pigeons and three holes: the first two holes take one each, so the remaining two must share one;
+- with one hole fewer than pigeons, the assumption "at most one pigeon per hole" cannot hold.
+
+The paper proof is by contradiction, in three steps:
+
+1. suppose $f$ is injective on $P$; then $f(P)$ has as many elements as $P$, namely $n+1$;
+2. but $f(P)$ lies inside $H$, and a set inside $H$ is never larger than $H$, so $|f(P)| \le n$;
+3. combining the two gives $n+1 \le n$, a contradiction.
+
+The whole argument rests on one substantive sentence: **an injective map sends a duplicate-free list to a duplicate-free list**. In Lean we prove that separately first, by induction on the list:
+
+- the `nil` branch is just `List.nodup_nil`;
+- the `cons` step must show $f(a)$ is absent from `map f t`, which is injectivity plus $a \notin t$.
 
 ```lean
 -- Injectivity on a list keeps map duplicate-free
@@ -182,7 +210,8 @@ theorem nodup_map_of_injOn {α β : Type} (f : α → β) {l : List α}
       exact hinj x (List.mem_cons_of_mem _ hx) y (List.mem_cons_of_mem _ hy)
 ```
 
-With it, the abstract pigeonhole statement is a single sentence: if $f$ maps the pigeon list into the hole list and is injective on the pigeon list, there are no more pigeons than holes. The core lemma `List.Nodup.length_le_of_subset` says exactly that a duplicate-free sublist is no longer than its container—and it does not even need the container to be duplicate-free.
+- the abstract statement is a single sentence: if $f$ maps the pigeon list into the hole list and is injective on the pigeon list, there are no more pigeons than holes;
+- the core lemma `List.Nodup.length_le_of_subset` says exactly that a duplicate-free sublist is no longer than its container—and it does not even need the container to be duplicate-free.
 
 ```lean
 -- Injectivity means no more pigeons than holes
@@ -202,7 +231,11 @@ theorem length_le_of_injOn {α β : Type} (f : α → β)
   simpa [List.length_map] using h3
 ```
 
-Finally take the pigeon list $P = \{0, 1, \dots, n\}$ and the hole list $H = \{0, 1, \dots, n-1\}$, both as `List.finRange`: the holes are duplicate-free, every $f(a)$ lands in them, hence $n+1 \le n$ and `omega` finishes.
+Finally take the pigeon list $P = \{0, 1, \dots, n\}$ and the hole list $H = \{0, 1, \dots, n-1\}$, both as `List.finRange`. The three pieces of evidence the code must supply line up:
+
+- the pigeon list is duplicate-free: `List.nodup_finRange`;
+- every $f(a)$ lands in the holes: `List.mem_finRange`;
+- counting gives $n+1 \le n$, and `omega` finishes.
 
 ```lean
 -- Pigeonhole: n+1 pigeons into n holes
@@ -223,7 +256,8 @@ theorem pigeonhole (n : Nat) (f : Fin (n + 1) → Fin n) :
   omega
 ```
 
-The assumption step cannot use `by_contra`: like `push_neg`, it is absent from the core library (measured: unknown tactic), so we fall back to `Classical.byContradiction` and translate "nobody collides" into injectivity by hand—an `intro a b hfg` followed by a second contradiction.
+- the assumption step cannot use `by_contra`: like `push_neg`, it is absent from the core library (measured: unknown tactic);
+- so we fall back to `Classical.byContradiction` and translate "nobody collides" into injectivity by hand—an `intro a b hfg` followed by a second contradiction.
 
 | On paper | Lean tactic |
 | --- | --- |
@@ -269,7 +303,9 @@ theorem sameMod3_equiv : Equivalence SameMod3 := by
     exact hab.trans hbc
 ```
 
-The three branches are `rfl`, `h.symm` and `hab.trans`. In the predicate version the three laws are usually just the laws of equality, so they line up after unfolding. A concrete check has to unfold the definition first, because `SameMod3` is a `def` and `decide` will not unfold it:
+The three branches are `rfl`, `h.symm` and `hab.trans`: in the predicate version the three laws are usually just the laws of equality, so they line up after unfolding.
+
+A concrete check has to unfold the definition first, because `SameMod3` is a `def` and `decide` will not unfold it.
 
 ```lean
 example : SameMod3 7 4 := by unfold SameMod3; decide
@@ -318,7 +354,9 @@ The forward direction only uses $b \in [b]$: rewriting the equality $[a] = [b]$ 
 
 ## 7.1.5 Graphs and Degrees
 
-A simple graph $G = (V, E)$ consists of a vertex type $V$ and an edge relation $E \subseteq V \times V$ that is symmetric and loop-free. The degree $\deg(v)$ counts the neighbours of $v$, and the handshake lemma says all degrees sum to twice the number of edges.
+A simple graph $G = (V, E)$ consists of a vertex type $V$ and an edge relation $E \subseteq V \times V$ that is symmetric and loop-free.
+
+The degree $\deg(v)$ counts the neighbours of $v$, and the handshake lemma says all degrees sum to twice the number of edges.
 
 $$
 \deg(v) = |\{\, w \in V \mid v \sim w \,\}|,\qquad
@@ -343,7 +381,10 @@ def degreeIn {V : Type} (vs : List V) (g : SimpleGraph V)
   (vs.filter fun w => decide (g.Adj v w)).length
 ```
 
-A path graph on $0 - 1 - 2$ serves as the example. It uses `abbrev` rather than `def`: `degreeIn` needs the instance `DecidableRel g.Adj`, and since `abbrev` is reducible, only then will instance search unfold `path3.Adj` into a decidable disjunction of equalities.
+A path graph on $0 - 1 - 2$ serves as the example. It uses `abbrev` rather than `def`, and the reason is worth remembering:
+
+- `degreeIn` needs the instance `DecidableRel g.Adj`;
+- since `abbrev` is reducible, only then will instance search unfold `path3.Adj` into a decidable disjunction of equalities.
 
 ```lean
 -- A path graph 0—1—2
@@ -390,9 +431,14 @@ theorem degree_pair {V : Type} (g : SimpleGraph V) [DecidableRel g.Adj]
     simp [h, hba, g.loopless a, g.loopless b]
 ```
 
-The two branches mirror each other: with an edge both degrees are $1$ and the sum is $2$; without one both are $0$ and the sum is $0$. `simp` uses the four hypotheses to evaluate both `filter`s—`g.loopless` removes the self term, while `h` and `hba` handle the other one.
+The two branches mirror each other:
 
-With more than two vertices the handshake lemma needs double counting over "vertex list × vertex list": filter all ordered pairs and then flatten them into a single sum. The core library has no ready-made lemma for that step (`Finset.sum` is Mathlib), so this chapter proves only the two-vertex case and leaves the general statement on paper. A concrete three-vertex path graph can be evaluated directly:
+- with an edge both degrees are $1$ and the sum is $2$; without one both are $0$ and the sum is $0$;
+- `simp` uses the four hypotheses to evaluate both `filter`s—`g.loopless` removes the self term, while `h` and `hba` handle the other one.
+
+With more than two vertices the handshake lemma needs double counting over "vertex list × vertex list": filter all ordered pairs and then flatten them into a single sum. The core library has no ready-made lemma for that step (`Finset.sum` is Mathlib), so this chapter proves only the two-vertex case and leaves the general statement on paper.
+
+A concrete three-vertex path graph can be evaluated directly:
 
 ```lean
 def totalDegree {V : Type} (vs : List V) (g : SimpleGraph V)

@@ -1,6 +1,8 @@
 # 5.2 函数与像
 
-5.1 把集合写成了谓词，成员关系变成了函数应用。接着要问：集合之间能不能建立映射？这一章把「函数」放回 Lean 的类型系统里重新看一遍——它是一等公民，而复合、单射、满射、像与原像都只是围着它转的几个定义。代码仍然只用核心库，所以不写 `Set`，集合一律写成 `Nat → Prop`。
+5.1 把集合写成了谓词，成员关系变成了函数应用。接着要问：集合之间能不能建立映射？这一章把「函数」放回 Lean 的类型系统里重新看一遍——它是一等公民，而复合、单射、满射、像与原像都只是围着它转的几个定义。
+
+代码仍然只用核心库，所以不写 `Set`，集合一律写成 `Nat → Prop`。
 
 ## 5.2.1 函数即映射
 
@@ -10,7 +12,9 @@ $$
 f : \alpha \to \beta,\qquad f(a) \in \beta \quad (a \in \alpha)
 $$
 
-Lean 的箭头右边必须是类型，于是 $\alpha \to \beta$ 本身就是一个类型，函数就是它的一个值。这和 $\mathrm{Prop}$ 是同一种待遇：谓词 $\alpha \to \mathrm{Prop}$ 也是类型，5.1 节的「集合」就是这么来的。
+Lean 的箭头右边必须是类型，于是 $\alpha \to \beta$ 本身就是一个类型，函数就是它的一个值。
+
+这和 $\mathrm{Prop}$ 是同一种待遇：谓词 $\alpha \to \mathrm{Prop}$ 也是类型，5.1 节的「集合」就是这么来的。
 
 ```lean
 -- 函数是一个值：输入 Nat，输出 Nat
@@ -22,7 +26,10 @@ def inc : Nat → Nat := fun n => n + 1
 #eval double 3       -- 6
 ```
 
-`double 3` 的类型是 `Nat`，`#eval` 顺手算出 `6`。应用一个函数不需要任何记号，空格就是应用。真正让函数好用的是 β-归约：把实参代进函数体，这条计算规则在 Lean 里是定义上的相等，`rfl` 就够：
+`double 3` 的类型是 `Nat`，`#eval` 顺手算出 `6`。这一段有两件事要记住：
+
+- 应用一个函数不需要任何记号，空格就是应用；
+- 真正让函数好用是 β-归约：把实参代进函数体，这条规则在 Lean 里是定义上的相等，`rfl` 就够。
 
 ```lean
 -- β-归约：(fun n => 2 * n) 3 展开成 2 * 3，再算成 6
@@ -30,7 +37,10 @@ example : double 3 = 6 := rfl
 example : (fun n : Nat => 2 * n) 3 = 6 := rfl
 ```
 
-`double 3` 能直接判成 `6`，是因为 `double` 是个 `def`，`rfl` 会先展开它；而 `2 * 3` 又按 `Nat.mul` 的递归定义算下去。所以这一行没有用 `simp`，也没有用 `decide`。
+能直接判成 `6`，原因就两条：
+
+- `double` 是个 `def`，`rfl` 会先展开它；
+- 展开后的 `2 * 3` 再按 `Nat.mul` 的递归定义算下去，所以既不用 `simp` 也不用 `decide`。
 
 函数既然是值，就能当参数、当返回值，也能被匿名地写出来：
 
@@ -46,7 +56,10 @@ def twice (f : Nat → Nat) : Nat → Nat := fun n => f (f n)
 example : twice inc 3 = 5 := rfl
 ```
 
-这就是「一等公民」的意思：没有专门的函数语法，`def`、`fun`、`#check` 对它和对 `Nat` 一模一样。`twice` 的类型 `(Nat → Nat) → Nat → Nat` 读作「吃一个函数，吐一个函数」，箭头默认右结合。
+这就是「一等公民」的意思：
+
+- 没有专门的函数语法，`def`、`fun`、`#check` 对函数和对 `Nat` 一模一样；
+- `twice` 的类型 `(Nat → Nat) → Nat → Nat` 读作「吃一个函数，吐一个函数」，箭头默认右结合。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -147,7 +160,9 @@ $$
 \mathrm{Surjective}(f) \iff \forall b,\ \exists a,\ f(a) = b
 $$
 
-`Function.Surjective` 也在核心库里。但 `Function.Bijective` **不在**：在 4.36 的核心库里 `#check Function.Bijective` 会报 `unknown identifier`。Mathlib 里的 `Function.Bijective` 只是「单射且满射」的同名包装，这里照抄一份最小定义：
+`Function.Surjective` 也在核心库里。但 `Function.Bijective` **不在**：在 4.36 的核心库里 `#check Function.Bijective` 会报 `unknown identifier`。
+
+Mathlib 里的 `Function.Bijective` 只是「单射且满射」的同名包装，这里照抄一份最小定义：
 
 ```lean
 def Bijective (f : Nat → Nat) : Prop :=
@@ -162,7 +177,10 @@ example : Function.Surjective Nat.pred := by
   exact ⟨b + 1, rfl⟩
 ```
 
-`intro b` 之后目标变成 `∃ a, Nat.pred a = b`，见证取 `b + 1`；`Nat.pred (b + 1)` 定义上就是 `b`，所以第二项用 `rfl`。反例更常见：`n ↦ n + 1` 永远碰不到 `0`。
+- `intro b` 之后目标变成 `∃ a, Nat.pred a = b`，见证取 `b + 1`；
+- `Nat.pred (b + 1)` 定义上就是 `b`，所以第二项用 `rfl`。
+
+反例更常见：`n ↦ n + 1` 永远碰不到 `0`。
 
 ```lean
 example : ¬ Function.Surjective (fun n : Nat => n + 1) := by
@@ -171,7 +189,9 @@ example : ¬ Function.Surjective (fun n : Nat => n + 1) := by
   exact Nat.noConfusion ha
 ```
 
-`h 0` 断言存在某个 `a` 使 `a + 1 = 0`；可 `a + 1` 是 `Nat.succ a`，和 `0` 构造不同，`Nat.noConfusion` 直接收尾。双射就是两边都交：
+`h 0` 断言存在某个 `a` 使 `a + 1 = 0`；可 `a + 1` 是 `Nat.succ a`，和 `0` 构造不同，`Nat.noConfusion` 直接收尾。
+
+双射就是两边都交：
 
 ```lean
 example : Bijective id := by
@@ -203,12 +223,17 @@ $$
 f^{-1}(T) = \{\, x \mid T(f(x)) \,\}
 $$
 
-两者的方向相反：像顺着 $f$ 走，把 $S$ 推到右边；原像逆着 $f$ 走。但在谓词版本里根本不需要求逆——把 $f(x)$ 代进 $T$ 就完事。
+两者的方向相反：像顺着 $f$ 走，把 $S$ 推到右边；原像逆着 $f$ 走。
 
 <figure markdown="span">
   <img src="../assets/figures/f23-image-preimage.svg" alt="集合 A 到集合 B 的映射，以及像与原像的谓词定义">
   <figcaption>图 5.2-1　集合 A 到集合 B 的映射：像 f(S) 顺着 f 把元素推到 B，原像 f⁻¹(T) 只把 f(x) 代进谓词</figcaption>
 </figure>
+
+看图时只需分清两个方向：
+
+- 像顺着 $f$ 走：要给出 $y$，得先在 $S$ 里找到一个 $x$，再验证 $f(x) = y$；
+- 原像逆着 $f$ 走，但在谓词版本里根本不需要求逆——把 $f(x)$ 代进 $T$ 就完事。
 
 照抄右端就是两个定义：
 

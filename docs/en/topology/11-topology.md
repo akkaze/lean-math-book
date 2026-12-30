@@ -1,6 +1,8 @@
 # 10.1 Topology
 
-Section 4.4.1 onwards turned "being close" into a chain of inequalities involving ε and N. This chapter takes that chain apart: all it really used were three properties of distance, so the same statements carry over to function spaces, matrix spaces, and even discrete point sets.
+Section 4.4.1 onwards turned "being close" into a chain of inequalities involving ε and N.
+
+This chapter takes that chain apart: all it really used were three properties of distance, so the same statements carry over to function spaces, matrix spaces, and even discrete point sets.
 
 !!! note "Work in progress"
 
@@ -8,7 +10,9 @@ Section 4.4.1 onwards turned "being close" into a chain of inequalities involvin
 
 ## 10.1.1 Distance and Metric Spaces
 
-A metric space isolates distance as a mathematical object: keep only three axioms — a point is at distance zero from itself, distance is symmetric, and the triangle inequality — and ignore everything else. The payoff is that the absolute value on $\mathbb{R}$, the Euclidean distance on $\mathbb{R}^n$, and the supremum distance on a function space all fit the same definition, so the theorems about open sets and continuity need to be proved only once.
+A metric space isolates distance as a mathematical object: keep only three axioms — a point is at distance zero from itself, distance is symmetric, and the triangle inequality — and ignore everything else.
+
+The payoff is that the absolute value on $\mathbb{R}$, the Euclidean distance on $\mathbb{R}^n$, and the supremum distance on a function space all fit the same definition, so the theorems about open sets and continuity need to be proved only once.
 
 - State the three axioms as Lean propositions and match them against the `dist_self`, `dist_comm`, and `dist_triangle` fields of `MetricSpace`;
 - Three examples — $\mathbb{R}$, $\mathbb{R}^n$, and the discrete metric — showing that one set can carry different distances;
@@ -34,7 +38,9 @@ Once "being close" has been translated into open sets, open sets define continui
 
 ## 10.1.4 Continuity: From ε-δ to Preimages of Open Sets
 
-In a metric space the $\varepsilon$-$\delta$ definition can be copied verbatim; the real upgrade is "the preimage of every open set is open", a definition with no $\varepsilon$ in it, which therefore also works where there is no distance at all. This section explains why the two definitions agree, and why the second is the better shape for theorems.
+In a metric space the $\varepsilon$-$\delta$ definition can be copied verbatim; the real upgrade is "the preimage of every open set is open", a definition with no $\varepsilon$ in it, which therefore also works where there is no distance at all.
+
+This section explains why the two definitions agree, and why the second is the better shape for theorems.
 
 - The $\varepsilon$-$\delta$ definition, and how `Continuous` is written in Mathlib;
 - The open-preimage characterization, and the idea of the equivalence proof (pick a ball, then read off a radius);
@@ -58,7 +64,12 @@ In a metric space, compactness is equivalent to "every sequence has a convergent
 
 ## 10.1.7 Filters: One Language for Convergence
 
-Section 10.1.6 ended with a question: what replaces sequences when they are no longer enough. Filters answer it: a filter abstracts "eventually all" into a family of sets closed under supersets and finite intersections, and "arbitrarily close" into a filter of neighborhoods, so that $\lim_{n \to \infty} a_n = L$ from Section 4.4.1, the limit of a function as $x \to a$, and even $h \to 0$ all become the same `Filter.Tendsto`.
+Section 10.1.6 ended with a question: what replaces sequences when they are no longer enough. Filters answer it in two parts:
+
+- "eventually all" is abstracted into a family of sets closed under supersets and finite intersections;
+- "arbitrarily close" is abstracted into a filter of neighborhoods.
+
+So $\lim_{n \to \infty} a_n = L$ from Section 4.4.1, the limit of a function as $x \to a$, and even $h \to 0$ all become the same `Filter.Tendsto`.
 
 - The definition of a filter, and the meaning of `Filter.Tendsto f l₁ l₂`: along $l_1$, the map $f$ eventually lands in every member of $l_2$;
 - Two basic filters: the neighborhood filter `nhds a` and `atTop`. Convergence of a sequence is `Tendsto u atTop (nhds L)`, while $h \to 0$ is `nhds 0`;

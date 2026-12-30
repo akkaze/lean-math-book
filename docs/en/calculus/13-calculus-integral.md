@@ -35,6 +35,11 @@ The first direction reduces an integral to a difference of endpoint values: $\in
   <figcaption>Figure 11.2-1　Split the interval into five pieces and take the height at the left endpoint of each: the total rectangle area approaches the area under the curve, with error shrinking as the pieces get finer</figcaption>
 </figure>
 
+The figure is the whole construction of a Riemann sum:
+
+- split the interval into pieces, take one point per piece, multiply the value by the piece length, and get one small rectangle;
+- adding the areas of the five rectangles gives that Riemann sum, and the finer the pieces, the smaller the error, up to the limit $\int_a^b f$.
+
 Differentiation and integration are both built on limits, and Chapter 10.1 already ran into the difference between "point by point" and "as a whole" when discussing continuous maps. A series compresses infinitely many additions into a single limit; once every term is replaced by a function, whether one starting point works for all points at once becomes a question that has to be answered.
 
 ## 11.2.4 Series and Partial Sums
@@ -65,6 +70,12 @@ Uniform convergence asks one $N$ to work for every $x$; the price is a stronger 
   <img src="../assets/figures/f20-series.svg" alt="Partial sums approaching the limit π²/6">
   <figcaption>Figure 11.2-2　The partial sums sₙ approach π²/6 as n grows: the points crowd towards the dashed line, and it is the sequence of partial sums that converges</figcaption>
 </figure>
+
+The figure is about convergence itself:
+
+- every new term gives a new partial sum $s_n$, and the points crowd closer and closer to the dashed line;
+- the target is $\pi^2/6$, that is, the sum of the series;
+- "crowding towards one point" is exactly what `HasSum` says, and Section 11.2.4 writes it as the limit of the sequence of partial sums.
 
 ## 11.2.7 Further Reading
 

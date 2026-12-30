@@ -4,12 +4,18 @@ Chapter 4.3 stacked the connectives layer by layer; this chapter uses them to wr
 
 ## 4.4.1 The Definition
 
-A sequence of real numbers $(a_n)$ converges to $L$ when, for every tolerance $\varepsilon > 0$, you can find a starting point $N$ such that every term from $N$ onward lies within the $\varepsilon$-neighborhood of $L$. Figure 4.4-1 draws these three steps.
+A sequence of real numbers $(a_n)$ converges to $L$ when, for every tolerance $\varepsilon > 0$, you can find a starting point $N$ such that every term from $N$ onward lies within the $\varepsilon$-neighborhood of $L$.
+
+Figure 4.4-1 draws these three steps.
 
 <figure markdown="span">
   <img src="../assets/figures/f16-converge.svg" alt="The three steps of the ε-N definition of convergence">
   <figcaption>Figure 4.4-1. The three steps of the ε-N definition: fix a tolerance, find a starting point, stay close thereafter</figcaption>
 </figure>
+
+- given precision: $\varepsilon > 0$ is handed to you, not chosen by you;
+- find a start: $N$ must be computed from $\varepsilon$, and this is the real work;
+- eventually close: every term with $n \ge N$ must satisfy $|a_n - L| < \varepsilon$.
 
 In symbols:
 
@@ -17,7 +23,7 @@ $$
 \forall \varepsilon > 0,\ \exists N,\ \forall n \ge N,\ |a_n - L| < \varepsilon
 $$
 
-Translating to Lean is a matter of turning each symbol into the corresponding structure:
+In Lean it is a one-line definition:
 
 ```lean
 import Mathlib
@@ -26,7 +32,13 @@ def TendsTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
   ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |a n - L| < ε
 ```
 
-Consult the dictionary from Chapter 2.1: `∀` is `intro`, `∃` is `use`, and `∀ n ≥ N` is another `intro n hn`. **Get the definition right and half the proof skeleton is already fixed.**
+Consult the dictionary from Chapter 2.1: every symbol has one fixed move attached to it:
+
+- `∀ ε > 0` → `intro ε hε`;
+- `∃ N` → `use`, or `refine ⟨N, ...⟩` to supply the witness directly;
+- `∀ n ≥ N` → another `intro n hn`.
+
+**Get the definition right and half the proof skeleton is already fixed.**
 
 ## 4.4.2 The Simplest Example: A Constant Sequence
 
@@ -137,7 +149,12 @@ In Mathlib, convergence is written with filters:
 #check Filter.Tendsto   -- Filter.Tendsto : (α → β) → Filter α → Filter β → Prop
 ```
 
-For sequences, `Filter.Tendsto a atTop (𝓝 L)` is equivalent to our `TendsTo a L`. The advantage of the filter form is that one definition covers continuity, differentiability, integration, and every other limit concept. The disadvantage is that a beginner cannot see where $\varepsilon$ and $N$ went. **This book builds intuition with $\varepsilon$-$N$ first, so that when you move to Mathlib you will know exactly what sits behind those filters.**
+For sequences, `Filter.Tendsto a atTop (𝓝 L)` is equivalent to our `TendsTo a L`.
+
+- **The advantage**: one definition covers continuity, differentiability, integration, and every other limit concept;
+- **The disadvantage**: a beginner cannot see where $\varepsilon$ and $N$ went.
+
+**This book builds intuition with $\varepsilon$-$N$ first, so that when you move to Mathlib you will know exactly what sits behind those filters.**
 
 ## 4.4.6 Why This Section Comes Last in This Part
 

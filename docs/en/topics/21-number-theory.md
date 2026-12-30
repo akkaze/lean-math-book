@@ -1,6 +1,8 @@
 # 6.1 Elementary Number Theory
 
-Number theory is the best first playground for a "real theorem": the objects are just natural numbers, and the definitions are almost primary-school vocabulary — divisibility, remainder, prime. But the moment you prove something, every definition unfolds into an existential quantifier, and every theorem becomes one of two moves — build a witness, or use one. The tactics collected in earlier parts all appear here at once, and none of it needs Mathlib: `∣`, `Nat.gcd` and `Nat.add_mod` are all in the core library. Only two definitions are missing — primality and congruence — so we write them ourselves. The order is divisibility, greatest common divisor, primes, congruence, strong induction.
+Number theory is the best first playground for a "real theorem": the objects are just natural numbers, and the definitions are almost primary-school vocabulary — divisibility, remainder, prime. But the moment you prove something, every definition unfolds into an existential quantifier, and every theorem becomes one of two moves — build a witness, or use one.
+
+The tactics collected in earlier parts all appear here at once, and none of it needs Mathlib: `∣`, `Nat.gcd` and `Nat.add_mod` are all in the core library. Only two definitions are missing — primality and congruence — so we write them ourselves. The order is divisibility, greatest common divisor, primes, congruence, strong induction.
 
 ## 6.1.1 Divisibility
 
@@ -10,7 +12,10 @@ $$
 a \mid b \iff \exists c,\ b = a \cdot c
 $$
 
-The definition turns divisibility into an existential quantifier, so every proof about it has only two moves: when proving, produce a $c$; when using, unpack a $c$. In the core library `∣` already is this definition, which `Iff.rfl` confirms — both sides are definitionally the same, so the right-hand side can simply be copied:
+The definition turns divisibility into an existential quantifier, so every proof about it has only two moves, plus one ready-made fact:
+
+- when proving, produce a $c$; when using, unpack a $c$;
+- in the core library `∣` already is this definition, which `Iff.rfl` confirms — both sides are definitionally the same, so the right-hand side can simply be copied.
 
 ```lean
 -- Divisibility: b is some multiple of a
@@ -26,7 +31,12 @@ The core library also makes the relation decidable, so concrete divisibility can
 example : 3 ∣ 21 := by decide
 ```
 
-`decide` only works while both sides are literals. As soon as variables appear, the $\exists c$ in the goal has to be filled in by hand, and then there are only two routes: hand over a witness with `exact ⟨c, rfl⟩`, or consume an existing divisibility hypothesis with `rw`. Reflexivity and transitivity come first:
+`decide` only works while both sides are literals. As soon as variables appear, the $\exists c$ in the goal has to be filled in by hand, and then there are only two routes:
+
+- hand over a witness with `exact ⟨c, rfl⟩`;
+- consume an existing divisibility hypothesis with `rw`.
+
+Reflexivity and transitivity come first:
 
 ```lean
 -- Reflexivity: the witness is 1
@@ -40,7 +50,11 @@ theorem dvd_trans' {a b c : Nat} (hab : a ∣ b) (hbc : b ∣ c) :
   exact ⟨k * l, by rw [hl, hk, Nat.mul_assoc]⟩
 ```
 
-The paper reasoning for transitivity is "$b = ak$ and $c = bl$, hence $c = a(kl)$". In Lean, `obtain` turns the two hypotheses into two equations, `exact ⟨k * l, …⟩` offers the product as witness, and the only thing left is substituting $b$ away — which is exactly `rw [hl, hk]`, with `Nat.mul_assoc` matching $a(kl)$ against $(ak)l$.
+The paper reasoning for transitivity is "$b = ak$ and $c = bl$, hence $c = a(kl)$". In Lean it takes three steps:
+
+1. `obtain` turns the two hypotheses into two equations;
+2. `exact ⟨k * l, …⟩` hands the product over as the witness;
+3. all that is left is substituting $b$ away, namely `rw [hl, hk]`, and `Nat.mul_assoc` matches $a(kl)$ against $(ak)l$.
 
 `a ∣ a * b` is even easier: no equation needs proving, the other factor is the witness:
 
@@ -50,7 +64,11 @@ example (a b : Nat) : a ∣ a * b := ⟨b, rfl⟩
 example (a b : Nat) : a ∣ b * a := ⟨b, by rw [Nat.mul_comm]⟩
 ```
 
-These two lines explain why we do not just reach for `simp`: `rfl` succeeds here because `a * b` and `a * b` are the same expression, and the logical structure (the existential) is built by `⟨b, rfl⟩` itself. In the core library `simp` cannot even move `a ∣ a * b` — it reports `simp made no progress`, because lemmas about divisibility of products are not in the simp set. The advantage of `exact` plus a witness is that the line shows who the witness is: $c = b$.
+These two lines are worth spelling out, because they explain why we do not just reach for `simp`:
+
+- `rfl` succeeds because `a * b` and `a * b` are the same expression, and the logical structure (the existential) is built by `⟨b, rfl⟩` itself;
+- in the core library `simp` cannot even move `a ∣ a * b` — it reports `simp made no progress`, because lemmas about divisibility of products are not in the simp set;
+- the advantage of `exact` plus a witness is that the line shows who the witness is: $c = b$.
 
 Divisibility of a sum costs one extra distributivity step; the idea is unchanged:
 
@@ -93,6 +111,11 @@ That equation is Euclid's algorithm: repeatedly replace "dividend and divisor" b
   <figcaption>Figure 6.1-1　Euclid's algorithm for the greatest common divisor: each round feeds the divisor and the remainder into the next one, and when the remainder is 0 the remaining divisor is the answer</figcaption>
 </figure>
 
+Each round in the figure follows two rules:
+
+- the dividend becomes the divisor and the divisor becomes the remainder, nothing else moves;
+- once the remainder is $0$ it stops, and the divisor left from the previous round is the answer.
+
 Lean can compute the answer directly, and `#check` shows the exact shape of each lemma:
 
 ```lean
@@ -107,7 +130,8 @@ example : Nat.gcd 462 1071 = Nat.gcd 147 462 := Nat.gcd_rec 462 1071
 example : Nat.gcd 462 1071 = 21 := by decide
 ```
 
-The right-hand side of `Nat.gcd_rec 462 1071` is `Nat.gcd (1071 % 462) 462`; Lean simplifies `1071 % 462` to `147` while checking, so the statement matches the first hand-computed line word for word. The three `example`s cover one round of the algorithm: the remainder, the swap, and the final value.
+- the right-hand side of `Nat.gcd_rec 462 1071` is `Nat.gcd (1071 % 462) 462`, and Lean simplifies `1071 % 462` to `147` while checking, so the statement matches the first hand-computed line word for word;
+- the three `example`s cover one round of the algorithm: the remainder, the swap, and the final value.
 
 The word "greatest" has two halves, and the core library states one lemma for each: the gcd divides both numbers, and every common divisor divides the gcd. Only together do they say the gcd is the largest of the common divisors:
 
@@ -123,7 +147,8 @@ theorem gcd_greatest {k m n : Nat} (hm : k ∣ m) (hn : k ∣ n) :
   Nat.dvd_gcd hm hn
 ```
 
-The first is just packaging two lemmas into a conjunction, so the order of `⟨_, _⟩` must match the two halves of `∧`. The second almost copies the hypotheses of `Nat.dvd_gcd` verbatim — in cases like this, where the hypotheses of a theorem are precisely the premises at hand, `exact` is less work than `apply`.
+- the first is just packaging two lemmas into a conjunction, so the order of `⟨_, _⟩` must match the two halves of `∧`;
+- the second almost copies the hypotheses of `Nat.dvd_gcd` verbatim: where the hypotheses of a theorem are precisely the premises at hand, `exact` is less work than `apply`.
 
 | Paper reasoning | Lean tactic |
 | --- | --- |
@@ -160,7 +185,12 @@ theorem dvd_two {d : Nat} (h : d ∣ 2) : d = 1 ∨ d = 2 := by
 theorem prime_two : Prime 2 := ⟨by decide, fun d hd => dvd_two hd⟩
 ```
 
-The paper version of `dvd_two` is short: $d \mid 2$ gives $2 = dc$, and $d$ cannot be $0$ (otherwise the right side would be zero), so $d \ge 1$; `Nat.le_of_dvd` then gives $d \le 2$, leaving only $1$ or $2$. In Lean those two steps land on `by decide` and `omega`, while `rcases` separates the cases $d = 0$ and $d > 0$.
+The paper version of `dvd_two` is short, two steps suffice:
+
+1. $d \mid 2$ gives $2 = dc$, and $d$ cannot be $0$ (otherwise the right side would be zero), so $d \ge 1$;
+2. `Nat.le_of_dvd` then gives $d \le 2$, leaving only $1$ or $2$.
+
+In Lean those two steps land on `by decide` and `omega`, while `rcases` separates the cases $d = 0$ and $d > 0$.
 
 Conversely, showing that a number is **not** prime only needs one bad divisor:
 
@@ -181,7 +211,13 @@ $$
 N = p_1 p_2 \cdots p_k + 1
 $$
 
-Since $N > 1$, it has a prime factor $q$; by assumption $q$ is some $p_i$, so $p_i \mid N$ and $p_i \mid N - 1$, and subtracting gives $p_i \mid 1$, contradicting $p_i \ge 2$. The last step is pure divisibility arithmetic, and that small piece can be written in the core library:
+Since $N > 1$, it has a prime factor $q$; by assumption $q$ is some $p_i$. The next three steps are all divisibility arithmetic:
+
+1. $p_i \mid N$ and $p_i \mid N - 1$;
+2. subtracting the two gives $p_i \mid 1$;
+3. this contradicts $p_i \ge 2$.
+
+The last step is pure divisibility arithmetic, and that small piece can be written in the core library:
 
 ```lean
 -- Consecutive numbers share only the divisor 1: Euclid's last step

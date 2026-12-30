@@ -18,7 +18,8 @@ example (x : ℕ) : x + 0 = x := by
   rw [Nat.add_zero]
 ```
 
-`rw [Nat.add_zero]` 在目标里找到匹配 `?n + 0` 的部分，替换成 `?n`，目标随即变成 `x = x`，自动关闭。
+- `rw [Nat.add_zero]` 在目标里找到匹配 `?n + 0` 的部分，替换成 `?n`；
+- 目标随即变成 `x = x`，两边字面相同，于是自动关闭。
 
 重写可以作用在假设上：
 
@@ -28,7 +29,8 @@ example (a b : ℕ) (h : a + 0 = b) : a = b := by
   exact h
 ```
 
-`at h` 表示只改假设 `h`，目标不动。这个用法在「先把条件整理干净，再决定怎么走」时特别常见。
+- `at h` 表示只改假设 `h`，目标不动；
+- 这个用法在「先把条件整理干净，再决定怎么走」时特别常见。
 
 ## 3.2.2 方向与多次重写
 
@@ -46,7 +48,8 @@ example (a b : ℕ) : a + 0 + b = a + b := by
   rw [Nat.add_zero]
 ```
 
-注意 `rw` 默认只重写**第一处匹配**。如果目标里有多个 `x + 0`，要写 `rw [Nat.add_zero, Nat.add_zero]`，或者干脆用 `simp` 让它反复改写。
+- 注意 `rw` 默认只重写**第一处匹配**；
+- 如果目标里有多个 `x + 0`，要写 `rw [Nat.add_zero, Nat.add_zero]`，或者干脆用 `simp` 让它反复改写。
 
 !!! note "rw 与 simp 的分工"
 
@@ -61,6 +64,9 @@ example (a b : ℕ) : a + b = b + a := by
   exact Nat.add_comm a b
 ```
 
+- `Nat.add_comm a b` 的类型正是 `a + b = b + a`，与目标一模一样；
+- 于是 `exact` 一步结束，不需要 `apply`，也不需要拆子目标。
+
 如果定理的结论比目标更「宽」，就用 `apply` 把目标换掉（图 3.2-2）：
 
 <figure markdown="span">
@@ -74,7 +80,8 @@ example (P Q : Prop) (h : P → Q) (hp : P) : Q := by
   exact hp
 ```
 
-`apply` 的规则是：**用定理的结论去匹配当前目标，把定理的前提变成新的目标**。如果定理有多个前提，会一次生成多个子目标，此时用 `·` 分节处理：
+- `apply` 的规则是：**用定理的结论去匹配当前目标，把定理的前提变成新的目标**；
+- 定理有多个前提时，会一次生成多个子目标，此时用 `·` 分节处理：
 
 ```lean
 example (a b c : ℕ) (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
@@ -82,6 +89,9 @@ example (a b c : ℕ) (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
   · exact h₁
   · exact h₂
 ```
+
+- `apply le_trans` 把目标 `a ≤ c` 换成两个前提 `a ≤ b` 与 `b ≤ c`；
+- 每个 `·` 开一节，只处理当前那个子目标，第一个用 `h₁`，第二个用 `h₂`。
 
 ## 3.2.4 `have` 与 `show`：把证明写成段落
 
@@ -92,6 +102,9 @@ example (a b c : ℕ) (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := by
   have h : a ≤ b := h₁
   exact le_trans h h₂
 ```
+
+- `have h : a ≤ b := h₁` 声明一条局部事实，`:=` 右边必须给出它的证明；
+- 声明之后 `h` 就进了上下文，`exact le_trans h h₂` 可以像普通假设一样用它。
 
 更常见的用法是「先算出中间值，再代入」：
 
@@ -140,7 +153,9 @@ example (x y : ℝ) : (x + y) ^ 2 = x ^ 2 + 2 * x * y + y ^ 2 := by ring
 example (x : ℝ) : 0 < x ^ 2 + 1 := by positivity
 ```
 
-这些策略不是「万能证明器」：`linarith` 不懂乘法，`ring` 不懂不等式，`positivity` 不懂减法。**先看目标属于哪一类，再挑策略**，比乱试快得多。
+- 上面五行按顺序落在表里：前两行是 `linarith`，接着是 `omega`、`ring`、`positivity`；
+- 这些策略不是「万能证明器」：`linarith` 不懂乘法，`ring` 不懂不等式，`positivity` 不懂减法；
+- 所以**先看目标属于哪一类，再挑策略**，比乱试快得多。
 
 ## 3.2.6 一次完整的协作
 
@@ -155,7 +170,8 @@ example (n : ℕ) (h : n + 1 = 5) : n = 4 := by
   omega
 ```
 
-第一条其实 `linarith` 一步就够，`have` 写出来只是展示结构；第二条展示了 `omega` 在自然数上的便利——它知道 `+ 1` 不会溢出，也不会像 `linarith` 那样在 `ℕ` 的减法上犯难。
+- 第一条其实 `linarith` 一步就够，`have` 写出来只是展示结构；
+- 第二条展示了 `omega` 在自然数上的便利：它知道 `+ 1` 不会溢出，也不会像 `linarith` 那样在 `ℕ` 的减法上犯难。
 
 把这两条证明的纸面推理逐行展开：
 

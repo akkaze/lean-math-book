@@ -4,12 +4,18 @@
 
 ## 4.4.1 定义
 
-实数序列 $(a_n)$ 收敛到 $L$，定义为：任给精度 $\varepsilon > 0$，都能找到一个起点 $N$，使得从 $N$ 之后的所有项都落在 $L$ 的 $\varepsilon$ 邻域里。图 4.4-1 把这三步画了出来。
+实数序列 $(a_n)$ 收敛到 $L$，定义为：任给精度 $\varepsilon > 0$，都能找到一个起点 $N$，使得从 $N$ 之后的所有项都落在 $L$ 的 $\varepsilon$ 邻域里。
+
+图 4.4-1 把这三步画了出来。
 
 <figure markdown="span">
   <img src="../assets/figures/f16-converge.svg" alt="ε-N 收敛定义的三步">
   <figcaption>图 4.4-1　ε-N 定义的三步：任给精度、找到起点、之后都靠近</figcaption>
 </figure>
+
+- 任给精度：$\varepsilon > 0$ 是对方给的条件，你无权选择；
+- 找到起点：$N$ 要由 $\varepsilon$ 算出来，这是证明里真正的工作量；
+- 之后都靠近：$n \ge N$ 的每一项都必须满足 $|a_n - L| < \varepsilon$。
 
 用公式写就是：
 
@@ -17,7 +23,7 @@ $$
 \forall \varepsilon > 0,\ \exists N,\ \forall n \ge N,\ |a_n - L| < \varepsilon
 $$
 
-翻成 Lean 只需要把每个符号换成对应结构：
+对应到 Lean，就是一行定义：
 
 ```lean
 import Mathlib
@@ -26,7 +32,13 @@ def TendsTo (a : ℕ → ℝ) (L : ℝ) : Prop :=
   ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |a n - L| < ε
 ```
 
-对照第 2.1 章的词典：`∀` 是 `intro`，`∃` 是 `use`，`∀ n ≥ N` 是再一次 `intro n hn`。**定义写得对，证明的骨架就已经确定了一半。**
+对照第 2.1 章的词典，每个符号都对应一个固定动作：
+
+- `∀ ε > 0` → `intro ε hε`；
+- `∃ N` → `use`，或用 `refine ⟨N, ...⟩` 直接给见证；
+- `∀ n ≥ N` → 再一次 `intro n hn`。
+
+**定义写得对，证明的骨架就已经确定了一半。**
 
 ## 4.4.2 最简单的例子：常数列
 
@@ -137,7 +149,12 @@ Mathlib 里的收敛用滤子写：
 #check Filter.Tendsto   -- Filter.Tendsto : (α → β) → Filter α → Filter β → Prop
 ```
 
-对序列，`Filter.Tendsto a atTop (𝓝 L)` 与我们的 `TendsTo a L` 等价。写成滤子形式的好处是同一套定义可以覆盖连续、可微、积分等所有极限概念；坏处是初学者看不出 $\varepsilon$ 与 $N$ 在哪。**本书先用 $\varepsilon$-$N$ 建立直觉，之后转到 Mathlib 时，你会知道那些滤子背后具体是什么。**
+对序列，`Filter.Tendsto a atTop (𝓝 L)` 与我们的 `TendsTo a L` 等价。
+
+- **好处**：同一套定义可以覆盖连续、可微、积分等所有极限概念；
+- **坏处**：初学者看不出 $\varepsilon$ 与 $N$ 在哪。
+
+**本书先用 $\varepsilon$-$N$ 建立直觉，之后转到 Mathlib 时，你会知道那些滤子背后具体是什么。**
 
 ## 4.4.6 这一节为什么放在本部分的最后
 

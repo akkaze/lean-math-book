@@ -14,6 +14,9 @@ structure Point where
   y : Int
 ```
 
+- after `structure Point where` each line is one field, its type following the colon;
+- two `Int` fields mean that every `Point` is one term built from two integers.
+
 With fields in place, you can define operations on the structure:
 
 ```lean
@@ -25,6 +28,9 @@ def origin : Point := ⟨0, 0⟩
 #eval Point.add ⟨1, 2⟩ ⟨3, 4⟩    -- { x := 4, y := 6 }
 ```
 
+- `Point.add` uses the anonymous constructor `⟨…, …⟩` to pack the two new coordinates back into a `Point`;
+- the two components are added separately, in the order the `structure` declares them, which is why `#eval` gives `{ x := 4, y := 6 }`.
+
 If you want to write `p + q` directly, register an `Add` instance for `Point`:
 
 ```lean
@@ -34,7 +40,8 @@ instance : Add Point where
 #eval (⟨1, 2⟩ : Point) + ⟨3, 4⟩  -- { x := 4, y := 6 }
 ```
 
-What `instance` does is tell Lean: "whenever you see `+` on `Point`, use this implementation". That is the entry point to the type class mechanism.
+- what `instance` does is tell Lean: "whenever you see `+` on `Point`, use this implementation";
+- that is the entry point to the type class mechanism: register once, and the `+` notation works for this type.
 
 ## 3.3.2 `variable`: Lifting Parameters to the Front
 
@@ -72,7 +79,8 @@ example (a b : α) : a + 0 + b = a + b := by
   rw [add_zero]
 ```
 
-This proof holds for `ℕ`, `ℤ`, `ℝ`, and `Point` all at once — as long as each has an `AddMonoid` instance registered. **That is all "generalization" means: swap concrete types for type variables, and concrete properties for type class constraints.**
+- this proof holds for `ℕ`, `ℤ`, `ℝ`, and `Point` all at once, as long as each has an `AddMonoid` instance registered;
+- **that is all "generalization" means**: swap concrete types for type variables, and concrete properties for type class constraints.
 
 ## 3.3.4 A Stronger Structure: Commutative Monoid
 
@@ -84,7 +92,9 @@ variable {β : Type} [AddCommMonoid β]
 example (a b : β) : a + b = b + a := add_comm a b
 ```
 
-`ℕ`, `ℤ`, and `ℝ` are all commutative monoids. Note that `add_comm` is **not available** under `AddMonoid` — addition in a general monoid need not commute. **The stronger the constraint, the more theorems you can use**, and that is how you decide which type class to write when reading Mathlib.
+- `ℕ`, `ℤ`, and `ℝ` are all commutative monoids, so `add_comm` is available for them;
+- note that `add_comm` is **not available** under `AddMonoid` — addition in a general monoid need not commute;
+- **the stronger the constraint, the more theorems you can use**, and that is how you decide which type class to write when reading Mathlib.
 
 ## 3.3.5 Groups: One More Axiom for Inverses
 
@@ -103,7 +113,8 @@ example (a b : G) : (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
 example (a : G) : a⁻¹⁻¹ = a := inv_inv a
 ```
 
-Note there is no `[CommGroup G]` here, so the result holds for non-commutative groups too, and the two factors in $(ab)^{-1} = b^{-1}a^{-1}$ must be reversed. With a commutative group you could write $(ab)^{-1} = a^{-1}b^{-1}$.
+- both proofs above quote library theorems (`mul_inv_rev`, `inv_inv`) and never build a term by hand;
+- there is no `[CommGroup G]` here, so the result holds for non-commutative groups too, and the two factors in $(ab)^{-1} = b^{-1}a^{-1}$ must be reversed; with a commutative group you could write $(ab)^{-1} = a^{-1}b^{-1}$.
 
 The first real exercise in group theory is "from $ab = 1$, derive $a = b^{-1}$". Its proof uses nothing but rewriting, which makes it a good test of the rewriting from Section 3.2.1 onwards:
 
@@ -117,7 +128,8 @@ example (a b : G) (h : a * b = 1) : a = b⁻¹ := by
     _ = b⁻¹ := by rw [one_mul]
 ```
 
-Each step uses exactly one lemma, and the order cannot be shuffled: first replace `1` with `b * b⁻¹`, then reassociate, then use the hypothesis to replace `a * b` with `1`. **The skill of picking a lemma to fit the shape of the goal is what the rewriting of Chapter 3.2 really builds.**
+- each step uses exactly one lemma, and the order cannot be shuffled: first replace `1` with `b * b⁻¹`, then reassociate, then use the hypothesis to replace `a * b` with `1`;
+- **the skill of picking a lemma to fit the shape of the goal is what the rewriting of Chapter 3.2 really builds.**
 
 Written out on paper, the five steps line up with the `calc` lines:
 

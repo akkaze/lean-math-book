@@ -27,7 +27,9 @@ The difference:
 #reduce 2 + 2              -- 4
 ```
 
-`#eval` runs compiled, efficient evaluation; `#reduce` runs term simplification in the kernel. For simple expressions they print the same thing, but at scale (say a `Finset.sum` up to a thousand) the difference is stark: `#eval` is much faster. **The point of `#reduce` is that it shows definitional equality, which is exactly the range where `rfl` works.**
+- `#eval` runs compiled, efficient evaluation, `#reduce` runs term simplification in the kernel, and the former is much faster;
+- simple expressions look identical, but push a `Finset.sum` to a thousand and the gap is stark;
+- **the point of `#reduce` is that it shows definitional equality**, which is exactly the range where `rfl` works.
 
 Some definitions are not computable — `Real.sqrt` on the reals, or anything that uses the axiom of choice. `#eval` errors out on them, and you have to go through proofs.
 
@@ -41,7 +43,11 @@ example : Nat.Prime 97 := by decide
 example : ¬ Nat.Prime 91 := by decide
 ```
 
-The prerequisite is a `Decidable` instance for the proposition. For finitely checkable statements like `2 < 3` or `Nat.Prime 97`, the instance is generated automatically; for something like `∀ n, n + 0 = n`, which quantifies over infinitely many `n`, `decide` is either very slow or simply unavailable — it would have to enumerate infinitely many natural numbers.
+The prerequisite is a `Decidable` instance for the proposition:
+
+- for finitely checkable statements like `2 < 3` or `Nat.Prime 97`, the instance is generated automatically;
+- for something like `∀ n, n + 0 = n`, which quantifies over infinitely many `n`, `decide` is either very slow or simply unavailable;
+- the reason is that it would have to enumerate infinitely many natural numbers, and that enumeration cannot finish.
 
 The test is simple: **a proposition `decide` can handle is one that on paper you settle by "plugging in the numbers and seeing".**
 
@@ -55,7 +61,9 @@ example : (3 : ℝ) / 4 + 1 / 4 = 1 := by norm_num
 example : (2 : ℤ) ^ 10 = 1024 := by norm_num
 ```
 
-It also handles `Nat.Prime`, factorials, binomial coefficients, and other standard combinatorial quantities. The division of labor with `decide`: `decide` enumerates boolean values, while `norm_num` normalizes algebraically. On big numbers `norm_num` is usually faster; where modular arithmetic or divisibility is involved, `decide` is less trouble.
+- `norm_num` also handles `Nat.Prime`, factorials, binomial coefficients, and other standard combinatorial quantities;
+- the division of labor with `decide`: `decide` enumerates boolean values, while `norm_num` normalizes algebraically;
+- on big numbers `norm_num` is usually faster; where modular arithmetic or divisibility is involved, `decide` is less trouble.
 
 ## 3.1.5 `simp`: The Workhorse of Simplification
 
@@ -68,7 +76,11 @@ example (xs : List ℕ) : xs ++ [] = xs := by simp
 example (a b : ℕ) : a + b - b = a := by omega
 ```
 
-The second line deserves a pause: `simp` can even simplify `++` on lists, because lemmas like `List.append_nil` are tagged `@[simp]` in the library. **What `simp` can do depends entirely on what is in the simp set**; it does not "understand" any mathematics.
+The second line deserves a pause:
+
+- `simp` can even simplify `++` on lists;
+- because lemmas like `List.append_nil` are tagged `@[simp]` in the library;
+- **what `simp` can do depends entirely on what is in the simp set**; it does not "understand" any mathematics.
 
 You can also specify which lemmas to use:
 
@@ -77,7 +89,8 @@ example (a b : ℕ) : a + 0 + b = b + a := by
   simp [Nat.add_comm]
 ```
 
-`simp [...]` means "the default set plus these lemmas". Conversely, `simp only [...]` means "only these"; that is useful when debugging, because the default set sometimes simplifies too aggressively.
+- `simp [...]` means "the default set plus these lemmas";
+- conversely, `simp only [...]` means "only these"; that is useful when debugging, because the default set sometimes simplifies too aggressively.
 
 !!! tip "Treat simp as a Search Engine"
 
@@ -94,7 +107,8 @@ example (a b c : ℕ) (h₁ : a = b) (h₂ : b = c) : a = c := by
     _ = c := h₂
 ```
 
-`_` stands for "the right-hand side of the previous line", and Lean lines them up automatically. Algebraic manipulations over the reals fit into the chain too:
+- `_` stands for "the right-hand side of the previous line", and Lean lines them up automatically;
+- algebraic manipulations over the reals fit into the chain too:
 
 ```lean
 example (x : ℝ) : (x + 1) ^ 2 = x ^ 2 + 2 * x + 1 := by ring
@@ -105,7 +119,11 @@ example (x : ℝ) : (x + 1) ^ 2 - 1 = x * (x + 2) := by
     _ = x * (x + 2) := by ring
 ```
 
-`ring` handles polynomial identities without caring about specific values; `norm_num` handles specific values; `omega` handles linear integer arithmetic. Their domains differ, and mixing them up fails. The paper steps of the two chains sit next to the `calc` lines like this:
+- `ring` handles polynomial identities without caring about specific values;
+- `norm_num` handles specific values, and `omega` handles linear integer arithmetic;
+- their domains differ, and mixing them up fails.
+
+The paper steps of the two chains sit next to the `calc` lines like this:
 
 | Paper reasoning | Lean step |
 | --- | --- |
