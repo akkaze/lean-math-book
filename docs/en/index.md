@@ -22,7 +22,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How the book is organized
 
-The book has thirteen parts and twenty-two chapters, all with finished prose and figures.
+The book has thirteen parts and twenty-three chapters, all with finished prose and figures.
 
 <div class="grid cards" markdown>
 
@@ -30,7 +30,7 @@ The book has thirteen parts and twenty-two chapters, all with finished prose and
 
     ---
 
-    Install the toolchain and understand expressions, types, definitions, and the skeleton of a proof. This part needs no math library.
+    Install the toolchain and understand expressions, types, definitions, and the skeleton of a proof, then work through structural recursion and induction. This part needs no math library.
 
 -   **Part II · Introduction**
 
