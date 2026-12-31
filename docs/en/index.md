@@ -74,7 +74,7 @@ The book has thirteen parts and twenty-one chapters, all with finished prose and
 
     Inheritance between type classes, instance resolution, and Mathlib's structural hierarchies.
 
--   **Part IX · Algebra**
+-   **Part IX · Abstract Algebra**
 
     ---
 
