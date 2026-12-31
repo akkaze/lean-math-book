@@ -128,7 +128,67 @@ example : square 3 = 9 := rfl
 2. **错误位置精确到字符**。红波浪线通常指向真正出问题的最小片段，而不是整行。
 3. **反馈不止有错误**。把光标放在 `by` 之后，信息面板会显示当前目标；这比读报错更有用。
 
-## 1.1.6 读懂第一条报错
+## 1.1.6 文件、命名空间与工程结构
+
+1.1.3 的 `lake new hello` 生成了一个目录。这一节把它拆开看：一个工程靠三样东西立住——`lakefile.toml` 说有哪些目标，文件开头的 `import` 说引进了什么，`namespace` 说名字属于谁。
+
+最小的 `lakefile.toml` 只有这几行：
+
+```toml
+name = "hello"
+version = "0.1.0"
+defaultTargets = ["Hello"]
+
+[[lean_lib]]
+name = "Hello"
+```
+
+- `name` 是工程名，`lake` 用它标识这个工程，也是别的工程 `require` 它时写的名字；
+- `[[lean_lib]]` 声明一个源码库，`name = "Hello"` 对应根目录下的 `Hello.lean`（或 `Hello/` 目录）；
+- `defaultTargets` 说 `lake build` 默认编什么；缺了它，`lake` 会先警告「没有指定目标」。
+
+`import` 只能写在文件最前面，写在别处直接报错：
+
+```text
+def one : Nat := 1
+import Mathlib
+```
+
+报错原文是 `error: invalid 'import' command, it must be used in the beginning of the file`。原因很实在：`import` 决定后面能用哪些名字，必须先把库加载完，声明才能往下读。
+
+- 不写任何 `import` 时，能用的只有核心库自带的东西：`Nat`、`List`、`simp`、`#check`、`#eval`；
+- 写 `import Mathlib` 会引入整个 Mathlib——实数、代数、分析都在里面，代价是首次编译要等很久；
+- 所以按需导入：只用到自然数的章节不写这一行，本书前面几章都属于这种情况。
+
+`namespace ... end` 解决的是重名：
+
+```lean
+namespace Demo
+
+def double (n : Nat) : Nat := n + n
+
+theorem double_zero : double 0 = 0 := rfl
+
+end Demo
+
+#check Demo.double
+-- Demo.double (n : Nat) : Nat
+```
+
+- `namespace Demo` 与 `end Demo` 之间定义的名字都自动带上 `Demo.` 前缀，外面看到的是全名；
+- 库里已经有 `double` 这类常见名字，加一层前缀就不会撞；
+- `end Demo` 之后想写短名 `double`，得先写一句 `open Demo`——它把前缀暂时省掉，名字本身不变；
+- `open` 只是写法上的方便：`#check` 打印的仍是 `Demo.double`，没开 `open` 就写全名。
+
+| 纸面说法 | Lean 里的对应 |
+| --- | --- |
+| 这一章的文件放在哪儿 | `lakefile.toml` 里的 `[[lean_lib]]` |
+| 先引哪本书，再看正文 | `import` 写在文件最前面 |
+| 这个名字属于哪个体系 | `namespace X` 给名字加前缀 |
+
+三样东西合起来就是「工程」：`lakefile.toml` 定目标，`import` 定依赖，`namespace` 定归属。下一节回到最常见的报错上。
+
+## 1.1.7 读懂第一条报错
 
 新手最容易卡住的地方不是不会写证明，而是看不懂报错。下面两条报错几乎每个人都会遇到：
 
@@ -156,7 +216,7 @@ example : 2 + 2 = 5 := rfl
 - `rfl` 只认「化简后完全相同」：`2 + 2` 化简成 `4`，而 `4` 不是 `5`，所以这一步失败；
 - 这类错误说明**你想用的手段和目标的强度不匹配**——要么目标写错了，要么该换一个更强的策略。
 
-## 1.1.7 小结与练习
+## 1.1.8 小结与练习
 
 这一章没有数学，但建立了后面所有内容的前提：文件能编译、`#check` 能问类型、`#eval` 能算值、报错能读。
 

@@ -57,6 +57,7 @@ plugins:
             1.1 工具与第一个文件: 1.1 Tools and Your First File
             1.2 类型、定义与证明: 1.2 Types, Definitions, and Proofs
             1.3 归纳与递归: 1.3 Induction and Recursion
+            1.4 信任与检查: 1.4 Trust and Checking
             第二部分 · 引言: Part II · Introduction
             2.1 从纸面到 Lean: 2.1 From Paper to Lean
             第三部分 · 基础: Part III · Basics
@@ -96,6 +97,7 @@ nav:
       - 1.1 工具与第一个文件: lean-basics/1-1-tools.md
       - 1.2 类型、定义与证明: lean-basics/1-2-types.md
       - 1.3 归纳与递归: lean-basics/1-3-induction.md
+      - 1.4 信任与检查: lean-basics/1-4-trust.md
   - 第二部分 · 引言:
       - 2.1 从纸面到 Lean: intro/2-1-intro.md
   - 第三部分 · 基础:
