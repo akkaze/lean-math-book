@@ -77,7 +77,8 @@ plugins:
             第八部分 · 类型类层级: Part VIII · Type Class Hierarchies
             8.1 类型类层级: 8.1 Type Class Hierarchies
             第九部分 · 抽象代数: Part IX · Abstract Algebra
-            9.1 群与环: 9.1 Groups and Rings
+            9.1 群: 9.1 Groups
+            9.2 环与域: 9.2 Rings and Fields
             第十部分 · 线性代数: Part X · Linear Algebra
             10.1 线性代数: 10.1 Linear Algebra
             第十一部分 · 拓扑: Part XI · Topology
@@ -114,7 +115,8 @@ nav:
   - 第八部分 · 类型类层级:
       - 8.1 类型类层级: topics/23-hierarchies.md
   - 第九部分 · 抽象代数:
-      - 9.1 群与环: algebra/13-algebra.md
+      - 9.1 群: algebra/13-algebra.md
+      - 9.2 环与域: algebra/14-rings.md
   - 第十部分 · 线性代数:
       - 10.1 线性代数: topics/24-linear-algebra.md
   - 第十一部分 · 拓扑:

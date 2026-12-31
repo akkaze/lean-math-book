@@ -22,7 +22,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How the book is organized
 
-The book has thirteen parts and twenty-one chapters, all with finished prose and figures.
+The book has thirteen parts and twenty-two chapters, all with finished prose and figures.
 
 <div class="grid cards" markdown>
 
@@ -78,7 +78,7 @@ The book has thirteen parts and twenty-one chapters, all with finished prose and
 
     ---
 
-    Groups and rings. Turning the type class demonstration of Chapter 3.3 into structure theorems: subgroups and cosets, ideals and quotient rings, the first isomorphism theorem.
+    Groups and rings. Start with a single operation: groups, subgroups and cosets, homomorphisms and kernels, up to the first isomorphism theorem; then add a second operation for rings, ideals and quotient rings, fields and field extensions.
 
 -   **Part X · Linear Algebra**
 
