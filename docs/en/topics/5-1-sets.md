@@ -85,6 +85,18 @@ Reading the figure takes two observations:
 - union, intersection and difference each swap one connective: or, and, and-not;
 - complement does not touch the element at all, it only flips the truth of the membership test.
 
+Drawn as Venn diagrams, the difference between the three operations is exactly which region gets shaded:
+
+<figure markdown="span">
+  <img src="../assets/figures/f32-venn-ops.svg" alt="Three Venn diagrams: union shades both circles, intersection shades only the overlap, complement shades the universe and leaves the circle white">
+  <figcaption>Figure 5.1-2　Venn diagrams for union, intersection and complement: union fills both, intersection fills only the overlap, complement is the universe with A removed</figcaption>
+</figure>
+
+- Union shades both circles, and the overlap still counts once, matching "or" that does not exclude both sides holding.
+- Intersection shades only the middle region, matching "and" that requires both tests to be true.
+- Complement needs a universe $U$ first: the circle stays white and everything outside it is shaded, so complement without a universe is meaningless.
+- Difference is not drawn separately: $A \setminus B$ is $A \cap B^{\complement}$, the $A$ part of the union panel with the overlap cut out.
+
 Copying the right-hand sides into definitions gives the four operations:
 
 ```lean

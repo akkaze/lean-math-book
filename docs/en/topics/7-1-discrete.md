@@ -363,6 +363,15 @@ $$
 \sum_{v \in V} \deg(v) = 2\,|E|
 $$
 
+<figure markdown="span">
+  <img src="../assets/figures/f33-graph-degree.svg" alt="A five-vertex graph with degrees 3, 2, 3, 2, 2 written beside the vertices, summing to 12 for 6 edges">
+  <figcaption>Figure 7.1-2　Five vertices and six edges: the degrees 3+2+3+2+2 = 12 sum to twice the edge count, and exactly two vertices have odd degree</figcaption>
+</figure>
+
+- Every edge contributes once to each endpoint, so the degree sum is always twice the edge count.
+- Only $v_1$ and $v_3$ have odd degree here, exactly two of them; odd-degree vertices always come in pairs, a corollary of the same identity.
+- The "count every edge twice" argument does not depend on the size of the graph, and it is why counting degrees with a `List` works.
+
 `SimpleGraph` lives in Mathlib, not in core, so here is a minimal version with three fields: the edge relation, symmetry, and loop-freeness.
 
 ```lean

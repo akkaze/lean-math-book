@@ -65,38 +65,73 @@ example : (2 : ℤ) ^ 10 = 1024 := by norm_num
 - the division of labor with `decide`: `decide` enumerates boolean values, while `norm_num` normalizes algebraically;
 - on big numbers `norm_num` is usually faster; where modular arithmetic or divisibility is involved, `decide` is less trouble.
 
-## 3.1.5 `simp`: The Workhorse of Simplification
+## 3.1.5 `omega`: Linear Arithmetic
 
-`simp` rewrites the goal repeatedly with a collection of lemmas (the simp set) until nothing more can be rewritten:
+`omega` knows only linear arithmetic: addition, subtraction, a constant times a variable, and comparisons. It collects the linear constraints from the hypotheses and the goal, solves them, and hands back a proof term the kernel can check.
+
+```lean
+example (a b : ℕ) : a + b - b = a := by omega
+example (n : ℕ) (h : n ≥ 3) : n ≥ 2 := by omega
+example (a b : ℕ) (h₁ : a ≤ b) (h₂ : b < a) : False := by omega
+```
+
+- the three lines are an equality, an inequality, and a pair of contradictory hypotheses, and it takes all three shapes;
+- it does not know names like "even" or "odd"; all it sees are linear constraints such as `n = 2 * a`;
+- variable times variable, squares, and roots are non-linear, and it refuses them outright — tidy the goal with `rw` first.
+
+Subtraction on `ℕ` truncates, and that is the easiest place to trip:
+
+```lean
+example (a b : ℕ) (h : b ≤ a) : a - b + b = a := by omega
+```
+
+- this line goes through because `b ≤ a` rules out truncation in `a - b`;
+- drop that hypothesis and the goal is false on `ℕ` (when `a < b` the left side is just `b`), so `omega` refuses it;
+- moving terms around freely over `ℤ` on paper needs a "there is enough to subtract" hypothesis once it lands on `ℕ`.
+
+## 3.1.6 `simp`: Three Ways to Write It
+
+`simp` rewrites repeatedly with a collection of lemmas (the simp set) until nothing more can be rewritten:
 
 ```lean
 example (a : ℕ) : a + 0 = a := by simp
 example (xs : List ℕ) : xs ++ [] = xs := by simp
-
-example (a b : ℕ) : a + b - b = a := by omega
 ```
 
-The second line deserves a pause:
+- `simp` can even simplify `++` on lists, because lemmas like `List.append_nil` are tagged `@[simp]`;
+- **it does not "understand" any mathematics; what it can do depends entirely on what is in the simp set**;
+- so when it stalls, ask whether the lemma is tagged `@[simp]` at all, instead of rewriting by hand again.
 
-- `simp` can even simplify `++` on lists;
-- because lemmas like `List.append_nil` are tagged `@[simp]` in the library;
-- **what `simp` can do depends entirely on what is in the simp set**; it does not "understand" any mathematics.
+The three forms decide which lemmas are used and what gets rewritten:
 
-You can also specify which lemmas to use:
+| Form | What it does | When to use it |
+| --- | --- | --- |
+| `simp` | the default set, on goal and hypotheses | final cleanup |
+| `simp [l₁, l₂]` | the default set plus these lemmas | one lemma short |
+| `simp only [l₁]` | only the listed lemmas | the default set over-simplifies |
+| `simp at h` | simplify only hypothesis `h` | tidy the assumptions first |
 
 ```lean
+example (a b : ℕ) (h : a + 0 + 0 = b) : a = b := by
+  simp at h
+  exact h
+
+example (a b : ℕ) (h : a = b) : a + 0 = b + 0 := by
+  simp [h]
+
 example (a b : ℕ) : a + 0 + b = b + a := by
-  simp [Nat.add_comm]
+  simp only [Nat.add_zero, Nat.add_comm]
 ```
 
-- `simp [...]` means "the default set plus these lemmas";
-- conversely, `simp only [...]` means "only these"; that is useful when debugging, because the default set sometimes simplifies too aggressively.
+- `simp at h` cleans the hypothesis only, leaves the goal as it was, and `exact h` then finishes;
+- `simp [h]` treats the hypothesis as one more rewrite rule, so once `a` becomes `b` the two sides match;
+- `simp only [...]` accepts nothing but the listed lemmas, so the default set cannot sneak in an extra step.
 
 !!! tip "Treat simp as a Search Engine"
 
     When you do not know which lemma to use, write `simp?`. Lean tells you which ones it actually used and prints a copy-pasteable `simp only [...]` version. This is the fastest way to learn the library's naming.
 
-## 3.1.6 `calc`: Writing a Derivation as a Chain
+## 3.1.7 `calc`: Writing a Derivation as a Chain
 
 When the proof is a chain of equalities (or inequalities) passed along, `calc` is far clearer than a pile of `rw`s:
 
@@ -131,13 +166,13 @@ The paper steps of the two chains sit next to the `calc` lines like this:
 | expand $(x + 1)^2$ and cancel the $+1$ against the $-1$ | `by ring` at the end of the first `calc` line |
 | then factor $x$ out of $x^2 + 2x$, giving $x(x+2)$ | `by ring` at the end of the second `calc` line |
 
-## 3.1.7 Three Common Traps
+## 3.1.8 Three Common Traps
 
 1. **`simp` reduces the goal to `True` but does not close it.** Older versions need a following `trivial`; new versions usually close it outright, but if they do not, add `trivial` or `done`.
 2. **`simp` over-simplifies.** If `simp` rewrites a hypothesis you still need, take precise control with `simp only [...]`.
 3. **`decide` hangs.** With big numbers or nested quantifiers the enumeration explodes; switch to `norm_num` or prove it by hand.
 
-## 3.1.8 Exercises
+## 3.1.9 Exercises
 
 1. Prove `Nat.Prime 101` with `decide`, then again with `norm_num`, and compare readability.
 2. Use `calc` to prove that for every $x : \mathbb{R}$, $(x - 1)(x + 1) = x^2 - 1$.

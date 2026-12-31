@@ -287,6 +287,17 @@ $$
 \operatorname{im} T = \{\, v \mid \exists u,\ T(u) = v \,\}
 $$
 
+两块区域的位置决定了它们各自能回答什么问题：
+
+<figure markdown="span">
+  <img src="../assets/figures/f34-rank-nullity.svg" alt="左边盒子是 V，里面标出核；右边盒子是 W，里面标出像；中间箭头标着 T">
+  <figcaption>图 10.1-2　线性映射的两块例外区域：V 中被压成零的是核，W 中真正被取到的是像</figcaption>
+</figure>
+
+- 核在出发空间 $V$ 里，量的是 $T$ 的「损失」；像在目标空间 $W$ 里，量的是 $T$ 的「产出」。
+- 单射等价于核只有零向量：损失为零时，不同的输入不会撞到同一个输出。
+- 有限维时 $\dim V = \dim \ker T + \dim \operatorname{im} T$，秩—零化度定理；核心库没有维数，这里只作陈述。
+
 两者都写成谓词。核心库里没有子模这种东西（`Submodule` 属 Mathlib），所以「核是一个集合」这句话在这里就是 `Vec2 → Prop`。
 
 要证的命题是线性第一条大定理的小型版：单射与「核只有零向量」等价。

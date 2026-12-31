@@ -287,6 +287,17 @@ $$
 \operatorname{im} T = \{\, v \mid \exists u,\ T(u) = v \,\}
 $$
 
+Where each region sits determines what it can tell you:
+
+<figure markdown="span">
+  <img src="../assets/figures/f34-rank-nullity.svg" alt="The left box is V with the kernel marked inside; the right box is W with the image marked inside; the arrow between them is labelled T">
+  <figcaption>Figure 10.1-2　The two exceptional regions of a linear map: what V loses is the kernel, what W actually receives is the image</figcaption>
+</figure>
+
+- The kernel lives in the source $V$ and measures what $T$ loses; the image lives in the target $W$ and measures what $T$ produces.
+- Injectivity is the same as a kernel containing only zero: with no loss, distinct inputs cannot collide on one output.
+- In finite dimension $\dim V = \dim \ker T + \dim \operatorname{im} T$, the rank-nullity theorem; the core library has no dimension, so this stays a statement here.
+
 Both are written as predicates. The core library has no submodules (`Submodule` is Mathlib), so "the kernel is a set" becomes `Vec2 → Prop`.
 
 The statement to prove is a miniature of the first big theorem of linear algebra: injectivity is equivalent to a trivial kernel.

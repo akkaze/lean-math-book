@@ -130,7 +130,61 @@ The paper moves in these two examples line up with the code above:
 | then substitute $3 - 1 = 2$ to get $x = 2$ | a second `linarith` finishes |
 | the goal $n + 0 = n$ is definitionally $n = n$, and the latter reads better | `show n = n` restates the goal, then `rfl` closes it |
 
-## 3.2.5 Automation Tactics: Try First, Read Later
+## 3.2.5 `refine`: Build the Skeleton, Then Fill the Holes
+
+`exact` wants the whole proof delivered at once; `refine` lets you hand over a skeleton and mark the unproven parts with `?_`:
+
+```lean
+example (m n : ℕ) (hm : ∃ a, m = 2 * a) : ∃ c, m + n = 2 * c + n := by
+  obtain ⟨a, ha⟩ := hm
+  refine ⟨a, ?_⟩
+  rw [ha]
+```
+
+- `⟨a, ?_⟩` hands over the witness first, and `?_` becomes a subgoal of its own;
+- what is left to prove is exactly `m + n = 2 * a + n`, and `rw [ha]` makes the two sides identical;
+- the witness is yours to guess — the machine will not find it for you: **the conclusion is easy to state, the witness is hard to find**.
+
+You can fill only some components and leave the rest as holes; `?_` is numbered from left to right:
+
+```lean
+example (a b : ℕ) (h : a = b) : a = b ∧ b = a := by
+  refine ⟨h, ?_⟩
+  exact h.symm
+```
+
+- both components are laid out at once: the first gets `h` outright, the second keeps a hole that `h.symm` fills;
+- where you leave a hole decides which goal each later tactic fills, and a mismatched order reports a type mismatch.
+
+Which one to pick:
+
+- `exact` takes only a term that matches completely, with nothing left over; the `?_` holes are exactly the slack `refine` adds;
+- `apply` can only back the goal up to its premises, while `refine` writes the witness and the shape of the constructor straight into the proof;
+- `constructor` is the special case that leaves every component as a hole: for `∧` and `↔` it splits the goal by component, which Section 4.3.2 covers systematically, so it is not repeated here.
+
+On `∃`, `constructor` does work, but it turns the witness into a goal of its own, placed after the body goal; so in practice you always write `refine ⟨witness, ?_⟩`.
+
+## 3.2.6 `specialize`: Pinning a Hypothesis Down
+
+When a universally quantified hypothesis has to land on one concrete value, `specialize` pins it right there:
+
+```lean
+example (f : ℕ → ℕ) (h : ∀ n, f n = n) : f 3 = 3 := by
+  specialize h 3
+  exact h
+```
+
+- `h : ∀ n, f n = n` says "for every `n`"; `specialize h 3` specialises it to `3`;
+- it changes the hypothesis only and leaves the goal alone, so afterwards `h` is the goal itself and `exact h` finishes;
+- the price is that the universal version is gone: if you need it again, keep a copy with `have h3 := h 3` first.
+
+Which one to pick:
+
+- if you use it only once, `exact h 3` is shorter and harder to get wrong;
+- use `specialize` when you want that concrete fact to stay in the context for later `rw`s or for `linarith`;
+- it does not touch the goal, so it cannot replace `apply`; and `apply` only touches the goal, so it cannot replace this.
+
+## 3.2.7 Automation Tactics: Try First, Read Later
 
 Three kinds of goals account for roughly ninety percent of the exercises, and each has a dedicated tactic:
 
@@ -157,7 +211,7 @@ example (x : ℝ) : 0 < x ^ 2 + 1 := by positivity
 - these tactics are not universal provers: `linarith` knows nothing about multiplication, `ring` knows nothing about inequalities, `positivity` knows nothing about subtraction;
 - so **classify the goal first, then pick the tactic** — far faster than guessing.
 
-## 3.2.6 A Full Collaboration
+## 3.2.8 A Full Collaboration
 
 In real proofs these tools are mixed together. The following strings rewriting and arithmetic together:
 
@@ -181,7 +235,7 @@ Written out line by line, the paper reasoning of these two proofs is:
 | that intermediate conclusion is exactly the goal, hand it over | `exact h'` |
 | from $n + 1 = 5$, subtract $1$ from both sides to get $n = 4$ | `omega` |
 
-## 3.2.7 Exercises
+## 3.2.9 Exercises
 
 1. Prove `example (a b : ℕ) (h : a = b) : a * 2 = b * 2` with `rw`.
 2. Use `apply` to prove that if `a ∣ b` and `b ∣ c` then `a ∣ c` (hint: `dvd_trans`).
