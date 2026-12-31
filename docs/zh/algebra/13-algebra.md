@@ -154,13 +154,52 @@ theorem trivSub_isSubgroup : Subgroup bxorGroup trivSub := by
 
 但「数块」要有限集与基数，核心库里 `Set`、`Finset` 都不在，所以这条只到纸面。
 
+具体到一个能数清的群：$\mathbb{Z}/6\mathbb{Z}$ 的加法群里取 $H = \{0, 3\}$。它含 $0$，且 $3 + 3 = 0$，每个元素的逆就是自己，于是 $H$ 是子群。
+
+三个左陪集正好把六个元素分完，每块两块：
+
+- $0 + H = \{0, 3\}$；
+- $1 + H = \{1, 4\}$；
+- $2 + H = \{2, 5\}$，因为 $2 + 3 = 5$。
+
+$6 = 3 \times 2$，正是 $\lvert G \rvert = [G:H] \cdot \lvert H \rvert$：块数乘每块大小。
+
+拉格朗日定理的两条结论，条件与结论摆成一张表：
+
+| 条件 | 结论 |
+| --- | --- |
+| $H \le G$ | $G$ 是互不相交的左陪集之并 |
+| 再加「$G$ 有限」 | $\lvert G \rvert = [G:H] \cdot \lvert H \rvert$，故 $\lvert H \rvert$ 整除 $\lvert G \rvert$ |
+
+第二行在核心库里写不出来：`Set` 与 `Finset` 都是 `unknown identifier`，「有限」与「基数」没有可以落脚的词。
+
+上面那句「两块重合或不交」，Lean 能走半步：$b \in aH$ 时 $bH \subseteq aH$，靠的是子群对乘封闭。
+
+```lean
+-- b ∈ aH ⟹ bH ⊆ aH：陪集要么重合，要么不交
+theorem coset_subset_of_mem {G : Type} (g : Group G) {H : G → Prop}
+    (hs : Subgroup g H) {a b : G} (hb : coset g a H b) :
+    ∀ x, coset g b H x → coset g a H x := by
+  intro x hx
+  obtain ⟨h1, hh1, rfl⟩ := hb
+  obtain ⟨h2, hh2, rfl⟩ := hx
+  refine ⟨g.mul h1 h2, hs.2.1 h1 h2 hh1 hh2, ?_⟩
+  rw [g.assoc]
+```
+
+- 两次 `obtain` 后面都跟 `rfl`：它把等式左边的 $b$ 与 $x$ 直接换掉，目标里不再留「$b$ 等于某个 $a h_1$」这层包装；
+- 见证取 $h_1 h_2$，封闭性从 `hs.2.1` 取：`Subgroup` 的第二个分量正是「对乘封闭」，`.2.1` 是在 `∧` 树上取到它的路径；
+- 收尾只是结合律 $(a h_1)h_2 = a(h_1 h_2)$，用的还是 9.1.1 那个 `assoc` 字段；
+- 反方向 $aH \subseteq bH$ 要对称地再证一次，两条合起来才是 $aH = bH$；纸面上的「否则不交」正藏在这一步后面。
+
 | 纸面推理 | Lean 策略 |
 | --- | --- |
 | 子群含单位、对乘与逆封闭 | `def Subgroup`，三个分量 |
 | 三条义务逐个交 | `refine ⟨rfl, ?_, ?_⟩` |
 | $x \in aH$ 即 $x = ah$ | `∃ h, H h ∧ x = g.mul a h` |
 | $a \in aH$ | 取 $h = 1$，`rw [g.mul_one]` |
-| 两个陪集相等或不交 | 只做纸面陈述 |
+| 两块相交则重合 | `coset_subset_of_mem`，只走包含那半边 |
+| 两块要么重合要么不交 | 还要补否定那半边，只做纸面 |
 | $\lvert G \rvert = [G:H]\lvert H \rvert$ | 需要有限集，核心库没有 |
 
 ## 9.1.3 同态、核与像
@@ -281,6 +320,49 @@ $$
 
 证明分四步：造映射 $\bar\varphi(a\ker\varphi) = \varphi(a)$，证良定义，证单射，证满射。后两步用上面那条等价与像的定义；前两步要商类型，超出本章范围。
 
+四步逐条交代，第二座桥叫「良定义」：
+
+1. 构造：在陪集上定义 $\bar\varphi(a\ker\varphi) = \varphi(a)$，值域直接取 $\operatorname{im}\varphi$。
+2. 良定义：若 $a\ker\varphi = a'\ker\varphi$，则 $a'^{-1}a \in \ker\varphi$，故 $\varphi(a) = \varphi(a')$，取值不随代表元变。
+3. 单射：$\bar\varphi(a\ker\varphi) = 1$ 说明 $a \in \ker\varphi$，这个陪集就是核本身；核平凡当且仅当单射，正是上面那条等价。
+4. 满射：像里的 $y$ 有原像 $x$，$\bar\varphi(x\ker\varphi) = \varphi(x) = y$，值域取像就已满。
+
+第 2 步是唯一需要真做事的一步：它不是等式变形，而是断言「定义不依赖代表元」。条件只有「$\varphi$ 是同态」，结论是「$\bar\varphi$ 是同构」，四条桥全在中间补。
+
+Lean 里第 2 步的机制是 `Quotient.lift`：先证「同陪集」是 `Setoid`，再让 `lift` 吃掉良定义。核心库有 `Quotient`，但没有 `Set`，搭这套脚手架超出本章篇幅。
+
+同态之间还能再组合，最朴素的两个构造是复合与常值映射。
+
+```lean
+namespace Hom
+
+-- 同态复合仍是同态
+def comp {G H K : Type} {g : Group G} {h : Group H} {k : Group K}
+    (ψ : Hom h k) (φ : Hom g h) : Hom g k where
+  toFun := fun x => ψ.toFun (φ.toFun x)
+  map_mul := by
+    intro a b
+    rw [φ.map_mul, ψ.map_mul]
+
+-- 常值同态：整个群压到单位元
+def constHom {G H : Type} (g : Group G) (h : Group H) : Hom g h where
+  toFun := fun _ => h.one
+  map_mul := by
+    intro a b
+    rw [h.one_mul]
+
+-- 常值同态的核是整个群
+theorem ker_constHom {G H : Type} (g : Group G) (h : Group H) (x : G) :
+    ker (constHom g h) x := rfl
+
+end Hom
+```
+
+- 这个块另开一次 `namespace Hom`：上一个块已经 `end Hom` 收过口，重开合法，名字仍落在 `Hom` 下；
+- `comp` 的参数顺序是 `ψ` 在左、`φ` 在右，`toFun` 于是写成 `ψ.toFun (φ.toFun x)`；两条 `rw` 由内向外剥，先是 `φ` 再是 `ψ`；
+- `constHom` 的 `map_mul` 只剩 $1 = 1 \cdot 1$，注意方向：要证的是 `h.one = h.mul h.one h.one`，所以直接 `rw [h.one_mul]`；
+- `ker_constHom` 用 `rfl` 收尾，因为 `toFun` 的取值就是 `h.one`，两边在定义上相等。
+
 | 纸面推理 | Lean 策略 |
 | --- | --- |
 | 同态保乘法 | 字段 `map_mul` |
@@ -345,7 +427,40 @@ $$
 0a + 0a = (0+0)a = 0a = 0a + 0 \ \Longrightarrow\ 0a = 0
 $$
 
-中间几步分别是 `add_mul`、`zero_add` 与 `add_zero`，最后一步要在两边同时去掉 $0a$，也就是 9.1.1 消去律的加法版本。Lean 里这条证明的骨架与 9.1.1 的 `mul_left_cancel` 一模一样，只把 `inv_mul` 换成 `neg_add`，所以这里不重复贴代码。
+中间几步分别是 `add_mul`、`zero_add` 与 `add_zero`，最后一步要在两边同时去掉 $0a$，也就是 9.1.1 消去律的加法版本。Lean 里这条证明的骨架与 9.1.1 的 `mul_left_cancel` 一模一样，只把 `inv_mul` 换成 `neg_add`。
+
+先把加法消去律单独留下，$0a = 0$ 就只剩三步。
+
+```lean
+namespace Ring
+
+-- 加法消去律：两边同加 -a
+theorem add_left_cancel {R : Type} (r : Ring R) {a b c : R}
+    (h : r.add a b = r.add a c) : b = c := by
+  calc
+    b = r.add r.zero b := by rw [r.zero_add]
+    _ = r.add (r.add (r.neg a) a) b := by rw [r.neg_add]
+    _ = r.add (r.neg a) (r.add a b) := by rw [r.add_assoc]
+    _ = r.add (r.neg a) (r.add a c) := by rw [h]
+    _ = r.add (r.add (r.neg a) a) c := by rw [← r.add_assoc]
+    _ = r.add r.zero c := by rw [r.neg_add]
+    _ = c := by rw [r.zero_add]
+
+-- 零乘得零：0a + 0a 与 0a + 0 相等，再消去左边的 0a
+theorem zero_mul {R : Type} (r : Ring R) (a : R) :
+    r.mul r.zero a = r.zero := by
+  have h : r.add (r.mul r.zero a) (r.mul r.zero a)
+      = r.add (r.mul r.zero a) r.zero := by
+    rw [← r.add_mul, r.zero_add, r.add_zero]
+  exact r.add_left_cancel h
+
+end Ring
+```
+
+- `namespace Ring` 与 9.1.1 的 `namespace Group` 同理：定理落在 `AlgebraToy.Ring` 下，不会和 `Int.*` 的加法引理撞名；
+- `calc` 的七行与 9.1.1 那条链逐行对应，把 $a^{-1}$ 换成 $-a$、`inv_mul` 换成 `neg_add`，加法交换律一次也没用；
+- `zero_mul` 里的 `← r.add_mul` 是把 `add (mul 0 a) (mul 0 a)` 反收成 `mul (add 0 0) a`，随后 `zero_add` 与 `add_zero` 各收一边；
+- `h` 的两边都有 `mul 0 a`，把它消去才落到结论：`add_left_cancel` 的假设形状正是「同一个 $a$ 加在两边」。
 
 | 纸面推理 | Lean 策略 |
 | --- | --- |
@@ -354,7 +469,7 @@ $$
 | 交换环比环多一条 $ab = ba$ | 写成 `mul_comm`，9.1.6 才加 |
 | $0a + 0a = (0+0)a$ | `add_mul` |
 | $0a = 0a + 0$ | `add_zero` |
-| $0a = 0$ | 加法消去律，写法同 `mul_left_cancel` |
+| $0a = 0$ | `zero_mul`，`add_left_cancel` 收尾 |
 
 ## 9.1.5 理想与商环
 
@@ -408,6 +523,20 @@ $$
 
 $aj$ 与 $ib$ 靠吸收落进 $I$，$ij$ 靠 $I$ 自身对乘封闭落进 $I$，三项全在 $I$ 里，陪集没变。若只模掉一个不含吸收条件的子环，三项会漏到 $I$ 外面，乘积的陪集随代表元变，商环乘法就没有定义。
 
+三项各自靠哪一条，逐条对齐：
+
+| 项 | 落进 $I$ 的依据 |
+| --- | --- |
+| $aj$ | 右吸收：$j \in I$，$a$ 任意 |
+| $ib$ | 左吸收：$i \in I$，$b$ 任意 |
+| $ij$ | 左吸收再用一次，取 $x = j$ |
+
+第三行不是新公理：$I$ 对乘封闭由左吸收取 $x = j$ 就得到，所以 `Ideal` 不必另加「对乘封闭」字段。
+
+必须双边的原因也就清楚了：只留左吸收，$aj$ 漏在外面；只留右吸收，$ib$ 漏在外面。两处都堵上，乘积的陪集才钉得住，这正是「环里乘法不交换、理想要两边吸收」的分水岭。
+
+一个反例说明子环为什么不够用：$\mathbb{Q}[x]$ 里的常数域 $\mathbb{Q}$ 是子环，却吸收不了乘法，$x \cdot 1 = x \notin \mathbb{Q}$；于是 $\mathbb{Q}[x]/\mathbb{Q}$ 连乘法都没法定义。
+
 核与理想一一对应：环同态的核 $\{x \mid \varphi(x) = 0\}$ 是理想，反过来每个理想 $I$ 都是商映射 $R \to R/I$ 的核。这是 9.1.3 那张图的环版本，只把「正规子群」换成了「理想」。
 
 | 纸面推理 | Lean 策略 |
@@ -416,6 +545,7 @@ $aj$ 与 $ib$ 靠吸收落进 $I$，$ij$ 靠 $I$ 自身对乘封闭落进 $I$，
 | 偶数集是理想 | `evenIdeal := fun n => ∃ k, n = 2 * k` |
 | 相加封闭 | 见证 $i+j$，`← Int.mul_add` |
 | 对乘法吸收 | 见证 $ix$，右吸收多一次 `Int.mul_comm` |
+| $aj$、$ib$、$ij$ 三项都在 $I$ 里 | 吸收律取三次，只做纸面 |
 | 商环乘法良定义 | 只做纸面：要商类型与良定义证明 |
 
 ## 9.1.6 域与域扩张
@@ -473,9 +603,64 @@ end AlgebraToy
 
 「添加 $\sqrt2$」添加的不是一个数，而是这一整片：域对加法与乘法封闭，$\sqrt2$ 一进来，$2$、$1/\sqrt2$、$a + b\sqrt2$ 就都跟着进来。换个说法，$\mathbb{Q}(\sqrt2) \cong \mathbb{Q}[x]/(x^2 - 2)$：把 $x$ 换成 $\sqrt2$，再模掉「$x^2 - 2 = 0$」这个理想。
 
-这两步只到纸面，因为核心库没有 `Real`，$\sqrt2$ 本身就不存在。能编译的域只有 `Rat`，`ratField` 就是证据。
+「这一片是域」要验三件事。设 $a, b, c, d \in \mathbb{Q}$：加法按分量加，乘法靠 $\sqrt2 \cdot \sqrt2 = 2$ 收回同一形状。
 
-## 9.1.7 延伸阅读
+$$
+(a + b\sqrt2) + (c + d\sqrt2) = (a+c) + (b+d)\sqrt2
+$$
+
+$$
+(a + b\sqrt2)(c + d\sqrt2) = (ac + 2bd) + (ad + bc)\sqrt2
+$$
+
+两式右边仍是 $a' + b'\sqrt2$ 的形状，所以加与乘都不出这一片。乘法那式里 $bd\sqrt2 \cdot \sqrt2 = 2bd$，是 $\sqrt2^2 = 2$ 的全部用处。
+
+逆要乘以共轭：
+
+$$
+\frac{1}{a + b\sqrt2} = \frac{a - b\sqrt2}{a^2 - 2b^2}
+$$
+
+分母 $a^2 - 2b^2$ 在 $a, b$ 不全为零时不为零——否则 $\sqrt2 = a/b$ 是有理数，与 $\sqrt2$ 无理矛盾。每个非零元于是都有逆，$\mathbb{Q}(\sqrt2)$ 是域。
+
+顺带得到一个结构事实：每个元素由一对有理数 $(a, b)$ 唯一决定，所以 $\mathbb{Q}(\sqrt2)$ 是 $\mathbb{Q}$ 上的二维空间，$\{1, \sqrt2\}$ 是一组基。这正是第 10.1 章要用的语言。
+
+那条同构只作陈述：右边要多项式环与商环，`Polynomial` 与商环都不在核心库里。
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 加法按分量相加 | 若照 10.1.1 把元素写成两个 `Rat`，一条 `simp [add]` |
+| 乘法系数是 $ac + 2bd$ 与 $ad + bc$ | 同一套 `Vec2` 写法，靠 `Rat.mul_add` 展开 |
+| 共轭乘出 $a^2 - 2b^2$ | 纸面：核心库没有 `Real`，$\sqrt2$ 不存在 |
+| $\mathbb{Q}(\sqrt2) \cong \mathbb{Q}[x]/(x^2-2)$ | 只作陈述：要多项式环与商环 |
+
+这些计算只到纸面，因为核心库没有 `Real`，$\sqrt2$ 本身就不存在。能编译的域只有 `Rat`，`ratField` 就是证据。
+
+## 9.1.7 小结与练习
+
+前面六节的内容收成一句话：群是「一个类型配三个运算与三条公理」，子群与理想是撑起商结构的那层封闭性，同态是连接两个结构的映射，核与像的差别由第一同构定理抹平。
+
+六道练习，前三道能在 Lean 里做完，后三道在纸上算：
+
+1. 证右消去律：$ab = cb \Rightarrow a = c$。提示：把 9.1.1 的 `calc` 链左右对调，改用 `mul_inv` 与 `mul_one`。
+2. 证 $(ab)^{-1} = b^{-1}a^{-1}$。提示：`inv_eq_of_mul_eq_one` 只要求一条 $ab \cdot b^{-1}a^{-1} = 1$，中间用两次 `assoc`。
+3. 证核对逆封闭：`ker φ (g.inv x)`。提示：先 `rw [φ.map_inv]` 把目标变成 $(\varphi x)^{-1} = 1$，再用 `inv_eq_of_mul_eq_one` 与 `h.one_mul` 说明 $\varphi(1)^{-1} = \varphi(1)$。
+4. 在 $\mathbb{Z}/6\mathbb{Z}$ 里找出全部子群，核对每个的阶都整除 $6$。
+5. 证 $\mathbb{Q}[x]$ 里的常数域不是理想，并说明 $\mathbb{Q}[x]/\mathbb{Q}$ 为什么没有乘法。
+6. 用共轭算出 $1 + \sqrt2$ 的逆，再把两个数乘一遍验证等于 $1$。
+
+第 3 题补的是 9.1.2 那条三条件的最后一块：核含单位、对乘封闭在正文里已经证过，凑齐三条才敢说核是子群。
+
+这一章与 10.1 的接口在「标量从哪来」：线性代数里数乘用的数，就是这一章的域。
+
+- 10.1 的 `Vec2` 用 `Rat` 当标量，靠的正是 `ratField` 那十八条字段：加法交换、乘法结合、分配律，一条不少；
+- 向量加法本身是一个交换群，10.1 只是没把 `Group` 摆出来，直接写 `add` 的公理；
+- 线性映射保加法又保数乘，其中保加法那一条就是 9.1.3 的 `map_mul`，核与像的定义逐字相同；
+- 10.1 留白的基与维数，缺的仍是 `Finset` 与基数，和拉格朗日定理卡在同一处。
+
+所以读 10.1 时可以把「向量空间」看成两层：一层是 9.1.1 的群，另一层是 9.1.6 的域作用在它上面。
+
+## 9.1.8 延伸阅读
 
 - *Mathematics in Lean* 第 9 章（Groups and Rings）：[C09_Groups_and_Rings.html](https://leanprover-community.github.io/mathematics_in_lean/C09_Groups_and_Rings.html)
 - 群的定义在 [`Mathlib/Algebra/Group/Defs.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Group/Defs.lean)；

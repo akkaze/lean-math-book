@@ -154,13 +154,52 @@ The proof takes two steps: if $c \in aH \cap bH$, then $a^{-1}b = (a^{-1}c)(c^{-
 
 But "counting blocks" needs finite sets and cardinalities, and neither `Set` nor `Finset` is in the core library, so this statement stays on paper.
 
+Take a group whose elements can be counted: in the additive group $\mathbb{Z}/6\mathbb{Z}$, let $H = \{0, 3\}$. It contains $0$, and $3 + 3 = 0$, so every element is its own inverse; hence $H$ is a subgroup.
+
+Three left cosets cover the six elements, two in each:
+
+- $0 + H = \{0, 3\}$;
+- $1 + H = \{1, 4\}$;
+- $2 + H = \{2, 5\}$, because $2 + 3 = 5$.
+
+$6 = 3 \times 2$, which is exactly $\lvert G \rvert = [G:H] \cdot \lvert H \rvert$: the number of blocks times the size of one block.
+
+Lagrange's theorem has two conclusions, so conditions and conclusions go into one table:
+
+| Hypothesis | Conclusion |
+| --- | --- |
+| $H \le G$ | $G$ is a disjoint union of left cosets |
+| plus "$G$ is finite" | $\lvert G \rvert = [G:H] \cdot \lvert H \rvert$, so $\lvert H \rvert$ divides $\lvert G \rvert$ |
+
+The second row cannot be written in the core library: `Set` and `Finset` are both `unknown identifier`, so "finite" and "cardinality" have nothing to stand on.
+
+The sentence above—"the two blocks coincide or are disjoint"—has half a Lean version: if $b \in aH$ then $bH \subseteq aH$, and the proof needs only closure under multiplication.
+
+```lean
+-- b ∈ aH ⟹ bH ⊆ aH: cosets either coincide or are disjoint
+theorem coset_subset_of_mem {G : Type} (g : Group G) {H : G → Prop}
+    (hs : Subgroup g H) {a b : G} (hb : coset g a H b) :
+    ∀ x, coset g b H x → coset g a H x := by
+  intro x hx
+  obtain ⟨h1, hh1, rfl⟩ := hb
+  obtain ⟨h2, hh2, rfl⟩ := hx
+  refine ⟨g.mul h1 h2, hs.2.1 h1 h2 hh1 hh2, ?_⟩
+  rw [g.assoc]
+```
+
+- both `obtain` steps are followed by `rfl`: it replaces $b$ and $x$ outright, so the goal no longer carries the wrapping "$b$ equals some $a h_1$";
+- the witness is $h_1 h_2$ and closure comes from `hs.2.1`: the second component of `Subgroup` is exactly closure under multiplication, and `.2.1` is the path down the `∧` tree;
+- the final step is nothing but associativity $(a h_1)h_2 = a(h_1 h_2)$, the same `assoc` field as in 9.1.1;
+- the other direction $aH \subseteq bH$ needs a symmetric proof; only the two together give $aH = bH$, and the paper phrase "otherwise disjoint" hides right behind this step.
+
 | On paper | Lean tactic |
 | --- | --- |
 | A subgroup has the unit and is closed | `def Subgroup`, three components |
 | Each obligation is discharged in turn | `refine ⟨rfl, ?_, ?_⟩` |
 | $x \in aH$ means $x = ah$ | `∃ h, H h ∧ x = g.mul a h` |
 | $a \in aH$ | take $h = 1$, `rw [g.mul_one]` |
-| Two cosets are equal or disjoint | stated on paper only |
+| The two blocks coincide if they meet | `coset_subset_of_mem`, only the inclusion half |
+| The two blocks coincide or are disjoint | needs the negative half too, paper only |
 | $\lvert G \rvert = [G:H]\lvert H \rvert$ | needs finite sets, absent from core |
 
 ## 9.1.3 Homomorphisms, Kernels and Images
@@ -281,6 +320,49 @@ $$
 
 The proof has four steps: build the map $\bar\varphi(a\ker\varphi) = \varphi(a)$, prove it well defined, prove it injective, prove it surjective. The last two use the equivalence above and the definition of the image; the first two need quotient types and lie beyond this chapter.
 
+The four steps one by one; the second bridge is the one called well defined:
+
+1. Construct: define $\bar\varphi(a\ker\varphi) = \varphi(a)$ on cosets, taking $\operatorname{im}\varphi$ itself as the codomain.
+2. Well defined: if $a\ker\varphi = a'\ker\varphi$, then $a'^{-1}a \in \ker\varphi$, so $\varphi(a) = \varphi(a')$ and the value does not depend on the representative.
+3. Injective: $\bar\varphi(a\ker\varphi) = 1$ says $a \in \ker\varphi$, so that coset is the kernel itself; a trivial kernel is equivalent to injectivity, which is the equivalence above.
+4. Surjective: an element $y$ of the image has a preimage $x$, and $\bar\varphi(x\ker\varphi) = \varphi(x) = y$; taking the image as codomain already makes the map surjective.
+
+Step 2 is the only one that takes real work: it is not an equation manipulation but the assertion that the definition does not depend on the representative. The hypothesis is only "$\varphi$ is a homomorphism" and the conclusion is "$\bar\varphi$ is an isomorphism"; all four bridges sit in between.
+
+In Lean the mechanism for step 2 is `Quotient.lift`: first prove that "being in the same coset" is a `Setoid`, then let `lift` swallow well-definedness. The core library has `Quotient` but no `Set`, and building that scaffolding is beyond this chapter.
+
+Homomorphisms can be composed too, and the two plainest constructions are composition and the constant map.
+
+```lean
+namespace Hom
+
+-- Composition of homomorphisms is a homomorphism
+def comp {G H K : Type} {g : Group G} {h : Group H} {k : Group K}
+    (ψ : Hom h k) (φ : Hom g h) : Hom g k where
+  toFun := fun x => ψ.toFun (φ.toFun x)
+  map_mul := by
+    intro a b
+    rw [φ.map_mul, ψ.map_mul]
+
+-- The constant homomorphism: the whole group collapses to the unit
+def constHom {G H : Type} (g : Group G) (h : Group H) : Hom g h where
+  toFun := fun _ => h.one
+  map_mul := by
+    intro a b
+    rw [h.one_mul]
+
+-- The kernel of the constant homomorphism is the whole group
+theorem ker_constHom {G H : Type} (g : Group G) (h : Group H) (x : G) :
+    ker (constHom g h) x := rfl
+
+end Hom
+```
+
+- this block opens `namespace Hom` a second time: the previous block already closed it with `end Hom`, reopening is legal, and the names still land under `Hom`;
+- `comp` takes `ψ` on the left and `φ` on the right, so `toFun` is `ψ.toFun (φ.toFun x)`; the two rewrites peel from the inside out, `φ` first and then `ψ`;
+- the `map_mul` of `constHom` is just $1 = 1 \cdot 1$; mind the direction, the goal is `h.one = h.mul h.one h.one`, so `rw [h.one_mul]` applies directly;
+- `ker_constHom` closes with `rfl`, because the value of `toFun` is `h.one` and the two sides are definitionally equal.
+
 | On paper | Lean tactic |
 | --- | --- |
 | A homomorphism preserves multiplication | the field `map_mul` |
@@ -345,7 +427,40 @@ $$
 0a + 0a = (0+0)a = 0a = 0a + 0 \ \Longrightarrow\ 0a = 0
 $$
 
-The middle steps are `add_mul`, `zero_add` and `add_zero`, and the last step removes $0a$ from both sides, which is the additive version of the cancellation law from 9.1.1. The Lean proof has exactly the skeleton of `mul_left_cancel` with `inv_mul` replaced by `neg_add`, so no code is repeated here.
+The middle steps are `add_mul`, `zero_add` and `add_zero`, and the last step removes $0a$ from both sides, which is the additive version of the cancellation law from 9.1.1. The Lean proof has exactly the skeleton of `mul_left_cancel` with `inv_mul` replaced by `neg_add`.
+
+Set the additive cancellation law aside first, and $0a = 0$ is only three steps away.
+
+```lean
+namespace Ring
+
+-- Additive cancellation: add -a to both sides
+theorem add_left_cancel {R : Type} (r : Ring R) {a b c : R}
+    (h : r.add a b = r.add a c) : b = c := by
+  calc
+    b = r.add r.zero b := by rw [r.zero_add]
+    _ = r.add (r.add (r.neg a) a) b := by rw [r.neg_add]
+    _ = r.add (r.neg a) (r.add a b) := by rw [r.add_assoc]
+    _ = r.add (r.neg a) (r.add a c) := by rw [h]
+    _ = r.add (r.add (r.neg a) a) c := by rw [← r.add_assoc]
+    _ = r.add r.zero c := by rw [r.neg_add]
+    _ = c := by rw [r.zero_add]
+
+-- Zero times anything: 0a + 0a equals 0a + 0, then cancel the left 0a
+theorem zero_mul {R : Type} (r : Ring R) (a : R) :
+    r.mul r.zero a = r.zero := by
+  have h : r.add (r.mul r.zero a) (r.mul r.zero a)
+      = r.add (r.mul r.zero a) r.zero := by
+    rw [← r.add_mul, r.zero_add, r.add_zero]
+  exact r.add_left_cancel h
+
+end Ring
+```
+
+- `namespace Ring` works like `namespace Group` in 9.1.1: the theorem lands under `AlgebraToy.Ring` and cannot clash with the additive lemmas of `Int.*`;
+- the seven lines of `calc` match the chain in 9.1.1 line by line, with $a^{-1}$ replaced by $-a$ and `inv_mul` by `neg_add`; commutativity of addition is never used;
+- `← r.add_mul` in `zero_mul` folds `add (mul 0 a) (mul 0 a)` back into `mul (add 0 0) a`, after which `zero_add` and `add_zero` close one side each;
+- both sides of `h` carry `mul 0 a`, and only cancelling it lands the conclusion: the hypothesis shape of `add_left_cancel` is exactly "the same $a$ added on both sides".
 
 | On paper | Lean tactic |
 | --- | --- |
@@ -354,7 +469,7 @@ The middle steps are `add_mul`, `zero_add` and `add_zero`, and the last step rem
 | A commutative ring adds $ab = ba$ | written as `mul_comm`, added only in 9.1.6 |
 | $0a + 0a = (0+0)a$ | `add_mul` |
 | $0a = 0a + 0$ | `add_zero` |
-| $0a = 0$ | additive cancellation, as in `mul_left_cancel` |
+| $0a = 0$ | `zero_mul`, finished by `add_left_cancel` |
 
 ## 9.1.5 Ideals and Quotient Rings
 
@@ -408,6 +523,20 @@ $$
 
 $aj$ and $ib$ fall into $I$ by absorption, and $ij$ falls into $I$ because $I$ is itself closed under multiplication, so all three terms stay in $I$ and the coset does not move. Quotient by a subring without absorption and those three terms leak outside $I$, the coset of the product depends on the representatives, and multiplication has no definition.
 
+Each of the three terms has its own clause; line them up:
+
+| Term | Why it lies in $I$ |
+| --- | --- |
+| $aj$ | right absorption: $j \in I$, $a$ arbitrary |
+| $ib$ | left absorption: $i \in I$, $b$ arbitrary |
+| $ij$ | left absorption again, with $x = j$ |
+
+The third row is not a new axiom: closure of $I$ under multiplication follows from left absorption with $x = j$, so `Ideal` needs no extra field for it.
+
+Why both sides are needed is now clear: keep only left absorption and $aj$ leaks out; keep only right absorption and $ib$ leaks out. Plug both holes and the coset of the product stays put—this is the watershed that says multiplication in a ring need not commute, so an ideal must absorb on both sides.
+
+A counterexample shows why a subring will not do: the constant field $\mathbb{Q}$ inside $\mathbb{Q}[x]$ is a subring but absorbs nothing, since $x \cdot 1 = x \notin \mathbb{Q}$; so $\mathbb{Q}[x]/\mathbb{Q}$ cannot even define multiplication.
+
 Kernels and ideals correspond one to one: the kernel $\{x \mid \varphi(x) = 0\}$ of a ring homomorphism is an ideal, and conversely every ideal $I$ is the kernel of the quotient map $R \to R/I$. This is the ring version of the diagram in 9.1.3, with "normal subgroup" replaced by "ideal".
 
 | On paper | Lean tactic |
@@ -416,6 +545,7 @@ Kernels and ideals correspond one to one: the kernel $\{x \mid \varphi(x) = 0\}$
 | The even numbers form an ideal | `evenIdeal := fun n => ∃ k, n = 2 * k` |
 | Closed under addition | witness $i+j$, `← Int.mul_add` |
 | Absorbs multiplication | witness $ix$, right absorption adds `Int.mul_comm` |
+| $aj$, $ib$, $ij$ all lie in $I$ | absorption used three times, paper only |
 | Quotient multiplication is well defined | on paper only: needs quotient types |
 
 ## 9.1.6 Fields and Field Extensions
@@ -473,9 +603,64 @@ A field extension is the simplest relation of the kind: if $K \subseteq L$ are b
 
 "Adjoining $\sqrt2$" adjoins not one number but that whole plane: a field is closed under addition and multiplication, so once $\sqrt2$ is in, $2$, $1/\sqrt2$ and $a + b\sqrt2$ come along. Equivalently, $\mathbb{Q}(\sqrt2) \cong \mathbb{Q}[x]/(x^2 - 2)$: replace $x$ by $\sqrt2$ and quotient by the ideal "$x^2 - 2 = 0$".
 
-Both steps stay on paper, because the core library has no `Real`, so $\sqrt2$ itself does not exist. The only field that compiles here is `Rat`, and `ratField` is the witness.
+"This plane is a field" needs three checks. Let $a, b, c, d \in \mathbb{Q}$: addition works componentwise, and multiplication returns to the same shape via $\sqrt2 \cdot \sqrt2 = 2$.
 
-## 9.1.7 Further Reading
+$$
+(a + b\sqrt2) + (c + d\sqrt2) = (a+c) + (b+d)\sqrt2
+$$
+
+$$
+(a + b\sqrt2)(c + d\sqrt2) = (ac + 2bd) + (ad + bc)\sqrt2
+$$
+
+Both right-hand sides still have the shape $a' + b'\sqrt2$, so neither operation leaves the plane. In the product, $bd\sqrt2 \cdot \sqrt2 = 2bd$ is the whole use of $\sqrt2^2 = 2$.
+
+An inverse is computed by multiplying by the conjugate:
+
+$$
+\frac{1}{a + b\sqrt2} = \frac{a - b\sqrt2}{a^2 - 2b^2}
+$$
+
+The denominator $a^2 - 2b^2$ is nonzero whenever $a, b$ are not both zero—otherwise $\sqrt2 = a/b$ would be rational, contradicting the irrationality of $\sqrt2$. So every nonzero element is invertible and $\mathbb{Q}(\sqrt2)$ is a field.
+
+A structural fact falls out: each element is determined by one pair of rationals $(a, b)$, so $\mathbb{Q}(\sqrt2)$ is a two-dimensional space over $\mathbb{Q}$ and $\{1, \sqrt2\}$ is a basis. This is exactly the language Chapter 10.1 needs.
+
+That isomorphism is stated only: the right side needs polynomial rings and quotient rings, and neither `Polynomial` nor quotient rings are in the core library.
+
+| On paper | Lean tactic |
+| --- | --- |
+| Addition adds components | write elements as two `Rat`s as in 10.1.1, one `simp [add]` |
+| Coefficients $ac + 2bd$ and $ad + bc$ | same `Vec2` style, expanded by `Rat.mul_add` |
+| The conjugate yields $a^2 - 2b^2$ | paper: the core library has no `Real`, so $\sqrt2$ does not exist |
+| $\mathbb{Q}(\sqrt2) \cong \mathbb{Q}[x]/(x^2-2)$ | stated only: needs polynomial and quotient rings |
+
+These computations stay on paper, because the core library has no `Real`, so $\sqrt2$ itself does not exist. The only field that compiles here is `Rat`, and `ratField` is the witness.
+
+## 9.1.7 Summary and Exercises
+
+The previous six sections compress into one sentence: a group is a type with three operations and three axioms; subgroups and ideals are the closure that props up quotient structures; a homomorphism links two structures; and the first isomorphism theorem erases the difference between kernel and image.
+
+Six exercises: the first three can be done in Lean, the last three on paper.
+
+1. Prove right cancellation: $ab = cb \Rightarrow a = c$. Hint: mirror the `calc` chain of 9.1.1 and switch to `mul_inv` and `mul_one`.
+2. Prove $(ab)^{-1} = b^{-1}a^{-1}$. Hint: `inv_eq_of_mul_eq_one` only asks for $ab \cdot b^{-1}a^{-1} = 1$, and two `assoc` rewrites get there.
+3. Prove the kernel is closed under inverses: `ker φ (g.inv x)`. Hint: `rw [φ.map_inv]` turns the goal into $(\varphi x)^{-1} = 1$, then `inv_eq_of_mul_eq_one` with `h.one_mul` shows $\varphi(1)^{-1} = \varphi(1)$.
+4. Find all subgroups of $\mathbb{Z}/6\mathbb{Z}$ and check that each order divides $6$.
+5. Prove that the constant field in $\mathbb{Q}[x]$ is not an ideal, and explain why $\mathbb{Q}[x]/\mathbb{Q}$ has no multiplication.
+6. Compute the inverse of $1 + \sqrt2$ with the conjugate, then multiply the two numbers to check the product is $1$.
+
+Exercise 3 supplies the last of the three conditions from 9.1.2: the kernel contains the unit and is closed under multiplication already, and only with all three may we call it a subgroup.
+
+The interface to 10.1 is the question "where do the scalars come from": the numbers used for scalar multiplication in linear algebra are the fields of this chapter.
+
+- `Vec2` in 10.1 uses `Rat` as scalars, and what it leans on is precisely the eighteen fields of `ratField`: commutative addition, associative multiplication, distributivity, none of them missing;
+- addition of vectors is itself an abelian group; 10.1 simply does not put `Group` on stage and writes the axioms of `add` directly;
+- a linear map preserves addition and scalar multiplication, and the addition half is exactly `map_mul` from 9.1.3, while kernels and images are defined word for word the same;
+- the bases and dimensions left open in 10.1 still lack `Finset` and cardinalities, stuck at the same place as Lagrange's theorem.
+
+So when reading 10.1, a vector space can be seen as two layers: the group of 9.1.1, and the field of 9.1.6 acting on it.
+
+## 9.1.8 Further Reading
 
 - *Mathematics in Lean*, Chapter 9 (Groups and Rings): [C09_Groups_and_Rings.html](https://leanprover-community.github.io/mathematics_in_lean/C09_Groups_and_Rings.html)
 - The definition of a group is in [`Mathlib/Algebra/Group/Defs.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Group/Defs.lean);
