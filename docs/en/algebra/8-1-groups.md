@@ -10,9 +10,9 @@ The toolchain changed too. The `Group` and `Subgroup` of Chapter 2.3, and Mathli
 
 ## 8.1.1 Groups: Definition and Examples
 
-Start with something computable: clock arithmetic, where five hours after 3 o'clock is 2 o'clock, that is $3 + 5 = 2$ (mod $6$). The numbers run from $0$ to $5$, sums wrap around past the top, the unit is $0$, and every number has a partner that brings it back to $0$.
+Start with something computable: clock arithmetic, where five hours after 3 o'clock is 2 o'clock, that is $3 + 5 = 2$ (mod $6$). The numbers take only the values $0$ to $5$, a sum past the top wraps around to the bottom, the unit is $0$, and every number has an inverse that brings it back to $0$.
 
-**A group is that kind of operation pulled out and cut down to three rules.** The rules are associativity, a unit, and inverses; closure—two elements combining to an element of the set—is already built into the type of the operation, so it needs no axiom of its own. The abstract name only asks two things of an example: how two elements combine, and how the combination is undone.
+**A group abstracts exactly this kind of operation—one that can be applied repeatedly and undone—and keeps three rules.** The rules are associativity, a unit, and inverses; closure—two elements combining to an element of the set—is already built into the type of the operation, so it needs no axiom of its own. The abstract name asks only two things of an example: how two elements combine, and how a composite is restored.
 
 On paper a group is a set with three operations $(G, \cdot, 1, {}^{-1})$ and three axioms: associativity $(ab)c = a(bc)$, the unit laws $1a = a1 = a$, and the inverse laws $a^{-1}a = aa^{-1} = 1$.
 
@@ -38,6 +38,9 @@ structure Group (G : Type) where
 - the field names live inside `Group` and never clash with the `*` and `1` notation of the core library; the `[Group G]` of Chapter 2.3 is a type class, whereas `Group G` here is an ordinary parameter.
 
 The four standard examples on paper are addition on $\mathbb{Z}$, $\mathbb{Z}/n\mathbb{Z}$, permutation groups, and groups of invertible matrices; only the first lives in the core library, where addition is spelled `+` rather than our `mul`.
+
+- A permutation group consists of all rearrangements of a finite set, with "perform one rearrangement, then another" as the operation;
+- the invertible matrix group consists of all invertible $n \times n$ matrices, with matrix multiplication as the operation and the matrix inverse as the inverse element; readers who have not met matrices may skip it for now, and Chapter 9 fills them in.
 
 What can be checked outright is XOR on `Bool`: two elements, unit `false`, and every element its own inverse.
 
@@ -115,7 +118,7 @@ end Group
 
 ## 8.1.2 Subgroups and Cosets
 
-"Subgroup" means a piece carved out of a group, and the carving has to keep it a group on its own: the product of two elements of the piece stays in the piece, and so does the inverse of any element in it.
+"Subgroup" means a piece carved out of a group, and the carving must leave it a group in its own right: the product of two elements of the piece stays in the piece, and so does the inverse of any element in it.
 
 A subgroup is a subset containing the unit and closed under multiplication and inverses: $1 \in H$, and $ab \in H$ and $a^{-1} \in H$ whenever $a, b \in H$. The core library has no `Subgroup`, so it is written as a predicate.
 
@@ -153,12 +156,17 @@ theorem trivSub_isSubgroup : Subgroup bxorGroup trivSub := by
 
 - the three components are chained with `∧`, and `refine ⟨rfl, ?_, ?_⟩` leaves three goals in that order;
 - `coset g a H` is a `G → Prop`, not a subtype: `∃ h, H h ∧ x = a * h` is the full spelling of $x \in aH$;
-- the witness for `mem_coset_self` is the unit: $a = a \cdot 1$, so $a$ always sits in its own coset;
+- the witness for `mem_coset_self` is the unit: $a = a \cdot 1$, so $a$ always belongs to its own coset;
 - the third goal of `trivSub_isSubgroup` is handed over by `ha` itself, because in the xor group the inverse of an element is the element.
 
 Cosets cut a group into blocks of equal size, and two blocks relate in only two ways: $aH = bH$ or $aH \cap bH = \varnothing$.
 
-The proof takes two steps: if $c \in aH \cap bH$, then $a^{-1}b = (a^{-1}c)(c^{-1}b) \in H$, hence $b = a(a^{-1}b) \in aH$ and the blocks coincide; otherwise they are disjoint. So every block has size $|H|$, and Lagrange's theorem follows: $|G| = [G : H] \cdot |H|$.
+The proof has four steps:
+
+1. Take $c \in aH \cap bH$. From $c = a h_1$ we get $a^{-1}c = h_1 \in H$; from $c = b h_2$ we solve $b = c h_2^{-1}$, so $c^{-1}b = h_2^{-1} \in H$;
+2. a subgroup is closed under multiplication, hence $a^{-1}b = (a^{-1}c)(c^{-1}b) \in H$;
+3. therefore $b = a(a^{-1}b) \in aH$, that is $bH \subseteq aH$; swapping $a$ and $b$ gives the reverse inclusion, so the blocks coincide. If the intersection is empty, they are disjoint;
+4. every block has size $|H|$, so $G$ splits into $[G : H]$ blocks and $|G| = [G : H] \cdot |H|$.
 
 But "counting blocks" needs finite sets and cardinalities, and neither `Set` nor `Finset` is in the core library, so this statement stays on paper.
 
@@ -181,7 +189,7 @@ Lagrange's theorem has two conclusions, so conditions and conclusions go into on
 
 The second row cannot be written in the core library: `Set` and `Finset` are both `unknown identifier`, so "finite" and "cardinality" have nothing to stand on.
 
-The sentence above—"the two blocks coincide or are disjoint"—has half a Lean version: if $b \in aH$ then $bH \subseteq aH$, and the proof needs only closure under multiplication.
+Lean proves only half of the claim above—the inclusion half: if $b \in aH$ then $bH \subseteq aH$, and the proof needs only closure under multiplication.
 
 ```lean
 -- b ∈ aH ⟹ bH ⊆ aH: cosets either coincide or are disjoint
@@ -212,7 +220,7 @@ theorem coset_subset_of_mem {G : Type} (g : Group G) {H : G → Prop}
 
 ## 8.1.3 Homomorphisms, Kernels and Images
 
-In plain words, a "homomorphism" is a map between two groups that does not scramble the operation: multiplying first in $G$ and then mapping gives the same result as mapping first and multiplying in $H$. So it carries the structure of one group over to the other, and along the way it may merge information but never reorder it.
+A "homomorphism" is a map between two groups that preserves the operation: multiplying first in $G$ and then mapping gives the same result as mapping first and multiplying in $H$. So it carries the structure of one group over to the other, and along the way it may merge information but never reorder it.
 
 A homomorphism is a map preserving multiplication, with a single obligation $\varphi(ab) = \varphi(a)\varphi(b)$. Fewer fields does not mean less to prove: preservation of the unit and of inverses must be supplied by hand, they are not fields.
 
@@ -241,10 +249,10 @@ theorem map_inv {G H : Type} {g : Group G} {h : Group H} (φ : Hom g h)
 ```
 
 - the paper version of `map_one` is $\varphi(1) = \varphi(1\cdot1) = \varphi(1)\varphi(1)$, set beside $\varphi(1) = \varphi(1)\cdot1$ so that the left factor cancels;
-- that cancellation is `mul_left_cancel` from 8.1.1, so work done once pays off again here;
+- that cancellation is `mul_left_cancel` from 8.1.1, so a result proved once is used again here;
 - `map_inv` uses uniqueness of inverses in the other direction: $\varphi(a)\varphi(a^{-1}) = \varphi(aa^{-1}) = 1$, hence $\varphi(a^{-1}) = \varphi(a)^{-1}$.
 
-Along a homomorphism, two sets are worth watching. The **kernel** collects everything pushed down to the unit—the part the homomorphism cannot see—so a bigger kernel means more information erased. The **image** is what the map actually hits, the patch of $H$ that gets touched.
+Along a homomorphism, two sets are worth watching. The **kernel** collects everything sent to the unit—the information the homomorphism loses—so a bigger kernel means more information erased. The **image** is the set of values the map actually takes, the part of $H$ that is hit.
 
 With those two in hand, kernel and image are one-line definitions each:
 
@@ -275,7 +283,7 @@ theorem ker_mul_closed {G H : Type} {g : Group G} {h : Group H}
 - the last step uses `h.one_mul` rather than `rfl`, because the left side is a unit law in an arbitrary group `H` and the core library does not know it equals itself;
 - a kernel can be large: the constant map $\varphi(x) = 1$ has the whole group as kernel, and its `map_mul` is discharged by `rfl` too.
 
-**The quotient group $G/\ker\varphi$ is what is left after the whole kernel is squashed into one new element.** Elements of a single coset count as one point, so the kernel itself becomes the unit of the quotient.
+**The quotient group $G/\ker\varphi$ is the group obtained after the whole kernel is quotiented into a single element.** Elements of a single coset count as one point, so the kernel itself becomes the unit of the quotient.
 
 What "quotienting by the kernel" actually does is settled at a glance by Figure 8.1-1.
 
@@ -289,7 +297,7 @@ What "quotienting by the kernel" actually does is settled at a glance by Figure 
 - why quotienting by the kernel makes $\varphi$ injective: two elements have the same image exactly when their quotient lies in the kernel; after quotienting, that case collapses into one coset, so different cosets get different images;
 - going $G \to H$ and going $G \to G/\ker\varphi \to \operatorname{im}\varphi \to H$ agree, which is what "commutative" means.
 
-Injective here means "different inputs, different outputs": the map never merges two inputs into one output. A kernel of just the unit says exactly that—apart from the unit, nothing is squashed onto $1$.
+Injective here means "different inputs, different outputs": the map never merges two inputs into one output. A kernel of just the unit says exactly that—apart from the unit, nothing else is mapped to $1$.
 
 To land that $\cong$, we first need the equivalence below:
 
@@ -345,7 +353,7 @@ The four steps one by one; the second bridge is the one called well defined:
 
 Step 2 is the only one that takes real work: it is not an equation manipulation but the assertion that the definition does not depend on the representative. The hypothesis is only "$\varphi$ is a homomorphism" and the conclusion is "$\bar\varphi$ is an isomorphism"; all four bridges sit in between.
 
-In Lean the mechanism for step 2 is `Quotient.lift`: first prove that "being in the same coset" is a `Setoid`, then let `lift` swallow well-definedness. The core library has `Quotient` but no `Set`, and building that scaffolding is beyond this chapter.
+In Lean the mechanism for step 2 is `Quotient.lift`: first prove that "being in the same coset" is a `Setoid`, then let `lift` take care of well-definedness. The core library has `Quotient` but no `Set`, and building that scaffolding is beyond this chapter.
 
 Homomorphisms can be composed too, and the two plainest constructions are composition and the constant map.
 

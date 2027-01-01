@@ -14,7 +14,7 @@ Three points to remember:
 
 ## 8.2.1 Rings and Commutative Rings
 
-The most familiar example is the integers: addition, subtraction and multiplication all stay inside, while division need not ($1 \div 2$ is not an integer). A ring takes that situation—add, subtract and multiply always land back in the set—and writes it down as rules.
+The most familiar example is the integers: addition, subtraction and multiplication are all closed, while division need not be ($1 \div 2$ is not an integer). A ring takes that property—addition, subtraction and multiplication all stay inside—and writes it down as rules.
 
 Once groups are in place, a ring is just an additive group with a multiplication stacked on top, and distributivity $a(b+c) = ab + ac$, $(a+b)c = ac + bc$ glues the two operations together.
 
@@ -119,7 +119,7 @@ end Ring
 
 The computable example is the even numbers: even plus even is even, the negative of an even number is even, and an even number times any integer is still even—that last one, absorption, is the point of an ideal.
 
-**An ideal is a block of an additive group that multiplication can enter but never leave.** Absorption is what lets the whole block be squashed into a single zero, so that quotient multiplication no longer depends on the representative.
+**An ideal is an additive subgroup that absorbs multiplication.** Absorption is what lets the whole subgroup be quotiented into a single zero element, so that quotient multiplication no longer depends on the representative.
 
 A ring cannot be quotiented by an arbitrary subring: you must quotient by an additive subgroup that absorbs multiplication, that is, by an ideal: $I$ is an additive subgroup, and $a \in I$ forces $ax \in I$ and $xa \in I$. The first part gives $R/I$ its addition, the second keeps multiplication well defined on the quotient.
 
@@ -169,7 +169,7 @@ $$
 (a + i)(b + j) = ab + (aj + ib + ij)
 $$
 
-$aj$ and $ib$ fall into $I$ by absorption, and $ij$ falls into $I$ because $I$ is itself closed under multiplication, so all three terms stay in $I$ and the coset does not move. Quotient by a subring without absorption and those three terms leak outside $I$, the coset of the product depends on the representatives, and multiplication has no definition.
+$aj$ and $ib$ fall into $I$ by absorption, and $ij$ falls into $I$ because $I$ is itself closed under multiplication, so all three terms stay in $I$ and the coset does not move. Quotient by a subring without absorption and those three terms fall outside $I$, the coset of the product depends on the representatives, and multiplication has no definition.
 
 Each of the three terms has its own clause; line them up:
 
@@ -181,11 +181,13 @@ Each of the three terms has its own clause; line them up:
 
 The third row is not a new axiom: closure of $I$ under multiplication follows from left absorption with $x = j$, so `Ideal` needs no extra field for it.
 
-Why both sides are needed is now clear: keep only left absorption and $aj$ leaks out; keep only right absorption and $ib$ leaks out. Plug both holes and the coset of the product stays put—this is the watershed that says multiplication in a ring need not commute, so an ideal must absorb on both sides.
+Why both sides are needed is now clear: keep only left absorption and $aj$ falls outside $I$; keep only right absorption and $ib$ falls outside $I$. Close both gaps and the coset of the product is determined—this is the watershed that says multiplication in a ring need not commute, so an ideal must absorb on both sides.
+
+First, what $\mathbb{Q}[x]$ is: all polynomials with rational coefficients, such as $1$, $x$, and $x^2/2 + 3$, added and multiplied as polynomials; $x$ is a formal symbol, not a value to substitute. Keeping only the constant terms gives a copy of $\mathbb{Q}$, which looks like a subring.
 
 A counterexample shows why a subring will not do: the constant field $\mathbb{Q}$ inside $\mathbb{Q}[x]$ is a subring but absorbs nothing, since $x \cdot 1 = x \notin \mathbb{Q}$; so $\mathbb{Q}[x]/\mathbb{Q}$ cannot even define multiplication.
 
-**A quotient ring is what you get by squashing the ideal into a new zero.** Two elements that differ by an element of the ideal count as one point—that is exactly "taking cosets".
+**A quotient ring is obtained by quotienting the ideal into a new zero element.** Two elements that differ by an element of the ideal count as one point—that is exactly "taking cosets".
 
 Kernels and ideals correspond one to one: the kernel $\{x \mid \varphi(x) = 0\}$ of a ring homomorphism is an ideal, and conversely every ideal $I$ is the kernel of the quotient map $R \to R/I$. This is the ring version of the diagram in 8.1.3, with "normal subgroup" replaced by "ideal".
 
@@ -264,7 +266,7 @@ With fields in place, $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ and the finite fi
 
 A field extension is the simplest relation of the kind: if $K \subseteq L$ are both fields, $L/K$ is called an extension, and the smallest example is $\mathbb{Q}(\sqrt2) = \{\, a + b\sqrt2 \mid a, b \in \mathbb{Q} \,\}$.
 
-"Adjoining $\sqrt2$" adjoins not one number but that whole plane: a field is closed under addition and multiplication, so once $\sqrt2$ is in, $2$, $1/\sqrt2$ and $a + b\sqrt2$ come along. Equivalently, $\mathbb{Q}(\sqrt2) \cong \mathbb{Q}[x]/(x^2 - 2)$: replace $x$ by $\sqrt2$ and quotient by the ideal "$x^2 - 2 = 0$".
+"Adjoining $\sqrt2$" adjoins not one number but that whole plane: a field is closed under addition and multiplication, so once $\sqrt2$ is in, $2$, $1/\sqrt2$ and $a + b\sqrt2$ come along. Equivalently, $\mathbb{Q}(\sqrt2) \cong \mathbb{Q}[x]/(x^2 - 2)$. The notation on the right reads "quotient the polynomial ring by $x^2 - 2$": inside the quotient we impose $x^2 - 2 = 0$, so $x$ plays the role of $\sqrt2$.
 
 "This plane is a field" needs three checks. Let $a, b, c, d \in \mathbb{Q}$: addition works componentwise, and multiplication returns to the same shape via $\sqrt2 \cdot \sqrt2 = 2$.
 

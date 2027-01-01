@@ -2,14 +2,14 @@
 
 Mathematical objects rarely stand alone: wherever there is addition there is usually a zero first, and wherever there is a group there is a monoid underneath. Lean writes this "first" as `extends`, and a family of type classes automatically grows into a tree.
 
-Here is something that runs: `double 3` gives `6`, `double (2 * 5 : Int)` gives `20`, and the same `double` and the same `+` land on two different additions. **A type class is the registry of "which operations this type supports", and an instance is one row of that registry**; you never name the row, Lean looks it up by type.
+Here is an example that runs: `double 3` gives `6`, `double (2 * 5 : Int)` gives `20`, and the same `double` and the same `+` land on two different additions. **A type class is a list of the operations a type supports, and an instance is one entry in that list**; you never name the entry, Lean looks it up by type.
 
 Section 2.3 covered the minimal usage—`structure` bundles data, `class` bundles axioms, `instance` registers an implementation. This chapter goes one level deeper: when classes have parent–child relations, and when one type carries several implementations, why does instance search still pick the right one?
 
 Three sentences are worth keeping in mind:
 
 - `[C α]` is an implicit parameter, not an annotation;
-- `class` is "a structure that enters the registry", and `extends` is a projection to the parent;
+- `class` is a structure that instance search can find, and `extends` is a projection to the parent;
 - instance search is a matching process with priorities, and the target of the match is fixed by the type ascription.
 
 ## 7.1.1 From Parameters to Instances
@@ -33,7 +33,7 @@ def double {α : Type} [Add α] (a : α) : α := a + a
 ```
 
 - the type of `@Add.add` is `{α : Type} → [Add α] → α → α → α`: the operation lives in the bracketed parameter, not in `α`;
-- the shape of `@inferInstance` is `{α : Sort u} → [i : α] → α`, which states in the open that an instance is just an argument filled in automatically;
+- the shape of `@inferInstance` is `{α : Sort u} → [i : α] → α`, which states in the open that an instance is just an argument filled in automatically; `Sort u` names the level a type lives in — `Type` itself has a type and `u` is the level number, to be read as "any level";
 - `#check @double` lays both hidden layers bare—`α` and `Add α` are both there, we simply never write them.
 
 The same `double` used on different types lands on different instances:
@@ -69,7 +69,7 @@ $$
 Registering an instance means attaching such a structure value to a concrete type; from then on, whenever "the zero of $\alpha$" is needed, Lean fetches it itself.
 
 ```lean
--- A class is a structure that goes into the registry
+-- A type class: a structure found by instance search
 class MyZero (α : Type) where
   zero : α
 
@@ -173,7 +173,7 @@ example (a b c : Nat) :
 
 ## 7.1.4 Instance Resolution and Priority
 
-**Instance search means taking a target (say `Add Nat`) to the registry and looking for a matching row**, much like finding an implementation by interface name; only when several rows match do priorities come into play.
+**Instance search means taking a target (say `Add Nat`) to the list and looking for a matching entry**, much like finding an implementation by interface name; only when several entries match do priorities decide.
 
 One type may carry several implementations: the same $\mathbb{N}$ can be printed in decimal or in some other format. How does search choose? Priorities first—the larger `priority` is tried first.
 
@@ -197,7 +197,7 @@ instance (priority := 50) : Pretty Nat where
 #eval Pretty.pretty 7            -- "nat:7"
 ```
 
-- two instances for the same type raise no error: both are in the registry, and the conflict is settled only at search time;
+- two instances for the same type raise no error: both are in the list, and the conflict is settled only at search time;
 - `#eval` yields `"nat:7"`, so the one with `priority := 100` was chosen;
 - priorities are compared only for the same search target, so `Pretty Nat` and `Pretty Int` never interfere.
 
@@ -288,7 +288,7 @@ example : decide (3 = 3) = true := rfl
 Three sentences for this chapter:
 
 1. `[C α]` is an implicit parameter: `#check @double` exposes both `α` and `Add α`;
-2. `class` is a structure that enters the registry, `extends` generates a `toXxx` projection, and one subclass instance covers the whole chain;
+2. `class` is a structure that instance search can find, `extends` generates a `toXxx` projection, and one subclass instance covers the whole chain;
 3. instance search picks by priority and the target is fixed by the type ascription; when the result type is not in the target, use `outParam`.
 
 Exercises (core library only, hints only):

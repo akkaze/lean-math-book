@@ -2,7 +2,7 @@
 
 The derivative is one special case of a limit; applying limits to sums over partitions gives the integral, and the fundamental theorem of calculus makes differentiation and integration inverse to each other.
 
-Series are a third use: infinitely many additions compressed into one limit. Once every term becomes a function, "is the same starting point good for all points" becomes a question that has to be answered.
+Series are a third use: infinitely many additions reduced to a single limit. Once every term becomes a function, "is the same starting point good for all points" becomes a question that has to be answered.
 
 Only the core library is available here: `Real`, `MeasureTheory`, `intervalIntegral`, `HasSum`, and `Tendsto` are all missing (verified: unknown identifier). So this chapter writes finite sums by hand, states the definite integral and series convergence as ε-δ predicates, and proves what can be proved; whatever needs Mathlib is compared on paper only.
 
@@ -16,10 +16,10 @@ Three sentences to remember:
 
 Start with an example that needs no limit: let $f$ be $1$ on $[0,\tfrac12)$ and $3$ on $[\tfrac12,1]$. Its graph is two rectangles side by side, and the area is $1\times\tfrac12+3\times\tfrac12=2$.
 
-The area under a curve is not that easy, so rectangles have to do the work. Take $f(x)=x$ on $[0,1]$ and cut it into four pieces, using the left endpoint as the height: the sum is $\tfrac14\bigl(0+\tfrac14+\tfrac12+\tfrac34\bigr)=\tfrac38$; eight pieces give $\tfrac7{16}$ and sixteen give $\tfrac{15}{32}$, creeping up on $\tfrac12$.
+The area under a curve is not so easy, so it must be approximated by rectangles. Take $f(x)=x$ on $[0,1]$ and cut it into four pieces, using the left endpoint as the height: the sum is $\tfrac14\bigl(0+\tfrac14+\tfrac12+\tfrac34\bigr)=\tfrac38$; eight pieces give $\tfrac7{16}$ and sixteen give $\tfrac{15}{32}$, approaching $\tfrac12$.
 
 - each "height times width" is one small rectangle, and a piecewise constant function is computed exactly by finitely many rectangles;
-- a general curve can only be squeezed by rectangles, and finer pieces give smaller errors;
+- a general curve can only be approximated by rectangles, and finer pieces give smaller errors;
 - the sum of those rectangle areas is the Riemann sum, and the number it approaches is the integral.
 
 Cut the interval $[a,b]$ into pieces, pick a point in each piece, multiply the value of the function there by the length of the piece, and add up:
@@ -28,7 +28,7 @@ $$
 S = \sum_{k=0}^{n-1} f(\xi_k)\,\Delta x_k, \qquad \Delta x_k = x_{k+1}-x_k
 $$
 
-This is a Riemann sum. As the partition is refined, if all these sums are squeezed towards the same number, that number is the integral.
+This is a Riemann sum. As the partition is refined, if all these sums tend to the same number, that number is the integral.
 
 $$
 \int_a^b f = \lim_{\max_k \Delta x_k \to 0} \sum_{k=0}^{n-1} f(\xi_k)\,\Delta x_k
@@ -122,7 +122,7 @@ $$
 \forall \varepsilon>0,\ \exists N,\ \forall n \ge N,\quad \left|\sum_{k=0}^{n-1} f(\xi_k)\Delta x_k - I\right| < \varepsilon
 $$
 
-Integrability in plain words: however the interval is cut and whichever point is taken in each piece, these sums all crowd towards the same number. Try $f(x)=3$ on $[0,1]$: every rectangle has height $3$, the total width is $1$, and the sum is always $3$, no matter how the cut is made.
+In one sentence, integrability says: however the interval is cut and whichever point is taken in each piece, these sums all tend to the same number. Try $f(x)=3$ on $[0,1]$: every rectangle has height $3$, the total width is $1$, and the sum is always $3$, no matter how the cut is made.
 
 Mathlib turns "integrate over $[a,b]$" into its own interval integral, written `∫ x in a..b, f x`; it is connected to the Lebesgue integral with respect to a measure by truncation.
 
@@ -272,7 +272,7 @@ $$
 \sum_{k\ge 0} a_k = s \iff \forall \varepsilon>0,\ \exists N,\ \forall n \ge N,\ \left|\sum_{k<n} a_k - s\right| < \varepsilon
 $$
 
-The left-hand side is only a notation; the right-hand side is the definition. The `sumRange` written by hand in Section 11.2.1 is precisely the partial sum, so series need almost nothing new in this language.
+The left-hand side is only a notation; the right-hand side is the definition. The `sumRange` written by hand in Section 11.2.1 is precisely the partial sum, so series need almost no new concepts in this language.
 
 ```lean
 -- Series: the limit of partial sums
@@ -305,14 +305,14 @@ theorem hasSum_of_eventually_zero {a : Nat → Rat} {N : Nat}
 
 <figure markdown="span">
   <img src="../assets/figures/f20-series.svg" alt="Partial sums approaching the limit π²/6 term by term">
-  <figcaption>Figure 11.2-2　The partial sums sₙ approach π²/6 as n grows: the dots crowd towards the dashed line, and it is this sequence of partial sums that converges</figcaption>
+  <figcaption>Figure 11.2-2　The partial sums sₙ approach π²/6 as n grows: the dots approach the dashed line, and it is this sequence of partial sums that converges</figcaption>
 </figure>
 
 The figure shows convergence itself:
 
 - each added term gives a new partial sum $s_n$, and the dots get closer and closer to the dashed line;
 - the target is $\pi^2/6$, the sum of the series;
-- "crowding towards one point" is exactly the content of `HasSum`, which this section states as a limit of partial sums.
+- "approaching one point" is exactly the content of `HasSum`, which this section states as a limit of partial sums.
 
 Two kinds of convergence have to be kept apart:
 

@@ -63,7 +63,7 @@ example : (2 : ℤ) ^ 10 = 1024 := by norm_num
 
 - `norm_num` also handles `Nat.Prime`, factorials, binomial coefficients, and other standard combinatorial quantities;
 - the division of labor with `decide`: `decide` enumerates boolean values, while `norm_num` normalizes algebraically;
-- on big numbers `norm_num` is usually faster; where modular arithmetic or divisibility is involved, `decide` is less trouble.
+- on big numbers `norm_num` is usually faster; where modular arithmetic or divisibility is involved, `decide` is the safer choice.
 
 ## 2.1.5 `omega`: Linear Arithmetic
 
@@ -79,7 +79,7 @@ example (a b : ℕ) (h₁ : a ≤ b) (h₂ : b < a) : False := by omega
 - it does not know names like "even" or "odd"; all it sees are linear constraints such as `n = 2 * a`;
 - variable times variable, squares, and roots are non-linear, and it refuses them outright — tidy the goal with `rw` first.
 
-Subtraction on `ℕ` truncates, and that is the easiest place to trip:
+Subtraction on `ℕ` truncates, which is the most common place to go wrong:
 
 ```lean
 example (a b : ℕ) (h : b ≤ a) : a - b + b = a := by omega
@@ -123,9 +123,9 @@ example (a b : ℕ) : a + 0 + b = b + a := by
   simp only [Nat.add_zero, Nat.add_comm]
 ```
 
-- `simp at h` cleans the hypothesis only, leaves the goal as it was, and `exact h` then finishes;
+- `simp at h` simplifies the hypothesis only, leaves the goal as it was, and `exact h` then finishes;
 - `simp [h]` treats the hypothesis as one more rewrite rule, so once `a` becomes `b` the two sides match;
-- `simp only [...]` accepts nothing but the listed lemmas, so the default set cannot sneak in an extra step.
+- `simp only [...]` accepts nothing but the listed lemmas, so the default set cannot slip in an extra step.
 
 !!! tip "Treat simp as a Search Engine"
 
@@ -133,7 +133,7 @@ example (a b : ℕ) : a + 0 + b = b + a := by
 
 ## 2.1.7 `calc`: Writing a Derivation as a Chain
 
-When the proof is a chain of equalities (or inequalities) passed along, `calc` is far clearer than a pile of `rw`s:
+When the proof is a chain of equalities (or inequalities) passed along, `calc` is far clearer than a sequence of `rw` steps:
 
 ```lean
 example (a b c : ℕ) (h₁ : a = b) (h₂ : b = c) : a = c := by

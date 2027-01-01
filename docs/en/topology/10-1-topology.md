@@ -136,9 +136,9 @@ $$
 B(c,\varepsilon) = \{\, x \mid d(c,x) < \varepsilon \,\}
 $$
 
-The number line gives the picture: $(-1,1)$ is an open interval, and a point such as $0.5$ still has a small circle around it wholly inside; the end point $-1$ does not, since a circle of any size pokes outside.
+The number line gives the picture: $(-1,1)$ is an open interval, and any point in it, say $0.5$, still has a ball around it wholly inside the interval; the end point $-1$ does not, since a ball of any radius pokes outside.
 
-Open means exactly "every point keeps a small circle around itself". $B(c,\varepsilon)$ is read "the open ball centred at $c$ with radius $\varepsilon$", and $\varepsilon$ is read "epsilon".
+Open means exactly that every point has a ball around it lying entirely in the set. $B(c,\varepsilon)$ is read "the open ball centred at $c$ with radius $\varepsilon$", and $\varepsilon$ is read "epsilon".
 
 An open set is one where every point carries a small enough ball:
 
@@ -278,7 +278,7 @@ $$
 
 Replace the last phrase by "lies in some neighborhood" and the definition of convergence moves from $\mathbb{R}$ to any metric space, while the skeleton of every proof stays word for word the same: the order of the quantifiers and the dependence of $N$ on $\varepsilon$ are untouched.
 
-A neighborhood adds nothing new: a neighborhood of a point $L$ is a set that swallows a whole small circle around $L$, that is, a set containing some $B(L,\varepsilon)$.
+A neighborhood is not a new notion: a neighborhood of a point $L$ is a set containing some $B(L,\varepsilon)$.
 
 ```lean
 -- Convergence of a sequence: the ε-N version
@@ -336,7 +336,7 @@ theorem Tendsto.eventually_mem {a : Nat → Rat} {L : Rat} (h : Tendsto a L)
 
 ## 10.1.4 Continuity: From ε-δ to Preimages of Open Sets
 
-Continuity in high school means the graph can be drawn without lifting the pen. As an inequality it says: for any tolerance on the output ($\varepsilon$) there is a tolerance on the input ($\delta$) that guarantees it.
+In high school, continuity means the graph is continuous and has no break. As an inequality it says: for any tolerance on the output ($\varepsilon$) there is a tolerance on the input ($\delta$) that guarantees it.
 
 Example: $f(x)=2x$ is continuous at $a$—given $\varepsilon$, take $\delta=\varepsilon/2$; then $|x-a|<\delta$ gives $|2x-2a|<2\delta=\varepsilon$, which is exactly what the formula below computes.
 
@@ -413,7 +413,7 @@ theorem continuous_preimage_open {f : Rat → Rat} (hf : Continuous f)
 
 ## 10.1.5 Compactness: The Open Cover Definition
 
-Keep one plain sentence first: compact means closed and bounded—the set does not run off to infinity and does not lose its own boundary.
+One sentence to start with: compact means closed and bounded—the set does not extend to infinity and does not lose its own boundary.
 
 Example: $[0,1]$ is compact while $(0,1)$ is not (it has lost both end points). The open-cover phrasing says the same thing differently: take a family of open sets covering the set and ask whether finitely many of them already cover it.
 
@@ -423,7 +423,7 @@ $$
 S \text{ compact} \iff \forall \{U_i\}_{i \in I}\ \text{open},\ S \subseteq \bigcup_{i} U_i \Rightarrow \exists\, i_1,\dots,i_n,\ S \subseteq U_{i_1}\cup\cdots\cup U_{i_n}
 $$
 
-It looks abstract, but its use is very concrete: it compresses local information into global information. The extreme value theorem and uniform continuity both come out of it.
+It looks abstract, but its use is very concrete: it reduces local information to global information. The extreme value theorem and uniform continuity both come out of it.
 
 In $\mathbb{R}^n$, compact means bounded and closed—the Heine–Borel theorem; and the continuous image of a compact set is compact, which yields "a continuous function on a closed interval attains its maximum".
 
@@ -640,7 +640,7 @@ $$
 
 The sequential characterization of Section 10.1.6 is in general no longer equivalent: sequences cannot pin down uncountable covers, and filters are needed.
 
-In words: any two distinct points get a small circle each, and the two circles do not meet—on the number line half the gap is enough for both.
+In one sentence: any two distinct points have disjoint balls—on the number line, half the gap suffices for both.
 
 One separation axiom remains. Hausdorff ($T_2$) says any two points have disjoint neighborhoods:
 

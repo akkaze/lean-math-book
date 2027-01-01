@@ -156,7 +156,7 @@ example (h : ∀ n : ℕ, n + 0 = n) : 3 + 0 = 3 := by
 
 1. **`intro` 的顺序错了。** 目标是 `P → Q → R` 时，`intro hq hp` 得到的是 `hq : P`、`hp : Q`，名字和直觉不符，后面会处处别扭。
 2. **对不是蕴含的目标 `intro`。** 目标是 `P ∧ Q` 时，`intro` 会报错；合取要用 `constructor`（第 3.3.2 节）。
-3. **把 `∀ n, P n` 和 `P n` 搞混。** 前者是函数，后者需要先有一个具体的 `n`。看到 `unknown identifier` 时，先检查是不是漏了 `intro`。
+3. **把 `∀ n, P n` 与 `P n` 混淆。** 前者是函数，后者需要先有一个具体的 `n`。看到 `unknown identifier` 时，先检查是不是漏了 `intro`。
 
 ## 3.1.6 一次完整的例子
 

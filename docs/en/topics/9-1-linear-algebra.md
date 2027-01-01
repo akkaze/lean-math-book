@@ -1,6 +1,6 @@
 # 9.1 Linear Algebra
 
-Linear algebra is the subject most easily rewritten as a pile of type classes. A vector space needs a bundle of axioms for addition and another for scalar multiplication; matrix multiplication needs associativity.
+Linear algebra is the subject most easily rewritten as a collection of type classes. A vector space needs a bundle of axioms for addition and another for scalar multiplication; matrix multiplication needs associativity.
 
 "The basis has finitely many vectors" is itself a requirement that can be written as a field. Each of these can be packed into a `class`, which makes the subject a natural testing ground for type-class design.
 
@@ -219,7 +219,7 @@ $$
 (Au)_1 = a_{11}u_1 + a_{12}u_2, \qquad (Au)_2 = a_{21}u_1 + a_{22}u_2
 $$
 
-Matrix multiplication looks like a pile of indices, but it only means "do one transformation, then the other". A matrix is just two columns written side by side as a table, with $a_{11}$ read "a one one" and $a_{12}$ read "a one two".
+Matrix multiplication looks at first like a string of index operations, but it amounts to applying two transformations in succession. A matrix is just two columns written side by side as a table, with $a_{11}$ read "a one one" and $a_{12}$ read "a one two".
 
 One entry by hand is enough: the shear $\begin{pmatrix}1&1\\0&1\end{pmatrix}$ following the diagonal $\begin{pmatrix}2&0\\0&3\end{pmatrix}$ has top-left entry $1\cdot2+1\cdot0=2$—every entry is "a row of the left matrix against a column of the right one".
 
@@ -290,7 +290,7 @@ Figure 9.1-1 draws this `shear` in coordinates.
 
 ## 9.1.4 Kernel and Range
 
-A picture for the word: a map that flattens the plane onto a line, say $T(x,y)=(x,0)$, sends every direction perpendicular to that line to zero, and those inputs are the kernel; the points actually reached (here the $x$-axis) form the image.
+An image for the term: a map that projects the plane onto a line, say $T(x,y)=(x,0)$, sends every vector perpendicular to that line to zero, and those inputs are the kernel; the points actually reached (here the $x$-axis) form the image.
 
 The kernel collects the vectors sent to zero, the range collects all images:
 
@@ -402,7 +402,7 @@ This is as far as the local library goes; two hard walls stand beyond it:
 
 ## 9.1.5 Bases and Dimension
 
-A basis is a box of building blocks: every vector can be assembled from them, and in only one way. In the plane the two standard blocks are $e_1=(1,0)$ and $e_2=(0,1)$, and $(3,4)$ is assembled as $3e_1+4e_2$; the number of blocks cannot change, and that number is the dimension.
+A basis is a set of reference vectors: every vector can be written as a linear combination of them, and in only one way. In the plane the two standard basis vectors are $e_1=(1,0)$ and $e_2=(0,1)$, and $(3,4)$ is written as $3e_1+4e_2$; the number of vectors cannot change, and that number is the dimension.
 
 A list of vectors $e_1,\dots,e_n$ is a basis exactly when every $u$ can be written as below, with the coefficients $c_1,\dots,c_n$ unique:
 
@@ -445,7 +445,7 @@ end Vec2
 - that `simp` needs four `Rat` lemmas: multiplying by $1$ and by $0$ kills the cross terms, adding $0$ puts things back;
 - uniqueness—if $a e_1 + b e_2 = u$ then $a = u_x$ and $b = u_y$—is just splitting one equality into two components here, longer to state than to see, so it stays unproved.
 
-So $\dim \texttt{Vec2} = 2$: one block per component, and `eq_comb` shows the two blocks assemble every vector, while the uniqueness half above shows that one block fewer cannot. The genuine invariance statement needs abstract spaces, and that machinery lives in Mathlib:
+So $\dim \texttt{Vec2} = 2$: one basis vector per component, and `eq_comb` shows these two suffice to express every vector, while the uniqueness half above shows that one fewer cannot express them all. The genuine invariance statement needs abstract spaces, and that machinery lives in Mathlib:
 
 | On paper | Mathlib counterpart |
 | --- | --- |
@@ -550,9 +550,9 @@ Mathlib has the three counterparts and every name is checked: `LinearMap.charpol
 
 ## 9.1.7 Inner Products and Orthogonality
 
-The inner product is the dot product from high school, and it also computes work: a force $(3,4)$ pushing an object through $(1,2)$ does $3\cdot1+4\cdot2=11$ units of work. Length is written $\lVert u\rVert$ and read "the norm of $u$"; $\lVert(3,4)\rVert=\sqrt{3^2+4^2}=5$, while this chapter keeps only the square, $25$.
+The inner product is the dot product from high school and can be used to compute work: a force $(3,4)$ acting on a displacement $(1,2)$ does $3\cdot1+4\cdot2=11$ units of work. Length is written $\lVert u\rVert$ and read "the norm of $u$"; $\lVert(3,4)\rVert=\sqrt{3^2+4^2}=5$, while this chapter keeps only the square, $25$.
 
-The inner product squeezes two vectors into one number: multiply matching components and add.
+The inner product maps two vectors to one number: multiply matching components and add.
 
 $$
 \langle u, v \rangle = u_x v_x + u_y v_y

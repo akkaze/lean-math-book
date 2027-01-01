@@ -233,7 +233,7 @@ theorem Measure.union_le {α : Type} {S : Set (Set α)} (hS : IsSigmaAlgebra S)
 
 Lebesgue measure is the standard realization of "length" on $\mathbb{R}$, built in four steps.
 
-In plain words, the outer measure is "cover the set with a pile of open intervals and ask what the cheapest cover costs". The Carathéodory condition is a cutting test: take any set $E$ and let $A$ cut it in two; if the outer measures of the two halves add up exactly to that of $E$, then the boundary of $A$ is clean enough for $A$ to count as measurable.
+In one sentence, the outer measure of a set is the infimum of the total lengths of its countable covers by open intervals. The Carathéodory condition is a cutting test: take any set $E$ that $A$ cuts into two halves; if the outer measures of the two halves add up exactly to that of $E$, then the boundary of $A$ is regular enough for $A$ to count as measurable.
 
 1. Interval length: $|b-a|$, the only value that can be given directly;
 2. Outer measure: approximated by countable interval covers, $m^{*}(A)=\inf\bigl\{\sum_n (b_n-a_n)\bigr\}$, the infimum taken over all families of open intervals covering $A$;
@@ -286,7 +286,7 @@ $$
 f \text{ is measurable} \iff \forall s \in \mathcal{S}_{\beta},\ f^{-1}(s) \in \mathcal{S}_{\alpha}
 $$
 
-In plain words, one first asks: to know "how many $x$ have function value above $a$", the set $\{x: f(x)>a\}$ itself must be measurable. A measurable function is one that keeps all such sets inside the family.
+The first question to ask: in order to speak of "how many $x$ have function value above $a$", the set $\{x: f(x)>a\}$ itself must be measurable. A measurable function is one for which every such set lies in the family.
 
 There is no $\varepsilon$ anywhere in the definition; only two families of measurable sets are on the table. Nor does every measurable set have to be checked: a generating family suffices—on $\mathbb{R}$ the rays $(-\infty,a)$ are enough, and in the Borel case open sets are enough.
 
@@ -432,7 +432,7 @@ $$
 
 The hypotheses do not mention integrability, and both sides may be $+\infty$. Because it asks for the least, it is the engine that drives the other two.
 
-In plain words: a flight of steps only rises, and the shape it finally rises into has, as its area, the limit of the step areas; no mass appears or disappears along the way.
+In one sentence: for a monotone increasing sequence of functions, the area of the pointwise limit is the limit of the areas; no mass appears or disappears along the way.
 
 Fatou's lemma keeps nonnegativity and drops monotonicity: for $f_n\ge 0$, $\int \liminf_n f_n\,\mathrm{d}\mu \le \liminf_n \int f_n\,\mathrm{d}\mu$. The direction is worth remembering: the left side takes the limit first and integrates afterwards, the right side integrates first, and the former is never larger.
 
@@ -454,7 +454,7 @@ $$
 
 The mass is pushed onto narrower and narrower spikes; $\sup_n f_n$ is infinite at every point, so no integrable $g$ can dominate it. Monotone convergence dodges this counterexample at the price of monotonicity; dominated convergence drops monotonicity at the price of an integrable $g$.
 
-Fatou is the step in between: it first moves the $\liminf$ inside the integral, and then $g$ makes $|f_n-f|$ uniformly integrable.
+Fatou is the step in between: it first moves the $\liminf$ inside the integral, and then $g$ controls $|f_n-f|$, which makes it uniformly integrable.
 
 In Mathlib all three live in the main integration files: monotone convergence and dominated convergence in [`Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean), the Bochner version in [`Mathlib/MeasureTheory/Integral/Bochner/Basic.lean`](https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean). This chapter cites no lemma names, because none of them can be verified locally.
 

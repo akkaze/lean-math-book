@@ -126,13 +126,13 @@ Written out on paper, the five steps line up with the `calc` lines:
 
 ## 2.3.6 Why Organize Things This Way
 
-If you have used a proof assistant without type classes, you know how painful it is to reprove everything for each concrete type. The value of type classes is:
+If you have used a proof assistant without type classes, you know how much duplication it takes to reprove everything for each concrete type. The value of type classes is:
 
 1. **Theorems are proved once.** `mul_inv_rev` is proved once and shared by every group.
 2. **Interfaces are stable.** As long as your lemma assumes `[Group G]`, anyone can use it with matrix groups or permutation groups.
 3. **Discoverable.** When you write `exact?`, Lean searches the available lemmas using the current type class instances.
 
-The price is that every `#check` shows a pile of bracketed arguments. Once you are used to them, brackets read as "an algebraic structure is needed here", not as noise.
+The price is that every `#check` shows a set of bracketed arguments. Once you are used to them, brackets read as "an algebraic structure is needed here", not as noise.
 
 !!! tip "Don't Sink into Group Theory in This Book"
 

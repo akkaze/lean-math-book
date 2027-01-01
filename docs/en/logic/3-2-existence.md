@@ -2,13 +2,13 @@
 
 Chapter 3.1 reduced “if … then …” and “for every …” to functions; this chapter handles the other two structures that show up everywhere: existence and negation.
 
-An existential statement asks you to produce something; a negated statement asks you to derive a contradiction from a hypothesis. They look different, but they share one skeleton: supply a witness, or destroy a hypothesis.
+An existential statement asks you to exhibit a concrete object; a negated statement asks you to derive a contradiction from a hypothesis. They look different, but they share one skeleton: supply a witness, or destroy a hypothesis.
 
 ## 3.2.1 Proving an Existential: Supply a Witness
 
 `∃` is read “there exists”, and `∃ n, P n` is spoken “there is an `n` with $P(n)$”.
 
-Compare the sentences from Section 3.1.4: “some class has everyone passing” says “there is a class such that everyone in it passes”. To prove such a statement, saying “there surely is one” does not count; you must name the class.
+Compare the sentences from Section 3.1.4: “some class has everyone passing” says “there is a class such that everyone in it passes”. To prove such a statement, saying “one surely exists” is not a proof; you must name the class.
 
 To prove `∃ n, P n` there is only one way: produce a concrete `n` and then prove `P n` (Figure 3.2-1):
 
