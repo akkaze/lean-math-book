@@ -10,7 +10,7 @@ The price is size. The definition of `Module` drags in a dozen layers of parent 
 
 This chapter does not move that machinery here. The local toolchain ships only the core library, and `Module`, `Basis`, `Matrix`, `LinearMap`, `finrank` are all absent (measured: `unknown identifier`).
 
-So we take another route: build a two-dimensional space out of two rational components and put addition, scalar multiplication, linear maps, matrices, kernel and range on top of it. Only bases and dimension stay on paper, with a pointer to the Mathlib name for each.
+So we take another route: build a two-dimensional space out of two rational components and put addition, scalar multiplication, linear maps, matrices, kernel and range on top of it. Bases and dimension, the characteristic polynomial and Gram–Schmidt stay on paper, with a pointer to the Mathlib name for each.
 
 Three sentences to keep:
 
@@ -448,7 +448,175 @@ Two differences are worth remembering:
 - our kernel is a predicate `Vec2 → Prop`, Mathlib's is a submodule, because a subspace must itself be usable as a type (`↥(ker f)`);
 - our dimension is counted by hand as $2$, whereas `finrank` asks for a `Module.Free` instance first and then counts a basis.
 
-## 10.1.6 Summary and Exercises
+## 10.1.6 Eigenvalues and Diagonalization
+
+Some vectors only change length under a map and keep their direction, and as a formula that sentence is $T(v) = \lambda v$. Here $\lambda$ is an eigenvalue and $v$ an eigenvector.
+
+When $v = 0$ every $\lambda$ satisfies it, so the definition has to rule out the zero vector:
+
+$$
+T(v) = \lambda v, \qquad v \neq 0
+$$
+
+Move the right side over and $T(v) - \lambda v = 0$ becomes a homogeneous system. It has a nonzero solution exactly when the coefficient matrix is singular, which in two dimensions is the characteristic equation:
+
+$$
+\lambda^{2} - \operatorname{tr}(A)\,\lambda + \det(A) = 0
+$$
+
+Here $\operatorname{tr}(A) = a_{11} + a_{22}$ is the trace and $\det(A) = a_{11}a_{22} - a_{12}a_{21}$ the determinant. The code below does only what the core library allows: the definition of an eigenvector, plus hand computations for two concrete matrices.
+
+```lean
+-- An eigenvector: sent to a multiple of itself, and not zero
+namespace Mat2
+
+def IsEigen (m : Mat2) (lam : Rat) (v : Vec2) : Prop :=
+  ¬ v = Vec2.zero ∧ mulVec m v = Vec2.smul lam v
+
+-- e1 is not the zero vector: look at its first component
+theorem e1_ne_zero : ¬ Vec2.e1 = Vec2.zero := by
+  intro h
+  have h1 : (1 : Int) = 0 := congrArg (fun v : Vec2 => v.x.num) h
+  exact absurd h1 (by decide)
+
+-- The shear keeps e1: eigenvalue 1
+theorem eigen_shear : IsEigen shear 1 Vec2.e1 := by
+  refine ⟨e1_ne_zero, ?_⟩
+  simp [mulVec, shear, Vec2.e1, Vec2.smul, Rat.mul_one,
+    Rat.mul_zero, Rat.add_zero]
+
+-- The diagonal matrix keeps e2: eigenvalue 3
+theorem eigen_diag : IsEigen diag 3 Vec2.e2 := by
+  refine ⟨?_, ?_⟩
+  · intro h
+    have h1 : (1 : Int) = 0 := congrArg (fun v : Vec2 => v.y.num) h
+    exact absurd h1 (by decide)
+  · simp [mulVec, diag, Vec2.e2, Vec2.smul, Rat.mul_one,
+      Rat.mul_zero, Rat.add_zero, Rat.zero_add]
+
+-- Trace and determinant: the two coefficients of the equation
+def trace (m : Mat2) : Rat := m.a11 + m.a22
+
+def det (m : Mat2) : Rat := m.a11 * m.a22 - m.a12 * m.a21
+
+#eval mulVec shear Vec2.e2                -- { x := 1, y := 1 }
+#eval mulVec (mul shear shear) Vec2.e2    -- { x := 2, y := 1 }
+#eval trace shear                         -- 2
+#eval det shear                           -- 1
+-- The characteristic equation vanishes at λ = 1
+#eval (1 : Rat) * 1 - trace shear * 1 + det shear   -- 0
+
+end Mat2
+```
+
+- `IsEigen` is the formula transcribed, with `¬ v = Vec2.zero` playing the role of $v \neq 0$; writing `¬ v = zero` rather than `v ≠ zero` lets it be handed over as a witness to `refine`;
+- `e1_ne_zero` is the one trap in this section: a structure equality cannot produce a numerical contradiction, so the proof takes the `num` of the first component (an `Int`), turns the equation into $1 = 0$, and lets `decide` finish;
+- `eigen_shear` takes two steps: hand over the witness that the vector is nonzero, then unfold `mulVec` and `smul`, where both sides are $\langle 1,0 \rangle$;
+- the five `#eval` lines are arithmetic: $e_2$ is sheared to $(1,1)$, two shears take it to $(2,1)$, $\operatorname{tr} = 2$ and $\det = 1$, and the characteristic equation gives $0$ at $\lambda = 1$.
+
+For the shear, $a_{11} = a_{22} = 1$ and $\det = 1$, so the characteristic equation becomes $(\lambda - 1)^{2} = 0$: a single eigenvalue $1$ with multiplicity $2$.
+
+But the null space of $A - I$ is one line ($y = 0$), not two eigen-directions: enough multiplicity, too few eigenvectors, which is what "not diagonalizable" means. Diagonalizing means finding a basis of eigenvectors, in which the matrix becomes diagonal; `diag` is the ready-made example, with $e_1$ and $e_2$ as eigenvectors for $2$ and $3$.
+
+| On paper | Lean tactic |
+| --- | --- |
+| Eigenvector: $T(v) = \lambda v$ with $v \neq 0$ | `def IsEigen m lam v := ¬ v = Vec2.zero ∧ …` |
+| The zero vector is not an eigenvector | `e1_ne_zero`: read the component `num`, then `decide` on $1 = 0$ |
+| Both matrices have eigenvectors | `eigen_shear`, `eigen_diag`, with `simp` unfolding `mulVec` and `smul` |
+| Characteristic coefficients and polynomial | `trace` and `det` by hand; `charpoly` only in Mathlib |
+
+What is missing in both places comes down to one word, so the characteristic equation is only ever computed for concrete matrices:
+
+- the core library has only basic data structures such as `Rat`, `List` and `Array`, no `Polynomial`, and no determinant for a general matrix;
+- a determinant first needs multilinearity and alternation, then a sum of $n!$ terms; all of that lives in Mathlib and cannot be called here.
+
+Mathlib has the three counterparts and every name is checked: `LinearMap.charpoly : R[X]` (`Mathlib/LinearAlgebra/Charpoly/Basic.lean`), `Matrix.det` (`Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean`), `Matrix.trace` (`Mathlib/LinearAlgebra/Matrix/Trace.lean`); the scalars are still 9.2.3's `ratField`, used by `trace` for addition and by `det` for multiplication, so the same definitions survive a change of field.
+
+## 10.1.7 Inner Products and Orthogonality
+
+The inner product squeezes two vectors into one number: multiply matching components and add.
+
+$$
+\langle u, v \rangle = u_x v_x + u_y v_y
+$$
+
+Length is the square root of the inner product, $\lVert u \rVert = \sqrt{\langle u, u \rangle}$. The core library has no `Real`, so no square root is available and only the square is kept.
+
+$$
+\lVert u \rVert^{2} = \langle u, u \rangle, \qquad u \perp v \iff \langle u, v \rangle = 0
+$$
+
+```lean
+-- Inner product: multiply components and add
+namespace Vec2
+
+def dot (u v : Vec2) : Rat := u.x * v.x + u.y * v.y
+
+def Orth (u v : Vec2) : Prop := dot u v = 0
+
+def lenSq (u : Vec2) : Rat := dot u u
+
+theorem dot_comm (u v : Vec2) : dot u v = dot v u := by
+  simp [dot, Rat.mul_comm]
+
+-- The standard basis vectors are orthogonal, both of length 1
+theorem orth_e1_e2 : Orth e1 e2 := by
+  simp [Orth, dot, e1, e2, Rat.mul_zero, Rat.add_zero]
+
+theorem lenSq_e1 : lenSq e1 = 1 := by
+  simp [lenSq, dot, e1, Rat.mul_one, Rat.mul_zero, Rat.add_zero]
+
+theorem lenSq_e2 : lenSq e2 = 1 := by
+  simp [lenSq, dot, e2, Rat.mul_one, Rat.mul_zero, Rat.zero_add]
+
+-- The inner product is linear in its first argument
+theorem dot_add_left (u v w : Vec2) :
+    dot (add u v) w = dot u w + dot v w := by
+  simp [dot, add, Rat.add_mul, Rat.add_assoc, Rat.add_left_comm]
+
+theorem dot_smul_left (c : Rat) (u v : Vec2) :
+    dot (smul c u) v = c * dot u v := by
+  simp [dot, smul, Rat.mul_assoc, Rat.mul_add]
+
+#eval dot ⟨3, 4⟩ ⟨1, 2⟩        -- 11
+#eval dot ⟨3, 4⟩ ⟨4, -3⟩       -- 0
+#eval lenSq ⟨3, 4⟩             -- 25
+-- The second Gram-Schmidt vector is orthogonal to v1
+#eval dot ⟨4/5, -2/5⟩ ⟨1, 2⟩  -- 0
+
+end Vec2
+```
+
+- `dot` is the first formula transcribed, one product and one sum per pair of components, with no transposition convention hiding in it;
+- `Orth` and `lenSq` are plain `def`s: orthogonality is a vanishing inner product, and length is only its square because a square root needs `Real`;
+- `orth_e1_e2` together with the two `lenSq` lemmas says the standard basis is orthonormal: $e_1 \perp e_2$ and both squared lengths are $1$;
+- `dot_add_left` and `dot_smul_left` make the inner product linear in its first argument, with `simp` unfolding through `Rat.add_mul` and `Rat.mul_add`; the four `#eval` lines print $11$, $0$, $25$, $0$.
+
+With an inner product, "orthonormal basis" adds two requirements: pairwise orthogonal, each of length $1$. The standard basis of 10.1.5 already satisfies them, while an arbitrary basis is turned into one by Gram–Schmidt, which takes two steps in the plane:
+
+1. take $w_1 = v_1$;
+2. subtract the projection of $v_2$ onto $w_1$: $w_2 = v_2 - \dfrac{\langle v_2, w_1 \rangle}{\langle w_1, w_1 \rangle}\, w_1$.
+
+Run it on $v_1 = (1,2)$ and $v_2 = (3,4)$: $\langle v_1, v_1 \rangle = 5$ and $\langle v_2, v_1 \rangle = 11$, so $w_2 = (3,4) - \frac{11}{5}(1,2) = (\frac{4}{5}, -\frac{2}{5})$, and the last `#eval` line checks exactly that $\langle (4/5, -2/5), (1,2) \rangle = 0$.
+
+This step uses the `inv` field of `ratField`: division is multiplication by an inverse, and the field definition of 9.2.3 supplies exactly that. Its relation to 10.1.5 is "change the basis, keep the dimension": every step swaps vectors inside the same span, so the span and the independence are unchanged, and the number of basis vectors stays the same.
+
+The payoff is simpler coefficients: in an orthonormal basis the coefficients of $u = c_1 e_1 + \cdots + c_n e_n$ are read off with the inner product, $c_i = \langle u, e_i \rangle$, with no linear system to solve.
+
+| On paper | Lean tactic |
+| --- | --- |
+| Inner product = multiply and add | `def dot u v := u.x * v.x + u.y * v.y` |
+| The inner product is symmetric | `dot_comm`, one `Rat.mul_comm` |
+| $e_1 \perp e_2$ | `orth_e1_e2`, via `Rat.mul_zero` and `Rat.add_zero` |
+| Length is replaced by its square | `lenSq`, with `lenSq_e1` and `lenSq_e2` both $1$ |
+| Linearity in the first argument | `dot_add_left`, `dot_smul_left` |
+| Gram–Schmidt and square roots | paper only: needs division and `Real` |
+
+The Mathlib counterparts: inner product spaces are the class `InnerProductSpace 𝕜 E` (`Mathlib/Analysis/InnerProductSpace/Defs.lean`), orthonormal bases are the structure `OrthonormalBasis` (`Mathlib/Analysis/InnerProductSpace/PiL2.lean`), and Gram–Schmidt is `gramSchmidt` (`Mathlib/Analysis/InnerProductSpace/GramSchmidtOrtho.lean`).
+
+`EuclideanSpace 𝕜 n` lives in `PiL2.lean`, defined as `PiLp 2 (n → 𝕜)`; the `Vec2` of this chapter is its two-dimensional toy version, with `Rat` in place of the component type.
+
+## 10.1.8 Summary and Exercises
 
 Three sentences for this chapter:
 

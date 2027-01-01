@@ -2,7 +2,7 @@
 
 A set is the object you get by packaging membership: given $x$ and $s$, the only question you can ask is whether $x$ lies in $s$. Lean says this very literally — `Set α` is `α → Prop`, and the membership relation `x ∈ s` is the function application `s x`.
 
-This chapter does four things only: union, intersection, difference and complement, plus the algebraic laws among them; functions and images are left for 5.2.
+This chapter first does four things: union, intersection, difference and complement, plus the algebraic laws among them; it then treats sets themselves and indices as elements too, looking at power sets, Cartesian products and indexed families; functions and images are left for 5.2.
 
 ## 5.1.1 A set is a predicate
 
@@ -268,7 +268,161 @@ The division of labour is worth remembering: **`simp` flattens membership, `aeso
 | De Morgan: negating a union negates both sides | `intro h`, then build `⟨_, _⟩`, using `h` on each side |
 | Backwards: two negations together refute the disjunction | `rintro ⟨ha, hb⟩` splits the conjunction, then each branch clashes with the matching negation |
 
-## 5.1.5 Summary and exercises
+## 5.1.5 Power sets and Cartesian products
+
+Up to the previous section every element of a set was a number. This section lets sets themselves and pairs be elements, which raises the question: how do you write a set whose members are sets?
+
+$$
+\mathcal{P}(A) = \{\,B \mid B \subseteq A\,\},\qquad
+A \times B = \{\,(a,b) \mid a \in A\ \text{and}\ b \in B\,\}
+$$
+
+The predicate recipe is unchanged; only the membership test changes: a member of a power set is a subset, and a member of a product is a pair.
+
+```lean
+-- Power set: a member is a subset of A
+def ssubset {α : Type} (A B : α → Prop) : Prop := ∀ x, A x → B x
+
+def powerset {α : Type} (A : α → Prop) : (α → Prop) → Prop :=
+  fun B => ssubset B A
+
+#check powerset S                 -- (Nat → Prop) → Prop
+#check powerset (powerset S)      -- ((Nat → Prop) → Prop) → Prop
+```
+
+- `powerset` returns a function whose argument type is exactly `Nat → Prop`: it takes a set as input, so a power set is a predicate of predicates.
+- `ssubset` is written fresh instead of reusing `subset` from 5.1.3, because the latter pins the element type to `Nat` and cannot be lifted to the second level.
+- The two `#check` outputs differ only by one more arrow; the universe does not grow: `Set (Set α)` unfolds to `(α → Prop) → Prop`.
+
+"The power set is again a set" needs two remarks in type theory:
+
+- `Set α` has type `Type u`, not `α`, so `s ∈ s` is a type error outright and Russell's paradox has no way in;
+- `univ : Set (Set α)` is only "all predicates on this type", not "the set of all sets"; changing `α` changes `univ`.
+
+On the first level `powerset A B` and `subset B A` are the same statement under two names:
+
+```lean
+example (A B : Nat → Prop) (h : subset B A) : powerset A B := h
+example (A B : Nat → Prop) (h : powerset A B) : subset B A := h
+```
+
+- Both definitions unfold to `∀ x, B x → A x`, so each direction is a plain `exact` with no `simp` at all.
+- `exact` compares types up to definitional unfolding, so this "same proposition, different name" needs no proof.
+
+A product adds one layer: members are pairs, and the two components are constrained separately.
+
+```lean
+-- Cartesian product: members are pairs, components constrained by A or B
+def prod (A B : Nat → Prop) : Nat × Nat → Prop :=
+  fun p => A p.1 ∧ B p.2
+
+example (A B : Nat → Prop) (a b : Nat) :
+    prod A B (a, b) ↔ A a ∧ B b := by
+  simp [prod]
+```
+
+- `Nat × Nat` is the pair type and `p.1`, `p.2` are its two projections; the membership test just hands them to `A` and `B`.
+- `simp [prod]` does two things: β-reduction substitutes the pair into `(fun p => ...) (a, b)`, then `(a, b).1` reduces to `a`.
+- `decide` is out of reach here too: `prod` is a `def`, so `Decidable (prod A B (a, b))` is never synthesised.
+
+The two projections also send the product into the matching factor, which is exactly what `Set.MapsTo` says in Mathlib:
+
+```lean
+-- Both projections send the product into the matching factor
+example (A B : Nat → Prop) (p : Nat × Nat) (hp : prod A B p) : A p.1 := hp.1
+example (A B : Nat → Prop) (p : Nat × Nat) (hp : prod A B p) : B p.2 := hp.2
+```
+
+- Each proof takes one half of the conjunction: `hp.1` gives `A p.1`, `hp.2` gives `B p.2`.
+- In Mathlib the same statement reads `Set.MapsTo Prod.fst (A ×ˢ B) A`, where `×ˢ` is the notation for `Set.prod` and the membership test is `Set.mem_prod`.
+
+| Paper reasoning | Lean tactic |
+| --- | --- |
+| A member of a power set is a subset, so it takes a predicate as argument | `powerset A : (α → Prop) → Prop`, with condition `ssubset B A` |
+| Taking the power set twice just adds one arrow | `powerset (powerset S)`; the universe stays put |
+| $B \in \mathcal{P}(A)$ and $B \subseteq A$ are the same statement | They unfold to the same type, so `exact h` closes it |
+| $x \in A \times B$ splits into two components | `hp.1`, `hp.2` |
+| Substituting a pair cancels the projections | `simp [prod]`: β-reduce first, then simplify `(a, b).1` |
+
+## 5.1.6 Indexed families, small and large unions
+
+There may be more than two indices. Writing a family as a function $i \mapsto A_i$, the finite and the infinite cases share one notation:
+
+$$
+\bigcup_{i \in I} A_i = \{\,x \mid \exists i \in I,\ x \in A_i\,\},\qquad
+\bigcap_{i \in I} A_i = \{\,x \mid \forall i \in I,\ x \in A_i\,\}
+$$
+
+In one sentence: union moves "exists" into the membership test, intersection moves "for all" into it.
+
+```lean
+-- Indexed family: A i is the i-th set; union asks exists, intersection asks for all
+def iUnion {ι : Type} (A : ι → Nat → Prop) : Nat → Prop :=
+  fun x => ∃ i, A i x
+
+def iInter {ι : Type} (A : ι → Nat → Prop) : Nat → Prop :=
+  fun x => ∀ i, A i x
+```
+
+- An indexed family is just a function `ι → Nat → Prop`: each index `i` returns a set.
+- The only difference is the quantifier: `iUnion` uses `∃ i`, `iInter` uses `∀ i`, everything else is identical.
+- `ι` is declared implicitly as `{ι : Type}`, so the same `iUnion` works for `Nat` indices and for `Bool` indices.
+
+The `union` of 5.1.2 is the special case `ι = Bool`: two sets are just a family whose indices are true and false.
+
+```lean
+-- A finite union is just the Bool-indexed case
+def fam (A B : Nat → Prop) : Bool → Nat → Prop
+  | true  => A
+  | false => B
+
+example (A B : Nat → Prop) : iUnion (fam A B) = union A B := by
+  funext x
+  exact propext (by
+    constructor
+    · rintro ⟨i, hi⟩
+      cases i
+      · exact Or.inr hi
+      · exact Or.inl hi
+    · rintro (ha | hb)
+      · exact ⟨true, ha⟩
+      · exact ⟨false, hb⟩)
+```
+
+- `fam` splits on `Bool`, encoding "two sets" as "two indices", so finite and infinite unions share one definition.
+- Forwards, `rintro ⟨i, hi⟩` yields an index and a membership proof, and `cases i` splits it into the true and false branches, sent into the right and left disjuncts.
+- Backwards, each disjunct must be attached to a concrete index: `Or.inl` with `true`, `Or.inr` with `false`; otherwise `exists` has no witness to fill.
+- `fam A B` still returns `Nat → Prop`, so both sides are sets and `funext` applies.
+
+Switch to `Nat` indices and take $A_i = \{\,x \mid x \le i\,\}$; the difference between proving a union and an intersection shows up at once:
+
+```lean
+-- A concrete family: g i is the set of numbers at most i
+def g (i : Nat) : Nat → Prop := fun x => x ≤ i
+
+example : iInter g 0 := by
+  intro i
+  exact Nat.zero_le i
+
+example : iUnion g 3 := ⟨3, Nat.le_refl 3⟩
+
+example : ¬ iInter g 1 := fun h => absurd (h 0) (Nat.not_succ_le_zero 0)
+```
+
+- `iInter g 0` asks for `0 ≤ i` at every `i`, so `intro i` leaves it to `Nat.zero_le`.
+- `iUnion g 3` only needs one witness index, `⟨3, Nat.le_refl 3⟩`; `exact` unfolds `g 3 3` to `3 ≤ 3` by definition.
+- `¬ iInter g 1` uses "for all" backwards: pick the counterexample index `0`, which asks for `1 ≤ 0`, and `Nat.not_succ_le_zero 0` finishes it.
+- One-line mnemonic: unions are hard to build a witness for, intersections are hard to refute, and the quantifier direction decides the proof direction.
+
+| Paper reasoning | Lean tactic |
+| --- | --- |
+| $x \in \bigcup_i A_i$ means "some $i$ has $x \in A_i$" | `rintro ⟨i, hi⟩` yields the index and the proof |
+| $x \in \bigcap_i A_i$ means "every $i$ has $x \in A_i$" | `intro i`, and the goal becomes `A i x` |
+| To prove membership in a union, exhibit one index | `exact ⟨3, ...⟩` |
+| To prove non-membership in an intersection, exhibit a counterexample index | `fun h => absurd (h 0) ...` |
+| A finite union is a `Bool`-indexed union | `cases i` splits `Bool` into the true and false branches |
+
+## 5.1.7 Summary and exercises
 
 This chapter is three sentences long:
 

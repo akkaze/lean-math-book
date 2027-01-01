@@ -10,7 +10,7 @@ Mathlib 就是这么做的：`Module` 把「加群 + 数乘」打包成一个类
 
 本章不搬这套机器。本地只有核心库，`Module`、`Basis`、`Matrix`、`LinearMap`、`finrank` 一个都不在（实测 `unknown identifier`）。
 
-所以换一条路：先用两个有理数分量搭出二维空间，把加法、数乘、线性映射、矩阵、核与像都落在它上面。只有基与维数留给纸面，并指明 Mathlib 里对应哪个名字。
+所以换一条路：先用两个有理数分量搭出二维空间，把加法、数乘、线性映射、矩阵、核与像都落在它上面。基与维数、特征多项式与 Gram–Schmidt 留给纸面，并指明 Mathlib 里对应哪个名字。
 
 三句话先记住：
 
@@ -448,7 +448,175 @@ end Vec2
 - 本章的核是谓词 `Vec2 → Prop`，Mathlib 的核是子模，因为「子空间」本身要能当类型用（`↥(ker f)`）；
 - 本章的维数靠手数是 $2$，Mathlib 的 `finrank` 要先证 `Module.Free`，再用基的基数去算。
 
-## 10.1.6 小结与练习
+## 10.1.6 特征值与对角化
+
+有些向量在变换下只改长短、不改方向，写成公式就是 $T(v) = \lambda v$。$\lambda$ 叫特征值，$v$ 叫特征向量。
+
+$v = 0$ 时任何 $\lambda$ 都成立，所以定义要把零向量排掉：
+
+$$
+T(v) = \lambda v, \qquad v \neq 0
+$$
+
+把右边挪过来，$T(v) - \lambda v = 0$ 是个齐次方程组。它有非零解，当且仅当系数行列式为零，二维里就是特征方程：
+
+$$
+\lambda^{2} - \operatorname{tr}(A)\,\lambda + \det(A) = 0
+$$
+
+其中 $\operatorname{tr}(A) = a_{11} + a_{22}$ 是迹，$\det(A) = a_{11}a_{22} - a_{12}a_{21}$ 是行列式。下面这段只做能做的部分：特征向量的定义，加两个具体矩阵的手算。
+
+```lean
+-- 特征向量：被矩阵送到自身的某个倍数，且自身不是零
+namespace Mat2
+
+def IsEigen (m : Mat2) (lam : Rat) (v : Vec2) : Prop :=
+  ¬ v = Vec2.zero ∧ mulVec m v = Vec2.smul lam v
+
+-- e1 不是零向量：看第一个分量
+theorem e1_ne_zero : ¬ Vec2.e1 = Vec2.zero := by
+  intro h
+  have h1 : (1 : Int) = 0 := congrArg (fun v : Vec2 => v.x.num) h
+  exact absurd h1 (by decide)
+
+-- 剪切留住 e1：特征值 1
+theorem eigen_shear : IsEigen shear 1 Vec2.e1 := by
+  refine ⟨e1_ne_zero, ?_⟩
+  simp [mulVec, shear, Vec2.e1, Vec2.smul, Rat.mul_one,
+    Rat.mul_zero, Rat.add_zero]
+
+-- 对角矩阵留住 e2：特征值 3
+theorem eigen_diag : IsEigen diag 3 Vec2.e2 := by
+  refine ⟨?_, ?_⟩
+  · intro h
+    have h1 : (1 : Int) = 0 := congrArg (fun v : Vec2 => v.y.num) h
+    exact absurd h1 (by decide)
+  · simp [mulVec, diag, Vec2.e2, Vec2.smul, Rat.mul_one,
+      Rat.mul_zero, Rat.add_zero, Rat.zero_add]
+
+-- 迹与行列式：特征方程的两个系数
+def trace (m : Mat2) : Rat := m.a11 + m.a22
+
+def det (m : Mat2) : Rat := m.a11 * m.a22 - m.a12 * m.a21
+
+#eval mulVec shear Vec2.e2                -- { x := 1, y := 1 }
+#eval mulVec (mul shear shear) Vec2.e2    -- { x := 2, y := 1 }
+#eval trace shear                         -- 2
+#eval det shear                           -- 1
+-- 特征方程在 λ = 1 处取零
+#eval (1 : Rat) * 1 - trace shear * 1 + det shear   -- 0
+
+end Mat2
+```
+
+- `IsEigen` 照公式抄下来，`¬ v = Vec2.zero` 就是那条 $v \neq 0$；写成 `¬ v = zero` 而不是 `v ≠ zero`，是为了在 `refine` 里能直接当证据交出去；
+- `e1_ne_zero` 是本节唯一的坑：结构相等拆不出数的矛盾，要先把两边取第一个分量的 `num`（`Int`），等式变成 $1 = 0$ 再由 `decide` 判掉；
+- `eigen_shear` 只有两步：交出零向量的证据，再把 `mulVec` 与 `smul` 摊开，两边都是 $\langle 1,0 \rangle$；
+- 最后五行 `#eval` 是手算：$e_2$ 被剪切成 $(1,1)$，剪切两次到 $(2,1)$，$\operatorname{tr} = 2$、$\det = 1$，特征方程在 $\lambda = 1$ 处得 $0$。
+
+剪切矩阵的 $a_{11} = a_{22} = 1$、$\det = 1$，特征方程化成 $(\lambda - 1)^{2} = 0$，只有一个特征值 $1$、重数 $2$。
+
+但 $A - I$ 的零空间只有一条线（$y = 0$），凑不出两个特征方向：重数够、特征向量不够，这就是「不可对角化」。对角化则是找一组特征基，矩阵在这组基下变成对角形；`diag` 就是现成的例子，$e_1$、$e_2$ 各自是特征向量，特征值 $2$ 与 $3$。
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 特征向量：$T(v) = \lambda v$ 且 $v \neq 0$ | `def IsEigen m lam v := ¬ v = Vec2.zero ∧ …` |
+| 零向量不是特征向量 | `e1_ne_zero`：取分量 `num`，$1 = 0$ 交给 `decide` |
+| 两个矩阵各有特征向量 | `eigen_shear`、`eigen_diag`，`simp` 摊开 `mulVec` 与 `smul` |
+| 特征方程的系数与多项式 | `trace`、`det` 手算；`charpoly` 只在 Mathlib |
+
+两处缺的东西都卡在同一个词上，于是特征方程只能对具体矩阵手算：
+
+- 核心库只有 `Rat`、`List`、`Array` 这类基础数据结构，没有 `Polynomial`，也没有对一般矩阵的行列式；
+- 行列式要先证多重线性与交错性，再把 $n!$ 项加起来；这套定义与性质全在 Mathlib，本章调不到。
+
+Mathlib 里对应三处，名字都核实过：`LinearMap.charpoly : R[X]`（`Mathlib/LinearAlgebra/Charpoly/Basic.lean`）、`Matrix.det`（`Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean`）、`Matrix.trace`（`Mathlib/LinearAlgebra/Matrix/Trace.lean`）；标量仍是 9.2.3 的 `ratField`，`trace` 用加法、`det` 用乘法，换一个域同一个定义照样成立。
+
+## 10.1.7 内积与正交
+
+内积把两个向量压成一个数：分量相乘再相加。
+
+$$
+\langle u, v \rangle = u_x v_x + u_y v_y
+$$
+
+长度是内积的平方根，$\lVert u \rVert = \sqrt{\langle u, u \rangle}$。核心库没有 `Real`，开方写不出来，所以只留平方。
+
+$$
+\lVert u \rVert^{2} = \langle u, u \rangle, \qquad u \perp v \iff \langle u, v \rangle = 0
+$$
+
+```lean
+-- 内积：分量相乘再相加
+namespace Vec2
+
+def dot (u v : Vec2) : Rat := u.x * v.x + u.y * v.y
+
+def Orth (u v : Vec2) : Prop := dot u v = 0
+
+def lenSq (u : Vec2) : Rat := dot u u
+
+theorem dot_comm (u v : Vec2) : dot u v = dot v u := by
+  simp [dot, Rat.mul_comm]
+
+-- 标准基互相垂直，长度都是 1
+theorem orth_e1_e2 : Orth e1 e2 := by
+  simp [Orth, dot, e1, e2, Rat.mul_zero, Rat.add_zero]
+
+theorem lenSq_e1 : lenSq e1 = 1 := by
+  simp [lenSq, dot, e1, Rat.mul_one, Rat.mul_zero, Rat.add_zero]
+
+theorem lenSq_e2 : lenSq e2 = 1 := by
+  simp [lenSq, dot, e2, Rat.mul_one, Rat.mul_zero, Rat.zero_add]
+
+-- 内积对第一个变量线性
+theorem dot_add_left (u v w : Vec2) :
+    dot (add u v) w = dot u w + dot v w := by
+  simp [dot, add, Rat.add_mul, Rat.add_assoc, Rat.add_left_comm]
+
+theorem dot_smul_left (c : Rat) (u v : Vec2) :
+    dot (smul c u) v = c * dot u v := by
+  simp [dot, smul, Rat.mul_assoc, Rat.mul_add]
+
+#eval dot ⟨3, 4⟩ ⟨1, 2⟩        -- 11
+#eval dot ⟨3, 4⟩ ⟨4, -3⟩       -- 0
+#eval lenSq ⟨3, 4⟩             -- 25
+-- Gram–Schmidt 算出的第二个向量与 v1 正交
+#eval dot ⟨4/5, -2/5⟩ ⟨1, 2⟩  -- 0
+
+end Vec2
+```
+
+- `dot` 是第一条公式的直译，两个分量各乘一次再相加，没有转置之类的约定；
+- `Orth` 与 `lenSq` 都是 `def`：正交是内积为零，长度先只写平方，因为开方要用 `Real`；
+- `orth_e1_e2` 与两条 `lenSq` 一起说明标准基是标准正交基：$e_1 \perp e_2$，两者长度的平方都是 $1$；
+- `dot_add_left` 与 `dot_smul_left` 是内积对第一个变量的线性，`simp` 靠 `Rat.add_mul` 与 `Rat.mul_add` 展开；四行 `#eval` 给出 $11$、$0$、$25$、$0$。
+
+有了内积，「标准正交基」就多出两条要求：两两正交，每个长度都是 $1$。10.1.5 那组标准基正好满足，而一般的一组基要换成标准正交基，办法是 Gram–Schmidt，二维里两步：
+
+1. 取 $w_1 = v_1$；
+2. 减掉 $v_2$ 在 $w_1$ 上的投影：$w_2 = v_2 - \dfrac{\langle v_2, w_1 \rangle}{\langle w_1, w_1 \rangle}\, w_1$。
+
+拿 $v_1 = (1,2)$、$v_2 = (3,4)$ 走一遍：$\langle v_1, v_1 \rangle = 5$，$\langle v_2, v_1 \rangle = 11$，于是 $w_2 = (3,4) - \frac{11}{5}(1,2) = (\frac{4}{5}, -\frac{2}{5})$，最后一行 `#eval` 核对的正是 $\langle (4/5, -2/5), (1,2) \rangle = 0$。
+
+这一步用的是 `ratField` 的 `inv` 字段：除法就是乘以逆，9.2.3 的域定义里正好有这一条。它和 10.1.5 的关系是「换一组基、不换维数」：每一步都在原来的张成里换向量，张成不变、线性无关不变，所以基的个数不变。
+
+好处是系数变简单：在标准正交基下，$u = c_1 e_1 + \cdots + c_n e_n$ 的系数可以用内积直接点出来，$c_i = \langle u, e_i \rangle$，不必解方程组。
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 内积 = 分量相乘再相加 | `def dot u v := u.x * v.x + u.y * v.y` |
+| 内积对称 | `dot_comm`，一条 `Rat.mul_comm` |
+| $e_1 \perp e_2$ | `orth_e1_e2`，`Rat.mul_zero` 与 `Rat.add_zero` |
+| 长度用平方代替 | `lenSq`，`lenSq_e1`、`lenSq_e2` 都得 $1$ |
+| 内积对第一个变量线性 | `dot_add_left`、`dot_smul_left` |
+| Gram–Schmidt 与开方 | 只做纸面：要除法与 `Real` |
+
+Mathlib 里的对应物：内积空间是类 `InnerProductSpace 𝕜 E`（`Mathlib/Analysis/InnerProductSpace/Defs.lean`），标准正交基是结构 `OrthonormalBasis`（`Mathlib/Analysis/InnerProductSpace/PiL2.lean`），Gram–Schmidt 是 `gramSchmidt`（`Mathlib/Analysis/InnerProductSpace/GramSchmidtOrtho.lean`）。
+
+`EuclideanSpace 𝕜 n` 就在 `PiL2.lean` 里，定义为 `PiLp 2 (n → 𝕜)`；本章的 `Vec2` 是它的两维玩具版，只把 `Rat` 换成分量类型。
+
+## 10.1.8 小结与练习
 
 这一章的三句话：
 

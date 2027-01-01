@@ -470,7 +470,176 @@ example : totalDegree (List.finRange 3) path3 = 2 * 2 := by decide
 | 每条边被两个端点各数一次 | 右边是 $2 \times$（边是否存在），所以是两倍 |
 | 具体图的总度数直接算 | `by decide` 得 `4 = 2 * 2` |
 
-## 7.1.6 小结与练习
+## 7.1.6 树与连通
+
+上一节的图只记了顶点与边，还谈不上「走得到」。要走得到，先给路径一个名字：一串落脚点，起点 $a$、终点 $b$，相邻两点之间有一条边。
+
+$$
+a = x_0 \sim x_1 \sim \cdots \sim x_k = b
+$$
+
+写成 Lean，路径就是一个顶点表加一条递归谓词，按表长分三支：
+
+```lean
+-- 路径：a 到 b 的一串顶点，相邻两点之间有边
+def Path {V : Type} (g : SimpleGraph V) (a b : V) : List V → Prop
+  | [] => False
+  | [x] => a = x ∧ x = b
+  | x :: y :: rest => a = x ∧ g.Adj x y ∧ Path g y b (y :: rest)
+```
+
+- 空表不是路径，第一支直接写 `False`；单点表只要求起点、终点都等于这个点；
+- 递推一支拆成三件事：起点对上、第一条边存在、剩下的 `y :: rest` 仍是路径；
+- 递归调用的表比原表短一格，终止性检查由结构递归自动通过。
+
+连通是「有路径」：给路径表加一个存在量词，得到的关系记作 $a \sim^{*} b$。
+
+```lean
+-- 连通：两点之间存在一条路径
+def Connected {V : Type} (g : SimpleGraph V) (a b : V) : Prop :=
+  ∃ vs : List V, Path g a b vs
+
+-- 自反：单点表就是 a 到 a 的路径
+theorem connected_refl {V : Type} (g : SimpleGraph V) (a : V) :
+    Connected g a a :=
+  ⟨[a], rfl, rfl⟩
+```
+
+- `Connected` 只是 `∃` 的缩写，用的时候 `obtain ⟨vs, hvs⟩` 取出见证的顶点表；
+- `connected_refl` 的见证是 `[a]`，剩下两项目标都是 `a = a`，一支 `rfl` 就够；
+- 这里对图没有任何假设：连通的自反性只用单点表，一条边都没用到。
+
+两个具体判断可以直接写出见证，第三个给出真正的连通路径：
+
+```lean
+-- 空表不是路径；单点路径只在两端相同时存在
+example {V : Type} (g : SimpleGraph V) (a b : V) : ¬ Path g a b [] :=
+  fun h => h
+
+example {V : Type} (g : SimpleGraph V) (a b : V) (h : Path g a b [a]) :
+    a = b :=
+  h.2
+
+-- 0 经 1 到 2：三点路径图的两个端点连通
+example : Connected path3 0 2 :=
+  ⟨[0, 1, 2], by simp [Path]⟩
+```
+
+- 前两条不用任何策略：`Path` 在具体表上归约成 `False` 或一对等式，假设本身就是结论；
+- 最后一条给出见证 `[0, 1, 2]`，`simp [Path]` 判掉两条边——`def` 不会被 `decide` 展开，所以要显式 `simp`。
+
+树是连通且无环的图；无环指没有回路，也就是首尾同一点、长度至少 $3$ 的路径。这条定义能换成三种等价说法：
+
+- 连通，且没有回路；
+- 连通，且边数等于顶点数减一；
+- 任意两点之间恰好有一条路径。
+
+纸面上三条为什么等价，三句话：
+
+1. 连通给出「有路径」，无环给出「只有一条」，合起来就是第 3 条；
+2. 由第 3 条数边：每添一个只连一条边的新顶点，顶点与边同时加一，差值始终是 $1$；
+3. 由第 2 条回第 1 条：边少一条必然断开，边多一条必然绕出回路。
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 路径是相邻顶点组成的表 | `def Path`，对表长作结构递归 |
+| 连通就是路径表存在 | `def Connected`，`∃ vs, Path g a b vs` |
+| 自己连自己 | `connected_refl`，见证取 `[a]` |
+
+「边数等于顶点数减一」只能留在纸面，卡在计数：
+
+- 本章的边是谓词 `V → V → Prop`，没有一个「边集」可以取长度；
+- 顶点表能数长度，但要先去重，再把每条边只算一次，不能数两遍；
+- 这两步要 `Finset.card` 与 `Finset.sum`，它们属于 Mathlib，核心库给不出。
+
+## 7.1.7 递推关系
+
+递推关系是「后一项由前几项定下来」。本节看两条最常出现的：斐波那契与爬楼梯。
+
+$$
+F_0 = 0,\quad F_1 = 1,\quad F_{n+2} = F_{n+1} + F_n
+$$
+
+把这三个等式直接写成三支模式匹配，就得到 `fib`：
+
+```lean
+-- 斐波那契：结构递归，直接可算
+def fib : Nat → Nat
+  | 0 => 0
+  | 1 => 1
+  | n + 2 => fib (n + 1) + fib n
+
+#eval fib 10    -- 55
+
+-- 递推式就是定义本身，rfl 可过
+example (n : Nat) : fib (n + 2) = fib (n + 1) + fib n := rfl
+```
+
+- 三个模式 `0`、`1`、`n + 2` 覆盖全部自然数，最后一支递归调用自己两次；
+- 两次调用的参数都比 `n + 2` 小，终止性检查自动通过；
+- 递推式本身是定义方程，所以「证」它只需 `rfl`：左边展开就是右边。
+
+要证关于 `fib` 的一般命题，一步归纳不够——`fib (n + 2)` 需要前两项。先把两步归纳证出来：
+
+```lean
+-- 两步归纳：0、1 起步，每次往前推两步
+theorem nat_two_step {p : Nat → Prop} (h0 : p 0) (h1 : p 1)
+    (h : ∀ n, p n → p (n + 1) → p (n + 2)) : ∀ n, p n := by
+  have key : ∀ n, p n ∧ p (n + 1) := by
+    intro n
+    induction n with
+    | zero => exact ⟨h0, h1⟩
+    | succ k ih =>
+      obtain ⟨hk, hk1⟩ := ih
+      exact ⟨hk1, h k hk hk1⟩
+  intro n
+  exact (key n).1
+```
+
+- 直接归纳 `p` 会卡住：一步假设只给 `p n`，凑不出 `fib (n + 2)` 要的两项；
+- 把命题加强成 `p n ∧ p (n + 1)` 之后普通归纳就够，`succ` 一支把 `hk1` 往前挪一格。
+
+第二个例子是爬楼梯：每次迈 $1$ 阶或 $2$ 阶，走完 $n$ 阶有多少种走法。
+
+$$
+C_0 = 1,\quad C_1 = 1,\quad C_{n+2} = C_{n+1} + C_n
+$$
+
+```lean
+-- 爬楼梯：每次迈 1 阶或 2 阶，走完 n 阶的走法数
+def climb : Nat → Nat
+  | 0 => 1
+  | 1 => 1
+  | n + 2 => climb (n + 1) + climb n
+
+#eval climb 5       -- 8
+
+-- 两种递推是同一条：爬楼梯数就是 fib (n + 1)
+theorem climb_eq_fib : ∀ n : Nat, climb n = fib (n + 1) := by
+  apply nat_two_step
+  · rfl
+  · rfl
+  · intro n hn hn1
+    have h2 : climb (n + 2) = climb (n + 1) + climb n := rfl
+    rw [h2, hn, hn1]
+    rfl
+```
+
+- 起步值 $1, 1$ 与 $0, 1$ 差一位，所以两族数错开：`climb n = fib (n + 1)`；
+- `rw [h2, hn, hn1]` 之后两边都是 `fib (n + 2) + fib (n + 1)`，`rfl` 直接收尾。
+
+特征方程只作纸面：把 $F_{n+2} = F_{n+1} + F_n$ 猜成 $r^n$，得 $r^2 = r + 1$ 与两根 $r = (1 \pm \sqrt5)/2$，再用初值定系数，就是 Binet 公式。
+
+与 10.1 节的关系在矩阵：递推是一次乘法，$n$ 步迭代就是 $2 \times 2$ 矩阵的 $n$ 次幂，而特征值正是上面那两个 $r$。
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 一步归纳不够时先加强命题 | `nat_two_step`，加强成 `p n ∧ p (n + 1)` |
+| 起步值差一位，两族数错开 | `climb_eq_fib`，同样交给两步归纳 |
+| 特征方程与 Binet 公式 | 只做纸面，核心库没有实根式 |
+| 递推 = 矩阵乘法的迭代 | 只做纸面，接 10.1.3 |
+
+## 7.1.8 小结与练习
 
 这一章的三句话：
 

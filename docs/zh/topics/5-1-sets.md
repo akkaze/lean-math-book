@@ -2,7 +2,7 @@
 
 集合就是把「成员关系」打包起来的对象：给定 $x$ 与 $s$，唯一能问的问题是「$x$ 在不在 $s$ 里」。Lean 把这句话写得很直白——`Set α` 就是 `α → Prop`，成员关系 `x ∈ s` 就是函数应用 `s x`。
 
-本章只做四件事：并、交、差、补，以及它们之间的代数律；函数与像留到 5.2。
+本章先做四件事：并、交、差、补，以及它们之间的代数律；随后把集合本身与下标也当成元素，看幂集、笛卡尔积与索引族；函数与像留到 5.2。
 
 ## 5.1.1 集合即谓词
 
@@ -268,7 +268,161 @@ example (A B : Nat → Prop) : compl (union A B) = inter (compl A) (compl B) := 
 | 德摩根：否定并集就同时否定两边 | `intro h` 后构造 `⟨_, _⟩`，两侧都用 `h` |
 | 反向：两个否定合起来否定析取 | 先 `rintro ⟨ha, hb⟩` 拆开合取，再按两支分别与对应的否定冲突 |
 
-## 5.1.5 小结与练习
+## 5.1.5 幂集与笛卡尔积
+
+到上一节为止，集合的元素都是数。这一节把集合本身和序对也当成元素，于是要问：以集合为成员的集合怎么写？
+
+$$
+\mathcal{P}(A) = \{\,B \mid B \subseteq A\,\},\qquad
+A \times B = \{\,(a,b) \mid a \in A\ \text{且}\ b \in B\,\}
+$$
+
+谓词写法照旧，只换成员判定：幂集的成员是子集，积的成员是序对。
+
+```lean
+-- 幂集：成员就是 A 的子集
+def ssubset {α : Type} (A B : α → Prop) : Prop := ∀ x, A x → B x
+
+def powerset {α : Type} (A : α → Prop) : (α → Prop) → Prop :=
+  fun B => ssubset B A
+
+#check powerset S                 -- (Nat → Prop) → Prop
+#check powerset (powerset S)      -- ((Nat → Prop) → Prop) → Prop
+```
+
+- `powerset` 的返回值是一个函数，参数类型正是 `Nat → Prop`：拿集合当输入，所以幂集是「谓词的谓词」。
+- 这里另写 `ssubset` 而不复用 5.1.3 节的 `subset`，因为后者把元素类型钉死在 `Nat` 上，套不到第二层。
+- 两次 `#check` 的输出只多套一层箭头，宇宙没有变大：`Set (Set α)` 展开就是 `(α → Prop) → Prop`。
+
+「幂集也是集合」这句话在类型论里要交代两句：
+
+- `Set α` 的类型是 `Type u`，不是 `α`，所以 `s ∈ s` 直接类型不符，罗素悖论没有入口；
+- `univ : Set (Set α)` 只是「这个类型上的所有谓词」，不是「所有集合的集合」，换个 `α` 就换个 `univ`。
+
+第一层的 `powerset A B` 与 `subset B A` 是同一件事，只是名字不同：
+
+```lean
+example (A B : Nat → Prop) (h : subset B A) : powerset A B := h
+example (A B : Nat → Prop) (h : powerset A B) : subset B A := h
+```
+
+- 两个定义展开后都是 `∀ x, B x → A x`，所以两个方向都直接 `exact`，一步 `simp` 都不用。
+- `exact` 会先按定义比对类型，这类「换个名字的同一命题」不必再写证明。
+
+积的成员是序对，两个分量分别受约束：
+
+```lean
+-- 笛卡尔积：成员是序对，两个分量分别由 A、B 约束
+def prod (A B : Nat → Prop) : Nat × Nat → Prop :=
+  fun p => A p.1 ∧ B p.2
+
+example (A B : Nat → Prop) (a b : Nat) :
+    prod A B (a, b) ↔ A a ∧ B b := by
+  simp [prod]
+```
+
+- `Nat × Nat` 是序对类型，`p.1` 与 `p.2` 是两个投影；积的成员判定就是把投影分别交给 `A` 和 `B`。
+- `simp [prod]` 做了两步：先 β-归约把 `(fun p => ...) (a, b)` 代进去，再把 `(a, b).1` 化成 `a`。
+- 这里同样不能写 `decide`：`prod` 是 `def`，`Decidable (prod A B (a, b))` 合成不出来。
+
+两个投影本身也把积送进对应的因子，这就是 Mathlib 里 `Set.MapsTo` 说的事：
+
+```lean
+-- 两个投影都把积送进对应的因子
+example (A B : Nat → Prop) (p : Nat × Nat) (hp : prod A B p) : A p.1 := hp.1
+example (A B : Nat → Prop) (p : Nat × Nat) (hp : prod A B p) : B p.2 := hp.2
+```
+
+- 证明只取合取的一半：`hp.1` 给 `A p.1`，`hp.2` 给 `B p.2`。
+- 同一件事在 Mathlib 里写作 `Set.MapsTo Prod.fst (A ×ˢ B) A`，其中 `×ˢ` 是 `Set.prod` 的记号，成员判定由 `Set.mem_prod` 给出。
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| 幂集的成员是子集，所以要收一个谓词作参数 | `powerset A : (α → Prop) → Prop`，条件是 `ssubset B A` |
+| 幂集再取幂集，只多套一层箭头 | `powerset (powerset S)`，宇宙不变 |
+| $B \in \mathcal{P}(A)$ 与 $B \subseteq A$ 是同一件事 | 展开后同型，`exact h` 即可 |
+| $x \in A \times B$ 拆成两个分量 | `hp.1`、`hp.2` |
+| 序对代进去后消掉投影 | `simp [prod]` 先 β-归约，再化简 `(a, b).1` |
+
+## 5.1.6 索引族与无穷交并
+
+下标可以不止两个。把一族集合写成函数 $i \mapsto A_i$，有限的并与无限的并就是同一个写法：
+
+$$
+\bigcup_{i \in I} A_i = \{\,x \mid \exists i \in I,\ x \in A_i\,\},\qquad
+\bigcap_{i \in I} A_i = \{\,x \mid \forall i \in I,\ x \in A_i\,\}
+$$
+
+一句话：并把「存在」搬进成员判定，交把「任意」搬进去。
+
+```lean
+-- 索引族：A i 是第 i 个集合，并集问「存在」，交集问「任意」
+def iUnion {ι : Type} (A : ι → Nat → Prop) : Nat → Prop :=
+  fun x => ∃ i, A i x
+
+def iInter {ι : Type} (A : ι → Nat → Prop) : Nat → Prop :=
+  fun x => ∀ i, A i x
+```
+
+- 索引族就是一个函数 `ι → Nat → Prop`：给每个下标 `i` 交出一个集合。
+- 两者差别只有量词：`iUnion` 用 `∃ i`，`iInter` 用 `∀ i`，其余完全一样。
+- `ι` 用 `{ι : Type}` 隐式声明，所以同一个 `iUnion` 既能用 `Nat` 索引，也能用 `Bool` 索引。
+
+5.1.2 节的 `union` 是这里 `ι = Bool` 的特例：两个集合不过是「下标只有真、假两种」的族。
+
+```lean
+-- 有限并就是 Bool 索引的特例
+def fam (A B : Nat → Prop) : Bool → Nat → Prop
+  | true  => A
+  | false => B
+
+example (A B : Nat → Prop) : iUnion (fam A B) = union A B := by
+  funext x
+  exact propext (by
+    constructor
+    · rintro ⟨i, hi⟩
+      cases i
+      · exact Or.inr hi
+      · exact Or.inl hi
+    · rintro (ha | hb)
+      · exact ⟨true, ha⟩
+      · exact ⟨false, hb⟩)
+```
+
+- `fam` 按 `Bool` 分两支，把「两个集合」编码成「两个下标」，于是有限并与无穷并共用一个定义。
+- 正向 `rintro ⟨i, hi⟩` 拿到下标与证据，`cases i` 拆成真、假两支，分别送进析取的右、左。
+- 反向必须把析取接到具体下标上：`Or.inl` 配 `true`，`Or.inr` 配 `false`，否则 `exists` 没有见证可填。
+- `fam A B` 的返回类型仍是 `Nat → Prop`，两边都是集合，`funext` 才用得上。
+
+换成 `Nat` 索引，取 $A_i = \{\,x \mid x \le i\,\}$，并和交的证法差别立刻显出来：
+
+```lean
+-- 具体索引族：g i 是「不超过 i 的数」
+def g (i : Nat) : Nat → Prop := fun x => x ≤ i
+
+example : iInter g 0 := by
+  intro i
+  exact Nat.zero_le i
+
+example : iUnion g 3 := ⟨3, Nat.le_refl 3⟩
+
+example : ¬ iInter g 1 := fun h => absurd (h 0) (Nat.not_succ_le_zero 0)
+```
+
+- `iInter g 0` 要「每个 `i` 都满足 `0 ≤ i`」，`intro i` 之后交给 `Nat.zero_le`。
+- `iUnion g 3` 只要给一个见证下标 `⟨3, Nat.le_refl 3⟩`，`exact` 会按定义把 `g 3 3` 展开成 `3 ≤ 3`。
+- `¬ iInter g 1` 反过来用「任意」：取反例下标 `0`，此时要求 `1 ≤ 0`，由 `Nat.not_succ_le_zero 0` 收掉。
+- 一句话记法：并集难在造见证，交集难在造反例，量词方向决定证明方向。
+
+| 纸面推理 | Lean 策略 |
+| --- | --- |
+| $x \in \bigcup_i A_i$ 是「存在某个 $i$ 使 $x \in A_i$」 | `rintro ⟨i, hi⟩` 交出下标与证据 |
+| $x \in \bigcap_i A_i$ 是「对每个 $i$ 都有 $x \in A_i$」 | `intro i`，目标变成 `A i x` |
+| 要证并集的成员，只需举一个下标 | `exact ⟨3, ...⟩` |
+| 要证不在交集里，只需举一个反例下标 | `fun h => absurd (h 0) ...` |
+| 有限并是 `Bool` 索引的并 | `cases i` 把 `Bool` 拆成真、假两支 |
+
+## 5.1.7 小结与练习
 
 这一章只有三句话：
 

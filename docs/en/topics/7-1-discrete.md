@@ -470,7 +470,176 @@ example : totalDegree (List.finRange 3) path3 = 2 * 2 := by decide
 | Each edge is counted once at each endpoint | the right side is $2 \times$ (whether the edge exists), hence twice |
 | Total degree of a concrete graph | `by decide` gives `4 = 2 * 2` |
 
-## 7.1.6 Summary and Exercises
+## 7.1.6 Trees and Connectivity
+
+The previous section's graph recorded only vertices and edges, which is not yet enough to say "reachable". Getting there starts with a name for a path: a chain of footholds, starting at $a$, ending at $b$, with an edge between every neighbouring pair.
+
+$$
+a = x_0 \sim x_1 \sim \cdots \sim x_k = b
+$$
+
+In Lean a path is a vertex list plus a recursive predicate, split into three branches by list length:
+
+```lean
+-- A path: a list of vertices from a to b, with edges between neighbours
+def Path {V : Type} (g : SimpleGraph V) (a b : V) : List V → Prop
+  | [] => False
+  | [x] => a = x ∧ x = b
+  | x :: y :: rest => a = x ∧ g.Adj x y ∧ Path g y b (y :: rest)
+```
+
+- an empty list is not a path, so the first branch is `False`; a singleton list only asks the start and the end to equal that point;
+- the recursive branch unpacks into three things: the start matches, the first edge exists, and the remaining `y :: rest` is still a path;
+- the recursive call runs on a list one entry shorter, so the termination check passes by structural recursion.
+
+Connectivity is "there is a path": adding an existential over path lists gives a relation written $a \sim^{*} b$.
+
+```lean
+-- Connected: there is a path between two vertices
+def Connected {V : Type} (g : SimpleGraph V) (a b : V) : Prop :=
+  ∃ vs : List V, Path g a b vs
+
+-- Reflexive: the singleton list is a path from a to a
+theorem connected_refl {V : Type} (g : SimpleGraph V) (a : V) :
+    Connected g a a :=
+  ⟨[a], rfl, rfl⟩
+```
+
+- `Connected` is just `∃` in disguise; use `obtain ⟨vs, hvs⟩` to pull out the witnessing vertex list;
+- the witness in `connected_refl` is `[a]`, and both remaining goals are `a = a`, so one `rfl` finishes;
+- nothing is assumed about the graph: reflexivity of connectivity only uses the singleton list, never an edge.
+
+Two concrete judgements can be settled by handing over a witness, and the third gives a real connecting path:
+
+```lean
+-- An empty list is not a path; a singleton path needs both ends equal
+example {V : Type} (g : SimpleGraph V) (a b : V) : ¬ Path g a b [] :=
+  fun h => h
+
+example {V : Type} (g : SimpleGraph V) (a b : V) (h : Path g a b [a]) :
+    a = b :=
+  h.2
+
+-- 0 via 1 to 2: the two ends of the path graph are connected
+example : Connected path3 0 2 :=
+  ⟨[0, 1, 2], by simp [Path]⟩
+```
+
+- the first two need no tactic at all: `Path` reduces to `False` or to a pair of equations on a concrete list, so the hypothesis is the conclusion;
+- the last one supplies the witness `[0, 1, 2]`, and `simp [Path]` discharges the two edges—`def` is not unfolded by `decide`, hence the explicit `simp`.
+
+A tree is a connected graph with no cycle; a cycle is a run that starts and ends at the same vertex, with length at least $3$. The definition has three equivalent readings:
+
+- connected, with no cycle;
+- connected, with edge count equal to vertex count minus one;
+- exactly one path between any two vertices.
+
+On paper the three are equivalent in three sentences:
+
+1. connectivity supplies existence and acyclicity supplies uniqueness, which together give item 3;
+2. counting from item 3: each new vertex attached by a single edge adds one vertex and one edge, so the difference stays $1$;
+3. from item 2 back to item 1: one edge short forces a disconnection, one edge extra forces a cycle.
+
+| On paper | Lean tactic |
+| --- | --- |
+| A path is a list of adjacent vertices | `def Path`, structural recursion on the list |
+| Connectivity is a path list existing | `def Connected`, `∃ vs, Path g a b vs` |
+| A vertex is connected to itself | `connected_refl`, with witness `[a]` |
+
+"Edge count equals vertex count minus one" has to stay on paper, and counting is where it sticks:
+
+- in this chapter an edge is a predicate `V → V → Prop`; there is no "edge set" whose length we could take;
+- the vertex list can be counted, but only after deduplication, and every edge must be counted once rather than twice;
+- both steps need `Finset.card` and `Finset.sum`, which live in Mathlib; the core library does not provide them.
+
+## 7.1.7 Recurrence Relations
+
+A recurrence relation says the next term is fixed by earlier ones. This section looks at the two most common examples: Fibonacci and stair climbing.
+
+$$
+F_0 = 0,\quad F_1 = 1,\quad F_{n+2} = F_{n+1} + F_n
+$$
+
+Writing the three equations as three pattern-matching branches gives `fib`:
+
+```lean
+-- Fibonacci: structural recursion, directly computable
+def fib : Nat → Nat
+  | 0 => 0
+  | 1 => 1
+  | n + 2 => fib (n + 1) + fib n
+
+#eval fib 10    -- 55
+
+-- The recurrence is the definition itself, so rfl suffices
+example (n : Nat) : fib (n + 2) = fib (n + 1) + fib n := rfl
+```
+
+- the three patterns `0`, `1`, `n + 2` cover all naturals, and the last branch calls itself twice;
+- both arguments are smaller than `n + 2`, so the termination check passes on its own;
+- the recurrence is a defining equation, so "proving" it is just `rfl`: the left side unfolds to the right.
+
+Proving a general statement about `fib` needs more than one-step induction—`fib (n + 2)` needs the previous two values. So we prove two-step induction first:
+
+```lean
+-- Two-step induction: start at 0 and 1, advance two at a time
+theorem nat_two_step {p : Nat → Prop} (h0 : p 0) (h1 : p 1)
+    (h : ∀ n, p n → p (n + 1) → p (n + 2)) : ∀ n, p n := by
+  have key : ∀ n, p n ∧ p (n + 1) := by
+    intro n
+    induction n with
+    | zero => exact ⟨h0, h1⟩
+    | succ k ih =>
+      obtain ⟨hk, hk1⟩ := ih
+      exact ⟨hk1, h k hk hk1⟩
+  intro n
+  exact (key n).1
+```
+
+- inducting directly on `p` gets stuck: the one-step hypothesis gives only `p n`, not the two values `fib (n + 2)` needs;
+- strengthen the statement to `p n ∧ p (n + 1)` and ordinary induction suffices, with the `succ` branch shifting `hk1` forward one slot.
+
+The second example is stair climbing: taking steps of $1$ or $2$, how many ways are there to climb $n$ steps?
+
+$$
+C_0 = 1,\quad C_1 = 1,\quad C_{n+2} = C_{n+1} + C_n
+$$
+
+```lean
+-- Stair climbing: steps of 1 or 2, the number of ways to climb n steps
+def climb : Nat → Nat
+  | 0 => 1
+  | 1 => 1
+  | n + 2 => climb (n + 1) + climb n
+
+#eval climb 5       -- 8
+
+-- The two recurrences agree: the climb count is fib (n + 1)
+theorem climb_eq_fib : ∀ n : Nat, climb n = fib (n + 1) := by
+  apply nat_two_step
+  · rfl
+  · rfl
+  · intro n hn hn1
+    have h2 : climb (n + 2) = climb (n + 1) + climb n := rfl
+    rw [h2, hn, hn1]
+    rfl
+```
+
+- the starting values $1, 1$ sit one slot away from $0, 1$, so the two families are shifted: `climb n = fib (n + 1)`;
+- after `rw [h2, hn, hn1]` both sides are `fib (n + 2) + fib (n + 1)`, and `rfl` finishes.
+
+The characteristic equation stays on paper: guess $r^n$ for $F_{n+2} = F_{n+1} + F_n$, get $r^2 = r + 1$ with roots $r = (1 \pm \sqrt5)/2$, fix the coefficients from the initial values, and Binet's formula follows.
+
+The link to section 10.1 is through matrices: one recurrence is one multiplication, so $n$ steps of iteration is the $n$-th power of a $2 \times 2$ matrix, and the eigenvalues are exactly those two $r$.
+
+| On paper | Lean tactic |
+| --- | --- |
+| One-step induction is not enough; strengthen first | `nat_two_step`, strengthening to `p n ∧ p (n + 1)` |
+| Start values shifted by one, families interleaved | `climb_eq_fib`, also handed to two-step induction |
+| Characteristic equation and Binet's formula | paper only; core has no real radicals |
+| Recurrence = iterated matrix product | paper only, continuing 10.1.3 |
+
+## 7.1.8 Summary and Exercises
 
 Three sentences for this chapter:
 
