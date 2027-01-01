@@ -6,6 +6,10 @@ An existential statement asks you to produce something; a negated statement asks
 
 ## 3.2.1 Proving an Existential: Supply a Witness
 
+`∃` is read “there exists”, and `∃ n, P n` is spoken “there is an `n` with $P(n)$”.
+
+Compare the sentences from Section 3.1.4: “some class has everyone passing” says “there is a class such that everyone in it passes”. To prove such a statement, saying “there surely is one” does not count; you must name the class.
+
 To prove `∃ n, P n` there is only one way: produce a concrete `n` and then prove `P n` (Figure 3.2-1):
 
 <figure markdown="span">
@@ -22,7 +26,7 @@ example : ∃ n : ℕ, n > 5 := by
   norm_num
 ```
 
-After `use`, the goal changes from `∃ n, n > 5` to `6 > 5`. You can also build the pair directly:
+After `use`, the goal changes from `∃ n, n > 5` to `6 > 5`; `norm_num` does that purely numeric comparison and closes the goal. You can also build the pair directly:
 
 ```lean
 example : ∃ n : ℕ, n ^ 2 = 49 := ⟨7, by norm_num⟩
@@ -114,6 +118,12 @@ example (P : Prop) : ¬¬P → P := by
   by_contra hp
   exact h hp
 ```
+
+Each of the three moves matches one rule:
+
+- `intro h`: implication introduction; `¬¬P` enters the context;
+- `by_contra hp`: assume `¬P` and replace the goal $P$ by `False`;
+- `exact h hp`: apply `h` to `hp`, which yields exactly `False`, and the goal closes.
 
 !!! warning "Proof by Contradiction Is Not Free"
 

@@ -20,6 +20,8 @@ Three sentences to keep:
 
 ## 9.1.1 A Vector Space as a Structure
 
+An arrow in the plane is the best example: joining two arrows tip to tail is addition, stretching one by a factor is scalar multiplication, and $u+v=v+u$ and $c(u+v)=cu+cv$ both hold. Collect those rules and you have a *vector space*; $\mathbb{R}^2$ is read "R two" and means the set of all arrows in the plane.
+
 On paper, "let $V$ be a vector space over $\mathbb{Q}$" says three things: a set, two operations, and eight axioms. In Lean the first two are fields of a `structure`, and the third is a list of theorems proved one by one.
 
 $$
@@ -139,6 +141,10 @@ end Vec2
 
 ## 9.1.2 Linear Maps
 
+A linear map is a transformation such as stretching or turning the whole plane: add first and then map gives the same as map first and then add, so straight grid lines stay straight.
+
+Try $T(x,y)=(2x,2y)$ once: $T((1,2)+(3,4)) = T(4,6) = (8,12)$, while $T(1,2)+T(3,4) = (2,4)+(6,8) = (8,12)$, the same by both routes. Scaling behaves the same way: $T(3\cdot(1,2)) = T(3,6) = (6,12) = 3\cdot(2,4)$.
+
 A map between two vector spaces has to carry the structure along, that is, preserve addition and scalar multiplication:
 
 $$
@@ -207,11 +213,15 @@ A e_1 = \begin{pmatrix} a_{11} \\ a_{21} \end{pmatrix},\qquad
 A e_2 = \begin{pmatrix} a_{12} \\ a_{22} \end{pmatrix}
 $$
 
-Since $u = u_1 e_1 + u_2 e_2$ and $T$ preserves both operations, $T(u) = u_1 T(e_1) + u_2 T(e_2)$, which componentwise reads
+Since $u = u_1 e_1 + u_2 e_2$ and $T$ preserves both operations—first split into two pieces by addition, then pull the coefficients out by scaling—$T(u) = u_1 T(e_1) + u_2 T(e_2)$, which componentwise reads
 
 $$
 (Au)_1 = a_{11}u_1 + a_{12}u_2, \qquad (Au)_2 = a_{21}u_1 + a_{22}u_2
 $$
+
+Matrix multiplication looks like a pile of indices, but it only means "do one transformation, then the other". A matrix is just two columns written side by side as a table, with $a_{11}$ read "a one one" and $a_{12}$ read "a one two".
+
+One entry by hand is enough: the shear $\begin{pmatrix}1&1\\0&1\end{pmatrix}$ following the diagonal $\begin{pmatrix}2&0\\0&3\end{pmatrix}$ has top-left entry $1\cdot2+1\cdot0=2$—every entry is "a row of the left matrix against a column of the right one".
 
 Composing two maps and reading off the new columns gives matrix multiplication, row $i$ against column $j$:
 
@@ -279,6 +289,8 @@ Figure 9.1-1 draws this `shear` in coordinates.
 | Two routes give the same vector | two `#eval` runs plus one `==`, printing `true` |
 
 ## 9.1.4 Kernel and Range
+
+A picture for the word: a map that flattens the plane onto a line, say $T(x,y)=(x,0)$, sends every direction perpendicular to that line to zero, and those inputs are the kernel; the points actually reached (here the $x$-axis) form the image.
 
 The kernel collects the vectors sent to zero, the range collects all images:
 
@@ -390,6 +402,8 @@ This is as far as the local library goes; two hard walls stand beyond it:
 
 ## 9.1.5 Bases and Dimension
 
+A basis is a box of building blocks: every vector can be assembled from them, and in only one way. In the plane the two standard blocks are $e_1=(1,0)$ and $e_2=(0,1)$, and $(3,4)$ is assembled as $3e_1+4e_2$; the number of blocks cannot change, and that number is the dimension.
+
 A list of vectors $e_1,\dots,e_n$ is a basis exactly when every $u$ can be written as below, with the coefficients $c_1,\dots,c_n$ unique:
 
 $$
@@ -431,7 +445,7 @@ end Vec2
 - that `simp` needs four `Rat` lemmas: multiplying by $1$ and by $0$ kills the cross terms, adding $0$ puts things back;
 - uniqueness—if $a e_1 + b e_2 = u$ then $a = u_x$ and $b = u_y$—is just splitting one equality into two components here, longer to state than to see, so it stays unproved.
 
-So $\dim \texttt{Vec2} = 2$ is obvious in the toy space. The genuine invariance statement needs abstract spaces, and that machinery lives in Mathlib:
+So $\dim \texttt{Vec2} = 2$: one block per component, and `eq_comb` shows the two blocks assemble every vector, while the uniqueness half above shows that one block fewer cannot. The genuine invariance statement needs abstract spaces, and that machinery lives in Mathlib:
 
 | On paper | Mathlib counterpart |
 | --- | --- |
@@ -449,6 +463,8 @@ Two differences are worth remembering:
 - our dimension is counted by hand as $2$, whereas `finrank` asks for a `Module.Free` instance first and then counts a basis.
 
 ## 9.1.6 Eigenvalues and Diagonalization
+
+An eigenvector is a direction that is not turned, only stretched or squeezed. The diagonal matrix $\begin{pmatrix}2&0\\0&3\end{pmatrix}$ sends $(1,0)$ to $(2,0)$ and $(0,1)$ to $(0,3)$, so neither direction turns and the eigenvalues are $2$ and $3$; $\lambda$ is read "lambda".
 
 Some vectors only change length under a map and keep their direction, and as a formula that sentence is $T(v) = \lambda v$. Here $\lambda$ is an eigenvalue and $v$ an eigenvector.
 
@@ -534,6 +550,8 @@ Mathlib has the three counterparts and every name is checked: `LinearMap.charpol
 
 ## 9.1.7 Inner Products and Orthogonality
 
+The inner product is the dot product from high school, and it also computes work: a force $(3,4)$ pushing an object through $(1,2)$ does $3\cdot1+4\cdot2=11$ units of work. Length is written $\lVert u\rVert$ and read "the norm of $u$"; $\lVert(3,4)\rVert=\sqrt{3^2+4^2}=5$, while this chapter keeps only the square, $25$.
+
 The inner product squeezes two vectors into one number: multiply matching components and add.
 
 $$
@@ -601,7 +619,7 @@ Run it on $v_1 = (1,2)$ and $v_2 = (3,4)$: $\langle v_1, v_1 \rangle = 5$ and $\
 
 This step uses the `inv` field of `ratField`: division is multiplication by an inverse, and the field definition of 8.2.3 supplies exactly that. Its relation to 9.1.5 is "change the basis, keep the dimension": every step swaps vectors inside the same span, so the span and the independence are unchanged, and the number of basis vectors stays the same.
 
-The payoff is simpler coefficients: in an orthonormal basis the coefficients of $u = c_1 e_1 + \cdots + c_n e_n$ are read off with the inner product, $c_i = \langle u, e_i \rangle$, with no linear system to solve.
+The payoff is simpler coefficients: in an orthonormal basis the coefficients of $u = c_1 e_1 + \cdots + c_n e_n$ are read off with the inner product, $c_i = \langle u, e_i \rangle$, with no linear system to solve. The reason is the line above: distinct basis vectors have inner product $0$, so only the $e_i$ term survives.
 
 | On paper | Lean tactic |
 | --- | --- |

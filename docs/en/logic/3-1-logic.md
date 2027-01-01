@@ -4,6 +4,8 @@ The two structures that appear most often in mathematical proofs are “if … t
 
 ## 3.1.1 Implication Is a Function
 
+Read the symbol first: `→` is “implies”, and `P → Q` is spoken “if $P$ then $Q$”. The high-school sentence “if $x > 2$ then $x^2 > 4$” has exactly this shape.
+
 A proof of `P → Q` is a function that takes a proof of `P` as input and returns a proof of `Q`. That explains three rules which otherwise look strange:
 
 - To prove `P → Q`, assume `P` and prove `Q` (`intro`);
@@ -60,6 +62,8 @@ example (P Q R : Prop) (h₁ : P → Q) (h₂ : Q → R) : P → R := by
   exact h₂ (h₁ hp)
 ```
 
+The two lines split the work: `intro hp` **introduces** the implication and turns $P$ into a hypothesis; `h₁ hp` **eliminates** once to get $Q$; wrapping it in `h₂` eliminates a second time to get $R$.
+
 Written with `apply`, the same proof follows the backward direction more closely:
 
 ```lean
@@ -71,7 +75,7 @@ example (P Q R : Prop) (h₁ : P → Q) (h₂ : Q → R) (hp : P) : R := by
 
 The two versions are equivalent. Which one to pick depends on whether you are thinking forward or backward. **Backward is usually faster**, because it starts at the goal, so you always know exactly what you need.
 
-One more example, this time with a negation (`¬P` is `P → False`, so it is an implication as well):
+One more example, this time with a negation (`¬` reads “not”, `¬P` is spoken “$P$ does not hold”, and by definition it is `P → False`, so it is an implication as well):
 
 ```lean
 example (P Q : Prop) (h : P → Q) : ¬Q → ¬P := by
@@ -93,6 +97,15 @@ The three proofs of this section read on paper and in Lean as:
 
 ## 3.1.4 Universal Quantification Is a Dependent Function
 
+`∀` is read “for all”, and `∀ n : ℕ, P n` is spoken “for every natural number `n`, $P(n)$ holds”.
+
+Two sentences that both say “someone” must be kept apart; they do not say the same thing:
+
+- “every class has someone who passed”: you are given a class first, then you look for a person inside it, and the person may differ from class to class;
+- “some class has everyone passing”: one class is fixed first, and every person in it (the weakest one included) passes.
+
+The first wraps “for all” around “there exists”; the second wraps “there exists” around “for all”. The order of the quantifiers is the whole difference.
+
 A proof of `∀ n : ℕ, P n` is a function that, for each `n`, produces a proof of `P n`. The two rules run exactly parallel to implication (Figure 3.1-2):
 
 <figure markdown="span">
@@ -111,6 +124,8 @@ example : ∀ n : ℕ, n + 0 = n := by
 ```
 
 The `n` you introduce is **arbitrary**: you may assume nothing about its value. That is precisely the mathematician’s “let $n$ be an arbitrary natural number”.
+
+`rfl` closes it because addition on the naturals computes `n + 0` to `n` by definition, so both sides are the same expression. This step is not “obvious”; it is an unfolding of the definition.
 
 To use a universal statement, apply it to a concrete value:
 
@@ -153,7 +168,7 @@ example (f g : ℕ → ℕ) (h : ∀ n, f n ≤ g n) (n : ℕ) : f n ≤ g n + 1
   omega
 ```
 
-The `∀ n` sits in a hypothesis; specialize it with `h n` and hand the rest to `omega`. The shape of this proof is worth memorizing: **first use `have` to pull the one instance you need out of the universal statement, then hand it to the arithmetic tactic.**
+The `∀ n` sits in a hypothesis; specialize it with `h n` and hand the rest to `omega`. `omega` only knows linear arithmetic over the naturals and integers (addition, subtraction, multiplication by constants) and cannot help with division or general multiplication. The shape of this proof is worth memorizing: **first use `have` to pull the one instance you need out of the universal statement, then hand it to the arithmetic tactic.**
 
 | Paper reasoning | Lean step |
 | --- | --- |

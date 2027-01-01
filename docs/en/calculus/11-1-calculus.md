@@ -14,6 +14,18 @@ Three sentences to remember:
 
 ## 11.1.1 Difference Quotients and Derivatives
 
+Start from the secant line you have drawn before. On $f(x)=x^2$ take $P=(3,9)$ and $Q=(3+h,(3+h)^2)$; the slope of the line through them is
+
+$$
+\frac{(3+h)^2-9}{h}=\frac{6h+h^2}{h}=6+h
+$$
+
+At $h=1$ the slope is $7$, at $h=0.1$ it is $6.1$, at $h=0.001$ it is $6.001$: the smaller $h$ is, the closer this line comes to a line of slope $6$.
+
+- this slope is the difference quotient: how much $f$ gains per unit of $x$ while $x$ moves from $3$ to $3+h$;
+- as $h\to 0$ the secant settles onto a line called the tangent, and its slope $6$ is the derivative of $f$ at $x=3$;
+- "a sequence of numbers settling near one number" is all a limit is, and nobody has to say what $h$ equals.
+
 The derivative writes "the rate of change at a point" as a limit: fix $a$ and let the increment $h$ tend to zero.
 
 $$
@@ -23,6 +35,8 @@ $$
 The numerator is the increment of the function, the denominator the increment of the variable, and the quotient says how much function value one unit of variable buys. This quotient is the difference quotient; it uses only the four operations, so it can be written down over `Rat`.
 
 To put "limit" into Lean, one only has to replace the ε-N statement of Section 3.4.1 by an ε-δ one: the index $n$ becomes a rational $h$, and $n \ge N$ becomes $0 < |h| < \delta$.
+
+When the difference quotient has a limit, $f$ is called differentiable at $a$ and that limit is written $f'(a)$; when no limit exists, $f$ is not differentiable there, and $|x|$ at $0$ is such a case.
 
 ```lean
 namespace Deriv
@@ -342,6 +356,8 @@ $$
 
 On paper these need only "add and subtract one term"; in Lean the same rearrangement becomes a dozen `rw` steps, because the core library has neither `ring` nor a commutative instance for multiplication that `ac_rfl` could use.
 
+In plain words, continuity says that a small move in $x$ produces only a small move in $f(x)$: the graph has no break. Differentiability is stronger: $|x|$ is perfectly connected at $0$, yet the secant slopes are $-1$ on the left and $1$ on the right, so no single tangent exists and the function is not differentiable there.
+
 Differentiable implies continuous: the difference quotient times $h$ is the increment of the function.
 
 $$
@@ -447,6 +463,8 @@ f(a+h) = f(a) + f'(a)\,h + o(h)
 $$
 
 "$o(h)$" is a quantifier in disguise: for every $\varepsilon>0$, once $|h|$ is small enough the remainder is bounded by $\varepsilon|h|$.
+
+Check it on $f(x)=x^2$ at $x=3$: $(3+h)^2=9+6h+h^2$, the first two terms are exactly $f(3)+f'(3)h$, and the remainder is $h^2$. At $h=0.1$ the remainder $0.01$ is only a tenth of $|h|$; at $h=0.01$ it is only a hundredth—the remainder shrinks faster than $h$, which is what $o(h)$ means.
 
 <figure markdown="span">
   <img src="../assets/figures/f18-derivative.svg" alt="A secant tending to a tangent: the derivative as the limit of difference quotients">
@@ -707,6 +725,8 @@ f(a+h) = f(a) + f'(a)h + \frac{f''(a)}{2}h^2 + \cdots + \frac{f^{(n)}(a)}{n!}h^n
 $$
 
 Whether the remainder is $o(h^n)$ or $O(h^{n+1})$ decides the accuracy of a numerical computation and the speed of convergence; the uniform estimates of Section 11.2.6 rely on bounds of this kind as well.
+
+The same $f(x)=x^2$ at $x=3$ needs only two terms: $9+6h+h^2$ is $(3+h)^2$ itself and the remainder vanishes. With $\exp$ that fails, since $1+h+\tfrac{h^2}{2}+\cdots$ never ends, and only a remainder estimate can say how many terms are enough.
 
 Two kinds of remainder are worth separating:
 

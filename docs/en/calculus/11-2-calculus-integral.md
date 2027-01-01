@@ -14,6 +14,14 @@ Three sentences to remember:
 
 ## 11.2.1 Partitions and Riemann Sums
 
+Start with an example that needs no limit: let $f$ be $1$ on $[0,\tfrac12)$ and $3$ on $[\tfrac12,1]$. Its graph is two rectangles side by side, and the area is $1\times\tfrac12+3\times\tfrac12=2$.
+
+The area under a curve is not that easy, so rectangles have to do the work. Take $f(x)=x$ on $[0,1]$ and cut it into four pieces, using the left endpoint as the height: the sum is $\tfrac14\bigl(0+\tfrac14+\tfrac12+\tfrac34\bigr)=\tfrac38$; eight pieces give $\tfrac7{16}$ and sixteen give $\tfrac{15}{32}$, creeping up on $\tfrac12$.
+
+- each "height times width" is one small rectangle, and a piecewise constant function is computed exactly by finitely many rectangles;
+- a general curve can only be squeezed by rectangles, and finer pieces give smaller errors;
+- the sum of those rectangle areas is the Riemann sum, and the number it approaches is the integral.
+
 Cut the interval $[a,b]$ into pieces, pick a point in each piece, multiply the value of the function there by the length of the piece, and add up:
 
 $$
@@ -114,6 +122,8 @@ $$
 \forall \varepsilon>0,\ \exists N,\ \forall n \ge N,\quad \left|\sum_{k=0}^{n-1} f(\xi_k)\Delta x_k - I\right| < \varepsilon
 $$
 
+Integrability in plain words: however the interval is cut and whichever point is taken in each piece, these sums all crowd towards the same number. Try $f(x)=3$ on $[0,1]$: every rectangle has height $3$, the total width is $1$, and the sum is always $3$, no matter how the cut is made.
+
 Mathlib turns "integrate over $[a,b]$" into its own interval integral, written `∫ x in a..b, f x`; it is connected to the Lebesgue integral with respect to a measure by truncation.
 
 The Lean definition has to dodge one trap: the step of an equally spaced partition is $\tfrac{b-a}{n}$, which is meaningless at $n=0$. So it uses $n+1$ pieces, whose denominator is never zero.
@@ -205,6 +215,8 @@ $$
 
 The second direction only needs $f$ continuous; the first also needs $f'$ to be integrable, or replaces that hypothesis by absolute continuity.
 
+Walk through the first direction once with numbers: to compute $\int_0^1 2x\,\mathrm{d}x$, take $x^2$ as the antiderivative (its derivative is $2x$) and plug in the endpoints to get $1^2-0^2=1$, which is exactly the area of the triangle under $y=2x$ on $[0,1]$.
+
 Both directions are the continuous version of "the sum of the differences is the difference of the endpoints". The discrete version can be proved first, and it needs only a telescoping sum.
 
 $$
@@ -253,6 +265,8 @@ Computing a definite integral then takes two steps: find an antiderivative and p
 ## 11.2.4 Series and Partial Sums
 
 A series is not "adding forever"; it is the limit of the sequence of partial sums.
+
+Compute the simplest one first: $1+\tfrac12+\tfrac14+\cdots$ has partial sums $1,\tfrac32,\tfrac74,\tfrac{15}8,\dots$, and each added term halves the distance to $2$. "Does adding on and on settle near one number" is exactly this question.
 
 $$
 \sum_{k\ge 0} a_k = s \iff \forall \varepsilon>0,\ \exists N,\ \forall n \ge N,\ \left|\sum_{k<n} a_k - s\right| < \varepsilon
@@ -335,6 +349,8 @@ $$
 
 The order of the quantifiers deserves attention: $N$ appears after $x$, so $N$ may depend on $x$.
 
+Try $u_n(x)=x^n$ at two points: making $u_n(0.5)$ smaller than $0.01$ needs only $n\ge 7$, while making $u_n(0.99)$ smaller than $0.01$ needs $n\ge 459$. The starting index varies with $x$, so here $N$ must be allowed to depend on $x$.
+
 ```lean
 -- Pointwise convergence: the starting index N may depend on x
 def PointwiseConv (u : Nat → Rat → Rat) (g : Rat → Rat) : Prop :=
@@ -375,6 +391,8 @@ $$
 $$
 
 The two definitions differ only in the order of two quantifiers, but the content differs a lot: uniform convergence is strictly stronger than pointwise convergence.
+
+The two points of the previous section already show the gap: $x=0.99$ needs $459$ terms, and an $x$ closer to $1$ needs even more. No fixed $N$ survives some $x$ closer to $1$, so $x^n$ converges pointwise to $0$ on $[0,1)$ but no single $N$ serves every $x$.
 
 ```lean
 -- Uniform convergence: one N serves every x

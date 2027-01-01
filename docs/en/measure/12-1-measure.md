@@ -14,6 +14,14 @@ Three sentences to remember:
 
 ## 12.1.1 σ-Algebras and Measurable Spaces
 
+"Being measurable" needs rules first, otherwise "how big is this set" has no place to start. Try $X=\{1,2,3\}$: if only $\varnothing$ and $X$ count as measurable, there is no way to say how big $\{1\}$ is.
+
+- complementing must stay inside: if $A$ is measurable, the part outside $A$ must be too, otherwise "how much inside $A$, how much outside" never matches up;
+- joining must stay inside: if $A$ and $B$ are measurable, so is $A\cup B$, since only then do the two pieces add up;
+- a countable join must stay inside as well, because a measure has to add up a sequence of disjoint sets.
+
+With all three in place, $\{\varnothing,\{1\},\{2,3\},X\}$ is a valid family: the complement of $\{1\}$ is $\{2,3\}$, and the two of them join to $X$, still inside.
+
 A measurable space is a set together with a family of subsets that are allowed to be measured, and that family must be closed under complement and countable union:
 
 $$
@@ -127,6 +135,8 @@ $$
 \mu\Bigl(\bigsqcup_{n} A_n\Bigr)=\sum_{n}\mu(A_n)
 $$
 
+Compute once before abstracting: the length of $[0,2]\cup[3,5]$ is $2+2=4$, the two pieces are disjoint and their lengths simply add, and the empty set has length $0$. Counting measure works the same way: on $X=\{1,2,3\}$ one counts elements, so $\mu(\{1,2\})=2$.
+
 These are the only two axioms; every other property (monotonicity, subadditivity, continuity from below) is derived from them.
 
 In Mathlib a measure takes values in $\mathbb{R}_{\ge 0}^{\infty}$; this chapter uses `Nat`, because the core library has no `ENNReal` and addition on `Nat` still demonstrates additivity. The price is that infinity cannot be written down, so only finite statements are proved; the gain is that every step can be computed.
@@ -223,6 +233,8 @@ theorem Measure.union_le {α : Type} {S : Set (Set α)} (hS : IsSigmaAlgebra S)
 
 Lebesgue measure is the standard realization of "length" on $\mathbb{R}$, built in four steps.
 
+In plain words, the outer measure is "cover the set with a pile of open intervals and ask what the cheapest cover costs". The Carathéodory condition is a cutting test: take any set $E$ and let $A$ cut it in two; if the outer measures of the two halves add up exactly to that of $E$, then the boundary of $A$ is clean enough for $A$ to count as measurable.
+
 1. Interval length: $|b-a|$, the only value that can be given directly;
 2. Outer measure: approximated by countable interval covers, $m^{*}(A)=\inf\bigl\{\sum_n (b_n-a_n)\bigr\}$, the infimum taken over all families of open intervals covering $A$;
 3. Selecting sets: when the Carathéodory condition $m^{*}(E)=m^{*}(E\cap A)+m^{*}(E\cap A^{c})$ holds for every $E$, the set $A$ is admitted as measurable;
@@ -273,6 +285,8 @@ A measurable function is one that pulls measurable sets back to measurable sets:
 $$
 f \text{ is measurable} \iff \forall s \in \mathcal{S}_{\beta},\ f^{-1}(s) \in \mathcal{S}_{\alpha}
 $$
+
+In plain words, one first asks: to know "how many $x$ have function value above $a$", the set $\{x: f(x)>a\}$ itself must be measurable. A measurable function is one that keeps all such sets inside the family.
 
 There is no $\varepsilon$ anywhere in the definition; only two families of measurable sets are on the table. Nor does every measurable set have to be checked: a generating family suffices—on $\mathbb{R}$ the rays $(-\infty,a)$ are enough, and in the Borel case open sets are enough.
 
@@ -333,6 +347,8 @@ Integration runs in three steps, and each uses only the measure axioms of Sectio
 1. nonnegative simple functions: a function with finitely many values, integrated as the weighted sum $\sum_i c_i\,\mu(A_i)$;
 2. nonnegative measurable functions: the supremum of the integrals of all simple functions below;
 3. general functions: split into positive and negative parts, called integrable only when both are.
+
+The graph of a simple function is a flight of flat steps: it takes only finitely many values, splits the domain into pieces, and stays level on each piece. The cheapest example is $1$ on $A$ and $0$ outside, whose integral is $\mu(A)$, that is "how big the set carrying $1$ is"; taking $3$ on $A$ gives $3\,\mu(A)$.
 
 The simple functions of step 1 admit two descriptions. By sets, the integral is the weighted sum $\sum_i c_i\,\mu(A_i)$; by layering the range, cut the height into steps and take the set of layer $i$ as
 
@@ -415,6 +431,8 @@ $$
 $$
 
 The hypotheses do not mention integrability, and both sides may be $+\infty$. Because it asks for the least, it is the engine that drives the other two.
+
+In plain words: a flight of steps only rises, and the shape it finally rises into has, as its area, the limit of the step areas; no mass appears or disappears along the way.
 
 Fatou's lemma keeps nonnegativity and drops monotonicity: for $f_n\ge 0$, $\int \liminf_n f_n\,\mathrm{d}\mu \le \liminf_n \int f_n\,\mathrm{d}\mu$. The direction is worth remembering: the left side takes the limit first and integrates afterwards, the right side integrates first, and the former is never larger.
 

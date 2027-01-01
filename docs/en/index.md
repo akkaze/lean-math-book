@@ -14,11 +14,11 @@ So every chapter is built around **one small goal you can verify immediately**. 
 
 ## Who this book is for
 
-- Undergraduates who have taken calculus and linear algebra and are now reading, or about to read, abstract algebra and real analysis;
-- graduate students who want to machine-check their own papers or lecture notes;
-- teachers who want to show students that a proof, too, can be checked by a machine.
+- High-school students who want to write the proofs from their textbook in a form a machine can check;
+- early undergraduates meeting abstract algebra, linear algebra, or analysis for the first time;
+- self-learners and teachers: high-school mathematics and a little programming are enough.
 
-You do not need Haskell, you do not need Git (we will mention it when it comes up), and you do not need proof experience — every proof in this book gives the intuition on paper first, and only then the Lean version.
+Every new concept starts from an intuitive, high-school-level picture and only then gets a formal definition, and every proof gives the paper reasoning before the Lean version. You do not need Haskell, and you do not need to have written a formal proof before.
 
 ## How the book is organized
 

@@ -2,6 +2,8 @@
 
 Mathematical objects rarely stand alone: wherever there is addition there is usually a zero first, and wherever there is a group there is a monoid underneath. Lean writes this "first" as `extends`, and a family of type classes automatically grows into a tree.
 
+Here is something that runs: `double 3` gives `6`, `double (2 * 5 : Int)` gives `20`, and the same `double` and the same `+` land on two different additions. **A type class is the registry of "which operations this type supports", and an instance is one row of that registry**; you never name the row, Lean looks it up by type.
+
 Section 2.3 covered the minimal usage—`structure` bundles data, `class` bundles axioms, `instance` registers an implementation. This chapter goes one level deeper: when classes have parent–child relations, and when one type carries several implementations, why does instance search still pick the right one?
 
 Three sentences are worth keeping in mind:
@@ -97,7 +99,9 @@ example : myZeroOf Nat = 0 := rfl
 
 ## 7.1.3 Class Inheritance
 
-An additive monoid has one more operation than "a type with a zero", and a group has one more axiom than a monoid. On paper we say "on top of …, add …"; in Lean this is `extends`:
+**Inheritance copies the parent fields into the child and adds the child's own fields.** So handing in one subclass instance fills in the parent half automatically.
+
+An additive monoid gives a type one more operation than "a type with a zero" (one operation, plus a unit law and associativity), and a group adds inverses on top of a monoid. On paper we say "on top of …, add …"; in Lean this is `extends`:
 
 $$
 \texttt{MyAddMonoid}\ \alpha \ \text{extends}\ \texttt{MyZero}\ \alpha,
@@ -169,6 +173,8 @@ example (a b c : Nat) :
 
 ## 7.1.4 Instance Resolution and Priority
 
+**Instance search means taking a target (say `Add Nat`) to the registry and looking for a matching row**, much like finding an implementation by interface name; only when several rows match do priorities come into play.
+
 One type may carry several implementations: the same $\mathbb{N}$ can be printed in decimal or in some other format. How does search choose? Priorities first—the larger `priority` is tried first.
 
 $$
@@ -222,7 +228,7 @@ instance : Pretty Int where
 
 By now three pitfalls are the most common: the result type is outside the search target (`outParam`), `simp` refuses to unfold instances, and propositional instances such as `DecidableEq`.
 
-First, `Encode α β` has $\beta$ as its result type; at the call site only $\alpha$ is known, and `β` must be read back off the instance that was found:
+First, `Encode α β` has $\beta$ as its result type; at the call site only $\alpha$ is known, so `β` must be read back off the instance that is found—**`outParam` marks exactly this kind of parameter, one that stays outside the search target and is read off the output**:
 
 ```lean
 -- β is not part of the search target, so mark it outParam

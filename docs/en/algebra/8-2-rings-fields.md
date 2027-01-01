@@ -14,7 +14,11 @@ Three points to remember:
 
 ## 8.2.1 Rings and Commutative Rings
 
+The most familiar example is the integers: addition, subtraction and multiplication all stay inside, while division need not ($1 \div 2$ is not an integer). A ring takes that situation—add, subtract and multiply always land back in the set—and writes it down as rules.
+
 Once groups are in place, a ring is just an additive group with a multiplication stacked on top, and distributivity $a(b+c) = ab + ac$, $(a+b)c = ac + bc$ glues the two operations together.
+
+**A commutative ring is a ring whose multiplication also commutes.** Integers satisfy $3 \times 4 = 4 \times 3$, but $2\times2$ matrices generally have $AB \ne BA$, so matrix rings stop at the layer "ring" and never reach "commutative ring".
 
 Lean splits this bundle into the layers `AddCommGroup`, `Monoid`, `Distrib` and `Ring`, so a proof has to know which layer a lemma belongs to. This chapter does not split it: one structure holds five data fields and ten axioms.
 
@@ -113,6 +117,10 @@ end Ring
 
 ## 8.2.2 Ideals and Quotient Rings
 
+The computable example is the even numbers: even plus even is even, the negative of an even number is even, and an even number times any integer is still even—that last one, absorption, is the point of an ideal.
+
+**An ideal is a block of an additive group that multiplication can enter but never leave.** Absorption is what lets the whole block be squashed into a single zero, so that quotient multiplication no longer depends on the representative.
+
 A ring cannot be quotiented by an arbitrary subring: you must quotient by an additive subgroup that absorbs multiplication, that is, by an ideal: $I$ is an additive subgroup, and $a \in I$ forces $ax \in I$ and $xa \in I$. The first part gives $R/I$ its addition, the second keeps multiplication well defined on the quotient.
 
 ```lean
@@ -177,6 +185,8 @@ Why both sides are needed is now clear: keep only left absorption and $aj$ leaks
 
 A counterexample shows why a subring will not do: the constant field $\mathbb{Q}$ inside $\mathbb{Q}[x]$ is a subring but absorbs nothing, since $x \cdot 1 = x \notin \mathbb{Q}$; so $\mathbb{Q}[x]/\mathbb{Q}$ cannot even define multiplication.
 
+**A quotient ring is what you get by squashing the ideal into a new zero.** Two elements that differ by an element of the ideal count as one point—that is exactly "taking cosets".
+
 Kernels and ideals correspond one to one: the kernel $\{x \mid \varphi(x) = 0\}$ of a ring homomorphism is an ideal, and conversely every ideal $I$ is the kernel of the quotient map $R \to R/I$. This is the ring version of the diagram in 8.1.3, with "normal subgroup" replaced by "ideal".
 
 <figure markdown="span">
@@ -198,6 +208,8 @@ Kernels and ideals correspond one to one: the kernel $\{x \mid \varphi(x) = 0\}$
 | Quotient multiplication is well defined | on paper only: needs quotient types |
 
 ## 8.2.3 Fields and Field Extensions
+
+A set where all four operations work is called a field: in the rationals, $+$, $-$, $\times$ and $\div$ (by a nonzero number) never leave the set. Integers do not qualify, since $1 \div 2$ falls outside, so $\mathbb{Z}$ is only a ring.
 
 A field is a commutative ring in which every nonzero element is invertible, two axioms beyond a ring: commutative multiplication, and inverses for nonzero elements $a \ne 0 \Rightarrow a^{-1}a = 1$. Commutativity gets a field of its own, because it is the only thing separating "commutative ring" from "ring".
 
@@ -247,6 +259,8 @@ end AlgebraToy
 - `Field.mul_inv_cancel` turns $aa^{-1} = 1$ out of a single `mul_comm`, which is precisely where commutativity earns its keep.
 
 With fields in place, $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ and the finite fields enter one language, and the linear algebra and Galois theory that follow start here.
+
+**A field extension means adjoining one number to a small field and then filling in everything addition and multiplication can build.** Adjoin $\sqrt2$ to $\mathbb{Q}$ and the whole plane $a + b\sqrt2$ has to come along, because sums and products must stay inside.
 
 A field extension is the simplest relation of the kind: if $K \subseteq L$ are both fields, $L/K$ is called an extension, and the smallest example is $\mathbb{Q}(\sqrt2) = \{\, a + b\sqrt2 \mid a, b \in \mathbb{Q} \,\}$.
 

@@ -4,6 +4,12 @@ Chapters 3.1 and 3.2 handled one quantifier at a time; this chapter stacks conju
 
 ## 3.3.1 The Table
 
+Read the symbols first: $\land$ is “and”, $\lor$ is “or”, $\leftrightarrow$ is “if and only if”, and $\bot$ is “false”. One high-school sentence for each:
+
+- $2 < x \land x < 5$ says “$x$ is bigger than $2$ **and** smaller than $5$”; both conditions must hold;
+- $x < 2 \lor x > 5$ says “$x$ is less than $2$ **or** bigger than $5$”; one side is enough;
+- $x^2 = 4 \leftrightarrow (x = 2 \lor x = -2)$ says the two sides are **true together or false together**, and either direction can be used.
+
 Almost every question about connectives can be settled with this table:
 
 | Connective | Introduce | Eliminate / use |
@@ -30,7 +36,7 @@ example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by
   · exact hq
 ```
 
-- `⟨hp, hq⟩` is the constructor written out; one line and you are done;
+- `⟨hp, hq⟩` is the constructor written out; one line and you are done. The angle brackets read “pack up”: the two proofs go in, in order;
 - the `constructor` version splits the goal into two subgoals, each filled with `·`.
 
 Using one means taking a component:
@@ -53,6 +59,8 @@ example (P Q : Prop) (hp : P) : P ∨ Q := Or.inl hp
 
 example (P Q : Prop) (hq : Q) : P ∨ Q := Or.inr hq
 ```
+
+In `Or.inl` the `inl` means “in left”, and `inr` means “in right”; keep the names straight and the branches stay straight too.
 
 To use `P ∨ Q` you must **split into two cases**, because you do not yet know which side holds:
 
@@ -128,7 +136,7 @@ example (P Q : Prop) : ¬(P ∨ Q) → ¬P ∧ ¬Q := by
 - `constructor` splits the conjunctive goal into the two goals `¬P` and `¬Q`;
 - each goal only needs one `intro`, after which the result of `Or.inl` or `Or.inr` is handed to `h`.
 
-The converse is needed too, and it relies on deriving anything from `False`:
+The converse needs a proof of its own. The goal `¬(P ∨ Q)` unfolds to `P ∨ Q → False`, so once `rintro` has put both ingredients into the context, the remaining goal is `False`:
 
 ```lean
 example (P Q : Prop) : ¬P ∧ ¬Q → ¬(P ∨ Q) := by

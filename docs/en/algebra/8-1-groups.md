@@ -10,9 +10,13 @@ The toolchain changed too. The `Group` and `Subgroup` of Chapter 2.3, and Mathli
 
 ## 8.1.1 Groups: Definition and Examples
 
+Start with something computable: clock arithmetic, where five hours after 3 o'clock is 2 o'clock, that is $3 + 5 = 2$ (mod $6$). The numbers run from $0$ to $5$, sums wrap around past the top, the unit is $0$, and every number has a partner that brings it back to $0$.
+
+**A group is that kind of operation pulled out and cut down to three rules.** The rules are associativity, a unit, and inverses; closure—two elements combining to an element of the set—is already built into the type of the operation, so it needs no axiom of its own. The abstract name only asks two things of an example: how two elements combine, and how the combination is undone.
+
 On paper a group is a set with three operations $(G, \cdot, 1, {}^{-1})$ and three axioms: associativity $(ab)c = a(bc)$, the unit laws $1a = a1 = a$, and the inverse laws $a^{-1}a = aa^{-1} = 1$.
 
-Lean packs the operations and the axioms into fields, so the axioms can be used by `rw` directly. It is a `structure` rather than a `class`, because this chapter works with concrete examples and does not need instance search.
+Lean packs the operations and the axioms into fields, so the axioms can be used by `rw` directly. It is a `structure` rather than a `class`, because this chapter works with concrete examples: a `class` exists to be found by automatic search, whereas every theorem here takes a `Group G` explicitly and never needs a search.
 
 ```lean
 namespace AlgebraToy
@@ -111,9 +115,13 @@ end Group
 
 ## 8.1.2 Subgroups and Cosets
 
+"Subgroup" means a piece carved out of a group, and the carving has to keep it a group on its own: the product of two elements of the piece stays in the piece, and so does the inverse of any element in it.
+
 A subgroup is a subset containing the unit and closed under multiplication and inverses: $1 \in H$, and $ab \in H$ and $a^{-1} \in H$ whenever $a, b \in H$. The core library has no `Subgroup`, so it is written as a predicate.
 
 The cheaper equivalent criterion is "$ab^{-1} \in H$ for all $a, b \in H$"; we do not use it here, because the three conditions line up with the field names.
+
+**A coset is a subgroup shifted as a whole.** $aH$ means "multiply $a$ by every element of $H$": the block keeps its size and only moves. The claim to be proved below—two blocks either coincide or are disjoint—says exactly that these shifted blocks never overlap.
 
 ```lean
 -- A subgroup: unit, closed under multiplication, inverses
@@ -204,6 +212,8 @@ theorem coset_subset_of_mem {G : Type} (g : Group G) {H : G → Prop}
 
 ## 8.1.3 Homomorphisms, Kernels and Images
 
+In plain words, a "homomorphism" is a map between two groups that does not scramble the operation: multiplying first in $G$ and then mapping gives the same result as mapping first and multiplying in $H$. So it carries the structure of one group over to the other, and along the way it may merge information but never reorder it.
+
 A homomorphism is a map preserving multiplication, with a single obligation $\varphi(ab) = \varphi(a)\varphi(b)$. Fewer fields does not mean less to prove: preservation of the unit and of inverses must be supplied by hand, they are not fields.
 
 ```lean
@@ -234,6 +244,8 @@ theorem map_inv {G H : Type} {g : Group G} {h : Group H} (φ : Hom g h)
 - that cancellation is `mul_left_cancel` from 8.1.1, so work done once pays off again here;
 - `map_inv` uses uniqueness of inverses in the other direction: $\varphi(a)\varphi(a^{-1}) = \varphi(aa^{-1}) = 1$, hence $\varphi(a^{-1}) = \varphi(a)^{-1}$.
 
+Along a homomorphism, two sets are worth watching. The **kernel** collects everything pushed down to the unit—the part the homomorphism cannot see—so a bigger kernel means more information erased. The **image** is what the map actually hits, the patch of $H$ that gets touched.
+
 With those two in hand, kernel and image are one-line definitions each:
 
 $$
@@ -263,6 +275,8 @@ theorem ker_mul_closed {G H : Type} {g : Group G} {h : Group H}
 - the last step uses `h.one_mul` rather than `rfl`, because the left side is a unit law in an arbitrary group `H` and the core library does not know it equals itself;
 - a kernel can be large: the constant map $\varphi(x) = 1$ has the whole group as kernel, and its `map_mul` is discharged by `rfl` too.
 
+**The quotient group $G/\ker\varphi$ is what is left after the whole kernel is squashed into one new element.** Elements of a single coset count as one point, so the kernel itself becomes the unit of the quotient.
+
 What "quotienting by the kernel" actually does is settled at a glance by Figure 8.1-1.
 
 <figure markdown="span">
@@ -274,6 +288,8 @@ What "quotienting by the kernel" actually does is settled at a glance by Figure 
 - the four arrows: $\varphi$ is the original homomorphism, $\pi$ sends an element to its coset, $\cong$ is the isomorphism still to be proved, and $\iota$ includes the image back into $H$;
 - why quotienting by the kernel makes $\varphi$ injective: two elements have the same image exactly when their quotient lies in the kernel; after quotienting, that case collapses into one coset, so different cosets get different images;
 - going $G \to H$ and going $G \to G/\ker\varphi \to \operatorname{im}\varphi \to H$ agree, which is what "commutative" means.
+
+Injective here means "different inputs, different outputs": the map never merges two inputs into one output. A kernel of just the unit says exactly that—apart from the unit, nothing is squashed onto $1$.
 
 To land that $\cong$, we first need the equivalence below:
 

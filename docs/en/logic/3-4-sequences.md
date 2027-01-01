@@ -4,7 +4,15 @@ Chapter 3.3 stacked the connectives layer by layer; this chapter uses them to wr
 
 ## 3.4.1 The Definition
 
-A sequence of real numbers $(a_n)$ converges to $L$ when, for every tolerance $\varepsilon > 0$, you can find a starting point $N$ such that every term from $N$ onward lies within the $\varepsilon$-neighborhood of $L$.
+In plain words first: $a_n$ converges to $L$ means **it gets as close as you like, once $n$ is large enough**.
+
+- demand an error below $0.01$? there is always a starting point past which it stays that close;
+- ask for $0.0001$ instead and the same holds; only the starting point moves later;
+- convergence means every tolerance can be met this way.
+
+The formal definition in one sentence: a sequence of real numbers $(a_n)$ converges to $L$ when, for every tolerance $\varepsilon > 0$, you can find a starting point $N$ such that every term from $N$ onward lies within the $\varepsilon$-neighborhood of $L$.
+
+Here $\varepsilon$ is the Greek letter epsilon, meaning “the largest error you allow”; $N$ is a term index, read “from the $N$-th term on”. The $\varepsilon$-neighborhood of $L$ is the stretch closer than $\varepsilon$ to $L$, namely the terms with $|a_n - L| < \varepsilon$.
 
 Figure 3.4-1 draws these three steps.
 
@@ -52,7 +60,7 @@ example (c : ℝ) : TendsTo (fun _ => c) c := by
 The three moves match the three layers of the definition:
 
 1. `intro ε hε`: fix an arbitrary tolerance;
-2. `⟨0, ...⟩`: `0` suffices as the starting point, because a constant term is always at distance `0` from `c`;
+2. `⟨0, ...⟩`: `0` suffices as the starting point, because a constant term is always at distance `0` from `c`; the `_` in `fun n _ => ?_` says the condition $n \ge 0$ is not needed, which is true for a constant sequence;
 3. `simpa`: simplifies `|c - c| < ε` to `0 < ε`, which is exactly the hypothesis.
 
 The value of this example is not mathematical. It confirms that **every quantifier in the definition has a fixed corresponding move in the proof.** In two columns:
@@ -87,6 +95,8 @@ All the difficulty is in finding $N$, and Lean will not guess it for you. The st
 1. We need $\dfrac{1}{n+1} < \varepsilon$, which is equivalent to $n + 1 > \dfrac{1}{\varepsilon}$;
 2. So take $N$ to be some natural number larger than $\dfrac{1}{\varepsilon}$; `exists_nat_gt` supplies it;
 3. Everything else is inequality manipulation, handed to `linarith` and `nlinarith`.
+
+Walk through concrete numbers first: for $\dfrac{1}{n+1} < 0.01$ you need $n + 1 > 100$, so $N = 100$ works; for $0.001$, take $N = 1000$. Each factor of ten in the tolerance moves the starting point roughly ten places later — that is literally what “$N$ is computed from $\varepsilon$” means. Replace $0.01$ by a general $\varepsilon$ and the same algebra says $N$ is some natural number above $1/\varepsilon$.
 
 `exists_nat_gt` is the Archimedean property in Lean: **every real number is exceeded by some natural number**. Nearly every “take $N$ large enough” in analysis uses it.
 
@@ -130,7 +140,7 @@ This proof introduces three techniques you will reuse constantly from here on:
 
 - **Halving**: split $\varepsilon$ into $\varepsilon/2 + \varepsilon/2$ so each sequence accounts for half;
 - **Taking the larger of the two starting points**: `max N₁ N₂`, so that both inequalities hold at once;
-- **The triangle inequality**: `abs_add_le`, which splits the error of a sum into the sum of the errors.
+- **The triangle inequality**: `abs_add_le` is the high-school $\lvert x + y \rvert \le \lvert x \rvert + \lvert y \rvert$, which splits the error of a sum into the sum of the errors.
 
 These three moves are the standard vocabulary of analysis proofs. Knowing them cold is worth more than knowing any single theorem. Paper against Lean:
 

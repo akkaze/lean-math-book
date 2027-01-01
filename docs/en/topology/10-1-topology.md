@@ -14,6 +14,8 @@ Three sentences to remember:
 
 ## 10.1.1 Distance and Metric Spaces
 
+A metric space makes distance the only tool. On the number line the distance from $5$ to $2$ is $|5-2|=3$; in the plane the distance from $(1,2)$ to $(4,6)$ is $\sqrt{3^2+4^2}=5$; $d(x,y)$ is read "the distance from $x$ to $y$".
+
 A metric space isolates distance as a mathematical object: keep only three axioms and ignore everything else.
 
 $$
@@ -134,6 +136,10 @@ $$
 B(c,\varepsilon) = \{\, x \mid d(c,x) < \varepsilon \,\}
 $$
 
+The number line gives the picture: $(-1,1)$ is an open interval, and a point such as $0.5$ still has a small circle around it wholly inside; the end point $-1$ does not, since a circle of any size pokes outside.
+
+Open means exactly "every point keeps a small circle around itself". $B(c,\varepsilon)$ is read "the open ball centred at $c$ with radius $\varepsilon$", and $\varepsilon$ is read "epsilon".
+
 An open set is one where every point carries a small enough ball:
 
 $$
@@ -242,6 +248,8 @@ $$
 \bigcap_{n \ge 1} \left(-\tfrac{1}{n}, \tfrac{1}{n}\right) = \{0\}
 $$
 
+Why only $\{0\}$ survives: for any nonzero $x$, a large enough $n$ gives $\tfrac{1}{n} < |x|$, so $x$ is excluded.
+
 A single point is not open, because every ball contains other points. Finishing that computation in Lean needs the Archimedean property (given $r>0$, find $n$ with $\tfrac{1}{n}<r$); the core library stops at `Rat.floor`, so this chapter leaves it on paper.
 
 Closure and interior are also written with balls alone:
@@ -269,6 +277,8 @@ a_n \to L \iff \forall \varepsilon>0,\ \exists N,\ \forall n \ge N,\ a_n \in B(L
 $$
 
 Replace the last phrase by "lies in some neighborhood" and the definition of convergence moves from $\mathbb{R}$ to any metric space, while the skeleton of every proof stays word for word the same: the order of the quantifiers and the dependence of $N$ on $\varepsilon$ are untouched.
+
+A neighborhood adds nothing new: a neighborhood of a point $L$ is a set that swallows a whole small circle around $L$, that is, a set containing some $B(L,\varepsilon)$.
 
 ```lean
 -- Convergence of a sequence: the ε-N version
@@ -325,6 +335,10 @@ theorem Tendsto.eventually_mem {a : Nat → Rat} {L : Rat} (h : Tendsto a L)
 | neither sequences nor balls mention $\mathbb{R}$ | the type is `Nat → Rat`, the lemmas are `Rat` lemmas |
 
 ## 10.1.4 Continuity: From ε-δ to Preimages of Open Sets
+
+Continuity in high school means the graph can be drawn without lifting the pen. As an inequality it says: for any tolerance on the output ($\varepsilon$) there is a tolerance on the input ($\delta$) that guarantees it.
+
+Example: $f(x)=2x$ is continuous at $a$—given $\varepsilon$, take $\delta=\varepsilon/2$; then $|x-a|<\delta$ gives $|2x-2a|<2\delta=\varepsilon$, which is exactly what the formula below computes.
 
 In a metric space the $\varepsilon$-$\delta$ definition can be copied verbatim:
 
@@ -399,6 +413,10 @@ theorem continuous_preimage_open {f : Rat → Rat} (hf : Continuous f)
 
 ## 10.1.5 Compactness: The Open Cover Definition
 
+Keep one plain sentence first: compact means closed and bounded—the set does not run off to infinity and does not lose its own boundary.
+
+Example: $[0,1]$ is compact while $(0,1)$ is not (it has lost both end points). The open-cover phrasing says the same thing differently: take a family of open sets covering the set and ask whether finitely many of them already cover it.
+
 A compact set is one where every open cover has a finite subcover:
 
 $$
@@ -454,6 +472,8 @@ In a metric space, compactness has a form that is friendlier for analysis:
 $$
 S \text{ sequentially compact} \iff \forall (a_n) \subseteq S,\ \exists\, n_1<n_2<\cdots,\ \exists L \in S,\ a_{n_k} \to L
 $$
+
+Example: pick points in $[0,1]$ however you like—some subsequence always converges, as $1,\ \tfrac{1}{2},\ \tfrac{1}{3},\dots$ converges to $0$.
 
 Its advantage is that the $\varepsilon$-$N$ language of Section 3.4.1 onwards applies directly, without talking about open covers at all.
 
@@ -619,6 +639,8 @@ S \text{ compact} \iff \text{every open cover has a finite subcover}
 $$
 
 The sequential characterization of Section 10.1.6 is in general no longer equivalent: sequences cannot pin down uncountable covers, and filters are needed.
+
+In words: any two distinct points get a small circle each, and the two circles do not meet—on the number line half the gap is enough for both.
 
 One separation axiom remains. Hausdorff ($T_2$) says any two points have disjoint neighborhoods:
 
