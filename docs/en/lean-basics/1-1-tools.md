@@ -159,6 +159,7 @@ The error reads `error: invalid 'import' command, it must be used in the beginni
 - with no `import` at all, only what the core library ships with is available: `Nat`, `List`, `simp`, `#check`, `#eval`;
 - `import Mathlib` pulls in the whole of Mathlib — the reals, algebra, analysis — at the price of a very long first build;
 - so import on demand: a chapter that only needs the natural numbers does not write that line, and the early chapters of this book are all of that kind.
+Mathlib is Lean's mathematics library, covering everything from the natural numbers to algebraic geometry, all machine-checked and maintained by the community. `import Mathlib` reads the whole thing, so the first build is slow; in daily work you import only the modules you need, for example `Mathlib/Algebra/Group/Defs.lean`. Most chapters here use only the core library, so the code can go straight to `lean` without waiting for Mathlib.
 
 `namespace ... end` is the answer to name collisions:
 

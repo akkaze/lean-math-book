@@ -239,7 +239,7 @@ def p : Point := { x := 3, y := -1 }
 - `{ x := 3, y := -1 }` names them, which is clearer when there are many;
 - fields are read with `p.x`, which in Lean is just a function `Point.x : Point → Int`.
 
-Structures come back in Chapter 3.3 — there we care not about how data is stored but about how axioms are packaged. For now, remembering the syntax is enough.
+Structures come back in Chapter 2.3 — there we care not about how data is stored but about how axioms are packaged. For now, remembering the syntax is enough.
 
 ## 1.2.7 Proofs: The Goal State and Three Ways to Close It
 

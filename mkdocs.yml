@@ -56,80 +56,77 @@ plugins:
             第一部分 · Lean 基础: Part I · Lean Basics
             1.1 工具与第一个文件: 1.1 Tools and Your First File
             1.2 类型、定义与证明: 1.2 Types, Definitions, and Proofs
-            1.3 归纳与递归: 1.3 Induction and Recursion
-            1.4 信任与检查: 1.4 Trust and Checking
-            第二部分 · 引言: Part II · Introduction
-            2.1 从纸面到 Lean: 2.1 From Paper to Lean
-            第三部分 · 基础: Part III · Basics
-            3.1 计算与化简: 3.1 Calculating and Simplifying
-            3.2 重写与套用: 3.2 Rewriting and Applying
-            3.3 结构与泛化: 3.3 Structures and Generality
-            第四部分 · 逻辑: Part IV · Logic
-            4.1 蕴含与全称量词: 4.1 Implication and Universal Quantifiers
-            4.2 存在与否定: 4.2 Existence and Negation
-            4.3 联结词: 4.3 Connectives
-            4.4 序列与收敛: 4.4 Sequences and Convergence
-            第五部分 · 集合与函数: Part V · Sets and Functions
-            5.1 集合运算: 5.1 Set Operations
-            5.2 函数与像: 5.2 Functions and Images
-            第六部分 · 初等数论: Part VI · Elementary Number Theory
-            6.1 初等数论: 6.1 Elementary Number Theory
-            第七部分 · 离散数学: Part VII · Discrete Mathematics
-            7.1 离散数学: 7.1 Discrete Mathematics
-            第八部分 · 类型类层级: Part VIII · Type Class Hierarchies
-            8.1 类型类层级: 8.1 Type Class Hierarchies
-            第九部分 · 抽象代数: Part IX · Abstract Algebra
-            9.1 群: 9.1 Groups
-            9.2 环与域: 9.2 Rings and Fields
-            第十部分 · 线性代数: Part X · Linear Algebra
-            10.1 线性代数: 10.1 Linear Algebra
-            第十一部分 · 拓扑: Part XI · Topology
-            11.1 拓扑: 11.1 Topology
-            第十二部分 · 微积分: Part XII · Calculus
-            12.1 导数与微分: 12.1 Derivatives and Differentials
-            12.2 积分与级数: 12.2 Integrals and Series
-            第十三部分 · 测度: Part XIII · Measure
-            13.1 测度与积分: 13.1 Measure and Integration
-
+            1.3 命题即类型与第一条定理: 1.3 Propositions as Types and a First Theorem
+            1.4 归纳与递归: 1.4 Induction and Recursion
+            1.5 信任与检查: 1.5 Trust and Checking
+            第二部分 · 证明技术: Part II · Proof Techniques
+            2.1 计算与化简: 2.1 Calculating and Simplifying
+            2.2 重写与套用: 2.2 Rewriting and Applying
+            2.3 结构与泛化: 2.3 Structures and Generality
+            第三部分 · 逻辑: Part III · Logic
+            3.1 蕴含与全称量词: 3.1 Implication and Universal Quantifiers
+            3.2 存在与否定: 3.2 Existence and Negation
+            3.3 联结词: 3.3 Connectives
+            3.4 序列与收敛: 3.4 Sequences and Convergence
+            第四部分 · 集合与函数: Part IV · Sets and Functions
+            4.1 集合运算: 4.1 Set Operations
+            4.2 函数与像: 4.2 Functions and Images
+            第五部分 · 初等数论: Part V · Elementary Number Theory
+            5.1 初等数论: 5.1 Elementary Number Theory
+            第六部分 · 离散数学: Part VI · Discrete Mathematics
+            6.1 离散数学: 6.1 Discrete Mathematics
+            第七部分 · 类型类层级: Part VII · Type Class Hierarchies
+            7.1 类型类层级: 7.1 Type Class Hierarchies
+            第八部分 · 抽象代数: Part VIII · Abstract Algebra
+            8.1 群: 8.1 Groups
+            8.2 环与域: 8.2 Rings and Fields
+            第九部分 · 线性代数: Part IX · Linear Algebra
+            9.1 线性代数: 9.1 Linear Algebra
+            第十部分 · 拓扑: Part X · Topology
+            10.1 拓扑: 10.1 Topology
+            第十一部分 · 微积分: Part XI · Calculus
+            11.1 导数与微分: 11.1 Derivatives and Differentials
+            11.2 积分与级数: 11.2 Integrals and Series
+            第十二部分 · 测度: Part XII · Measure
+            12.1 测度与积分: 12.1 Measure and Integration
 nav:
   - 首页: index.md
   - 第一部分 · Lean 基础:
       - 1.1 工具与第一个文件: lean-basics/1-1-tools.md
       - 1.2 类型、定义与证明: lean-basics/1-2-types.md
-      - 1.3 归纳与递归: lean-basics/1-3-induction.md
-      - 1.4 信任与检查: lean-basics/1-4-trust.md
-  - 第二部分 · 引言:
-      - 2.1 从纸面到 Lean: intro/2-1-intro.md
-  - 第三部分 · 基础:
-      - 3.1 计算与化简: basics/3-1-calc.md
-      - 3.2 重写与套用: basics/3-2-rewrite.md
-      - 3.3 结构与泛化: basics/3-3-structures.md
-  - 第四部分 · 逻辑:
-      - 4.1 蕴含与全称量词: logic/4-1-logic.md
-      - 4.2 存在与否定: logic/4-2-existence.md
-      - 4.3 联结词: logic/4-3-connectives.md
-      - 4.4 序列与收敛: logic/4-4-sequences.md
-  - 第五部分 · 集合与函数:
-      - 5.1 集合运算: topics/5-1-sets.md
-      - 5.2 函数与像: topics/5-2-functions.md
-  - 第六部分 · 初等数论:
-      - 6.1 初等数论: topics/6-1-number-theory.md
-  - 第七部分 · 离散数学:
-      - 7.1 离散数学: topics/7-1-discrete.md
-  - 第八部分 · 类型类层级:
-      - 8.1 类型类层级: topics/8-1-hierarchies.md
-  - 第九部分 · 抽象代数:
-      - 9.1 群: algebra/9-1-groups.md
-      - 9.2 环与域: algebra/9-2-rings-fields.md
-  - 第十部分 · 线性代数:
-      - 10.1 线性代数: topics/10-1-linear-algebra.md
-  - 第十一部分 · 拓扑:
-      - 11.1 拓扑: topology/11-1-topology.md
-  - 第十二部分 · 微积分:
-      - 12.1 导数与微分: calculus/12-1-calculus.md
-      - 12.2 积分与级数: calculus/12-2-calculus-integral.md
-  - 第十三部分 · 测度:
-      - 13.1 测度与积分: measure/13-1-measure.md
+      - 1.3 命题即类型与第一条定理: lean-basics/1-3-propositions.md
+      - 1.4 归纳与递归: lean-basics/1-4-induction.md
+      - 1.5 信任与检查: lean-basics/1-5-trust.md
+  - 第二部分 · 证明技术:
+      - 2.1 计算与化简: basics/2-1-calc.md
+      - 2.2 重写与套用: basics/2-2-rewrite.md
+      - 2.3 结构与泛化: basics/2-3-structures.md
+  - 第三部分 · 逻辑:
+      - 3.1 蕴含与全称量词: logic/3-1-logic.md
+      - 3.2 存在与否定: logic/3-2-existence.md
+      - 3.3 联结词: logic/3-3-connectives.md
+      - 3.4 序列与收敛: logic/3-4-sequences.md
+  - 第四部分 · 集合与函数:
+      - 4.1 集合运算: topics/4-1-sets.md
+      - 4.2 函数与像: topics/4-2-functions.md
+  - 第五部分 · 初等数论:
+      - 5.1 初等数论: topics/5-1-number-theory.md
+  - 第六部分 · 离散数学:
+      - 6.1 离散数学: topics/6-1-discrete.md
+  - 第七部分 · 类型类层级:
+      - 7.1 类型类层级: topics/7-1-hierarchies.md
+  - 第八部分 · 抽象代数:
+      - 8.1 群: algebra/8-1-groups.md
+      - 8.2 环与域: algebra/8-2-rings-fields.md
+  - 第九部分 · 线性代数:
+      - 9.1 线性代数: topics/9-1-linear-algebra.md
+  - 第十部分 · 拓扑:
+      - 10.1 拓扑: topology/10-1-topology.md
+  - 第十一部分 · 微积分:
+      - 11.1 导数与微分: calculus/11-1-calculus.md
+      - 11.2 积分与级数: calculus/11-2-calculus-integral.md
+  - 第十二部分 · 测度:
+      - 12.1 测度与积分: measure/12-1-measure.md
   - 致谢与许可: acknowledgements.md
 
 extra_css:

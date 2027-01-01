@@ -22,7 +22,7 @@ You do not need Haskell, you do not need Git (we will mention it when it comes u
 
 ## How the book is organized
 
-The book has thirteen parts and twenty-four chapters, all with finished prose and figures.
+The book has twelve parts and twenty-four chapters, all with finished prose and figures.
 
 <div class="grid cards" markdown>
 
@@ -30,79 +30,73 @@ The book has thirteen parts and twenty-four chapters, all with finished prose an
 
     ---
 
-    Install the toolchain and understand expressions, types, definitions, and the skeleton of a proof, then work through structural recursion and induction. This part needs no math library.
+    Install the toolchain, understand terms, types, definitions, and the shape of a proof, then work through propositions as types, structural recursion, induction, and trust. This part needs no math library.
 
--   **Part II · Introduction**
-
-    ---
-
-    Translating paper mathematics into Lean propositions: propositions as types, where `sorry` goes, and how to use Mathlib.
-
--   **Part III · Basics**
+-   **Part II · Proof Techniques**
 
     ---
 
-    Computation and simplification, rewriting and applying theorems, structures and type classes, and finally group theory to tie the three together. These are the moves you use most in everyday proofs.
+    Computation and simplification, rewriting and applying theorems, structures and type classes. The moves used in almost every proof live here.
 
--   **Part IV · Logic**
-
-    ---
-
-    Implication, universal quantification, existence, negation, connectives, and finally a complete proof that a sequence converges.
-
--   **Part V · Sets and Functions**
+-   **Part III · Logic**
 
     ---
 
-    Set operations, functions, and images: unions, intersections and complements, images and preimages, injectivity, surjectivity, and equinumerosity.
+    Implication, universal and existential quantifiers, negation, and connectives, ending with a complete proof of convergence.
 
--   **Part VI · Elementary Number Theory**
-
-    ---
-
-    Divisibility, congruences, primes, and induction with descent.
-
--   **Part VII · Discrete Mathematics**
+-   **Part IV · Sets and Functions**
 
     ---
 
-    Combinatorial counting, graph theory, and finite structures.
+    Set operations, functions and images: union, intersection, complement, injectivity, surjectivity, and equipotence.
 
--   **Part VIII · Type Class Hierarchies**
-
-    ---
-
-    Inheritance between type classes, instance resolution, and Mathlib's structural hierarchies.
-
--   **Part IX · Abstract Algebra**
+-   **Part V · Elementary Number Theory**
 
     ---
 
-    Groups and rings. Start with a single operation: groups, subgroups and cosets, homomorphisms and kernels, up to the first isomorphism theorem; then add a second operation for rings, ideals and quotient rings, fields and field extensions.
+    Divisibility, congruences, primes, induction, and descent.
 
--   **Part X · Linear Algebra**
-
-    ---
-
-    Vector spaces, linear maps, matrices, and bases. Linear structure is used again and again in geometry, analysis, and numerical work, so it gets a part of its own.
-
--   **Part XI · Topology**
+-   **Part VI · Discrete Mathematics**
 
     ---
 
-    Metric spaces, open sets, continuous maps, and compactness. Abstracting the ε-N language of Chapter 4.4 into neighborhoods and open covers, so that one theorem covers numbers and functions at once.
+    Counting, graphs and finite structures, trees and connectivity, recurrences.
 
--   **Part XII · Calculus**
-
-    ---
-
-    Derivatives and differentials, integration and the fundamental theorem, series and uniform convergence. This brings the limit language of Chapters 4.4 and 11.1 back to concrete functions: the limit of a difference quotient is a derivative, the limit of a partition sum is an integral, and the limit of partial sums is a series.
-
--   **Part XIII · Measure**
+-   **Part VII · Type Class Hierarchies**
 
     ---
 
-    Measure spaces, measurable functions, and integration. First fix which sets are allowed to be measured, then build the Lebesgue integral, and finish with the three convergence theorems.
+    Inheritance between type classes, instance search, and the structural hierarchy of Mathlib.
+
+-   **Part VIII · Abstract Algebra**
+
+    ---
+
+    Groups and rings: subgroups and cosets, homomorphisms and kernels, ideals and quotients, the first isomorphism theorem, then fields and extensions.
+
+-   **Part IX · Linear Algebra**
+
+    ---
+
+    Vector spaces, linear maps, matrices and bases, then eigenvalues, diagonalization, and inner products.
+
+-   **Part X · Topology**
+
+    ---
+
+    Metric spaces, open sets, continuous maps, and compactness.
+
+-   **Part XI · Calculus**
+
+    ---
+
+    Derivatives and differentials, integrals and series.
+
+-   **Part XII · Measure**
+
+    ---
+
+    Measure spaces, measurable functions, integration, and the three convergence theorems.
 
 </div>
 
@@ -115,7 +109,7 @@ The book has thirteen parts and twenty-four chapters, all with finished prose an
 
 !!! note "About versions"
 
-    This book uses Lean 4 (`leanprover/lean4:v4.36.0`) and the Mathlib release of the same version. Lean's syntax and library names change fairly quickly. If you hit `unknown identifier` on a newer version, suspect a renamed library constant before suspecting your proof.
+    This book uses Lean 4 (`leanprover/lean4:v2.36.0`) and the Mathlib release of the same version. Lean's syntax and library names change fairly quickly. If you hit `unknown identifier` on a newer version, suspect a renamed library constant before suspecting your proof.
 
 ## Conventions
 

@@ -159,6 +159,7 @@ import Mathlib
 - 不写任何 `import` 时，能用的只有核心库自带的东西：`Nat`、`List`、`simp`、`#check`、`#eval`；
 - 写 `import Mathlib` 会引入整个 Mathlib——实数、代数、分析都在里面，代价是首次编译要等很久；
 - 所以按需导入：只用到自然数的章节不写这一行，本书前面几章都属于这种情况。
+Mathlib 是 Lean 的数学库，从自然数到代数几何都收，全部经过机器检查，社区长期维护。`import Mathlib` 会把它整个读进来，首次编译要等很久；日常更常见的做法是只导入需要的模块，例如 `Mathlib/Algebra/Group/Defs.lean`。本书大部分章节只用核心库，因此代码可以直接交给 `lean` 检查，不需要等 Mathlib。
 
 `namespace ... end` 解决的是重名：
 
