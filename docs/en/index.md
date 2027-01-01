@@ -14,11 +14,12 @@ So every chapter is built around **one small goal you can verify immediately**. 
 
 ## Who this book is for
 
-- High-school students who want to write the proofs from their textbook in a form a machine can check;
+- High-school students with a little programming experience who want to write textbook proofs in a form a machine can check;
 - early undergraduates meeting abstract algebra, linear algebra, or analysis for the first time;
-- self-learners and teachers: high-school mathematics and a little programming are enough.
+- graduate students and researchers whose mathematics is solid but who have never written a formal proof or used Lean, and who want their own proofs machine-checked;
+- self-learners and teachers who want to show that a proof, too, can be checked by a machine.
 
-Every new concept starts from an intuitive, high-school-level picture and only then gets a formal definition, and every proof gives the paper reasoning before the Lean version. You do not need Haskell, and you do not need to have written a formal proof before.
+The book assumes only high-school mathematics and simple programming: formal proofs and Lean start from scratch, and every mathematical concept gets an intuitive, high-school-level description before its formal definition.
 
 ## How the book is organized
 
